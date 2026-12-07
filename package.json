@@ -8,6 +8,9 @@
     "build": "bun src/build.tsx",
     "dev": "bun scripts/dev.ts",
     "typecheck": "tsc --noEmit",
+    "test": "bun test --timeout 120000",
+    "cv:setup": "bun scripts/tectonic.ts",
+    "check": "bun run typecheck && bun run test && bun run build",
     "deploy": "bunx vercel@latest deploy --prod --scope anthonykrivonos",
     "deploy:preview": "bunx vercel@latest deploy --scope anthonykrivonos",
     "deploy:link": "bunx vercel@latest link --scope anthonykrivonos --project anthonykrivonos-com"
@@ -15,15 +18,19 @@
   "devDependencies": {
     "@mdx-js/mdx": "^3.1.1",
     "@types/bun": "latest",
+    "@types/mdast": "^4.0.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19",
     "react-dom": "^19",
     "rehype-slug": "^6.0.0",
     "remark-frontmatter": "^5.0.0",
     "remark-gfm": "^4.0.1",
     "remark-mdx-frontmatter": "^5.2.0",
+    "remark-parse": "^11.0.0",
     "typescript": "^5.6.0",
+    "unified": "^11.0.5",
     "yaml": "^2.6.0"
   }
 }

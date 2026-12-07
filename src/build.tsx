@@ -7,16 +7,20 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { rm, cp, mkdir } from "node:fs/promises";
 import mdx from "./mdx-plugin.ts";
+import { pageText, siteTextIndex, fullSiteText, type TextPage } from "./site-text.ts";
 
 Bun.plugin(mdx); // register the .md loader in Bun's runtime resolver
 
-const { loadPosts, loadHome, siteData, isoDate } = await import("./content.ts");
+const { loadPosts, loadHome, loadHomeSections, siteData, isoDate } = await import("./content.ts");
 const { Layout } = await import("./components/Layout.tsx");
 type ArticleMeta = import("./components/Layout.tsx").ArticleMeta;
 const { Home } = await import("./pages/Home.tsx");
 const { BlogIndex } = await import("./pages/BlogIndex.tsx");
 const { Post } = await import("./pages/Post.tsx");
 const { NotFound } = await import("./pages/NotFound.tsx");
+const { Cv } = await import("./pages/Cv.tsx");
+const { loadCv, cvText, CV_PDF_PATH, CV_TEXT_PATH } = await import("./cv.ts");
+const { renderCvPdf } = await import("./cv-pdf.ts");
 
 const DIST = "dist";
 await rm(DIST, { recursive: true, force: true });
@@ -25,8 +29,12 @@ await mkdir(DIST, { recursive: true });
 const css = await Bun.file("src/style.css").text();
 const posts = await loadPosts();
 const home = await loadHome();
+const homeSections = await loadHomeSections();
+const cv = await loadCv();
+const cvPdf = await renderCvPdf(cv);
 
 const written: string[] = [];
+const textPages: TextPage[] = [];
 /** Every indexable page adds itself here as it is written; sitemap.xml is built from it. */
 const sitemap: { loc: string; lastmod: Date }[] = [];
 
@@ -64,7 +72,9 @@ async function writePage(
   written.push(file);
   if (!opts.noindex) {
     if (!opts.lastmod) throw new Error(`${path}: indexable page needs a lastmod`);
-    sitemap.push({ loc: new URL(path, siteData.url).href, lastmod: opts.lastmod });
+    const url = new URL(path, siteData.url).href;
+    sitemap.push({ loc: url, lastmod: opts.lastmod });
+    textPages.push({ title, url, text: await pageText(html, url) });
   }
 }
 
@@ -74,8 +84,8 @@ const postModified = (p: (typeof posts)[number]) => p.updated ?? p.date;
 // The home page and the index list every post, so a new or edited post changes them too.
 const latestPost = newest(...posts.map(postModified));
 
-await writePage("/", siteData.name, siteData.description, <Home Body={home.Body} posts={posts} />, {
-  lastmod: newest(home.updated, latestPost),
+await writePage("/", siteData.name, siteData.description, <Home Body={home.Body} posts={posts} sections={homeSections} />, {
+  lastmod: newest(home.updated, latestPost, ...Object.values(homeSections).map((section) => section.updated)),
 });
 await writePage("/blog", "Blog", `Writing by ${siteData.name}.`, <BlogIndex posts={posts} />, {
   lastmod: latestPost,
@@ -89,10 +99,15 @@ for (const post of posts) {
     lastmod: postModified(post),
   });
 }
+await writePage("/cv", "CV", cv.description, <Cv cv={cv} />, { lastmod: cv.updated });
 await writePage("/404", "Not found", "That page does not exist.", <NotFound />, { noindex: true });
 
-// Static assets
+// Static assets, followed by generated downloads so they cannot go stale.
 await cp("public", DIST, { recursive: true });
+await Bun.write(`${DIST}${CV_PDF_PATH}`, cvPdf);
+await Bun.write(`${DIST}${CV_TEXT_PATH}`, cvText(cv));
+await Bun.write(`${DIST}/llms.txt`, siteTextIndex(siteData.name, siteData.url, textPages));
+await Bun.write(`${DIST}/llms-full.txt`, fullSiteText(textPages));
 
 // robots.txt + sitemap.xml + Atom feed
 

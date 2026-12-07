@@ -1,6 +1,8 @@
 import type { ComponentType } from "react";
+import { resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
 import site from "../data/site.json" with { type: "json" };
+import { projectDescription, projectUrl, type DescriptionPart } from "./project-description.ts";
 
 export type Body = ComponentType<{ components?: Record<string, unknown> }>;
 
@@ -104,6 +106,68 @@ export async function loadHome(): Promise<{ title: string; updated?: Date; Body:
   };
 }
 
+export interface Project {
+  date: string;
+  title: string;
+  description: string;
+  descriptionParts: DescriptionPart[];
+  url?: string;
+}
+
+export interface HomeSection {
+  updated: Date;
+  projects: Project[];
+  Body: Body;
+}
+
+/** Optional structured entries alongside the existing freeform Markdown body. */
+export function parseProjects(value: unknown, path: string): Project[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new Error(`${path}: projects must be a list`);
+  return value.map((entry, index) => {
+    const at = `${path}: projects[${index}]`;
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      throw new Error(`${at} must contain date, title, and description`);
+    }
+    const fm = entry as Record<string, unknown>;
+    const title = require_(fm, at, "title").trim();
+    const description = require_(fm, at, "description").trim();
+    const date = require_(fm, at, "date").trim();
+    const parsed = new Date(date);
+    if (!/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(date) || Number.isNaN(parsed.getTime()) || isoDate(parsed).slice(0, date.length) !== date) {
+      throw new Error(`${at}: date must be a real date in YYYY, YYYY-MM, or YYYY-MM-DD format`);
+    }
+    let url: string | undefined;
+    if (fm.url !== undefined) {
+      url = projectUrl(require_(fm, at, "url"), at);
+    }
+    return { date, title, description, descriptionParts: projectDescription(description, at), ...(url ? { url } : {}) };
+  });
+}
+
+export interface HomeSections {
+  postAgi: HomeSection;
+  preAgi: HomeSection;
+}
+
+/** Structured projects plus independent Markdown bodies; headings live in the template. */
+export async function loadHomeSections(contentDir = "content"): Promise<HomeSections> {
+  async function load(filename: string): Promise<HomeSection> {
+    const path = resolve(contentDir, filename);
+    const fm = await rawFrontmatter(path);
+    const updated = dateField(fm, path, "updated")!;
+    const projects = parseProjects(fm.projects, path);
+    const mod = (await import(path)) as { default: Body };
+    return { updated, projects, Body: mod.default };
+  }
+
+  const [postAgi, preAgi] = await Promise.all([
+    load("projects/post-agi.md"),
+    load("projects/pre-agi.md"),
+  ]);
+  return { postAgi, preAgi };
+}
+
 /** "December 30, 2018" -- built from UTC parts so the output never shifts with TZ. */
 export function formatDate(d: Date): string {
   return d.toLocaleDateString("en-US", {
@@ -117,6 +181,12 @@ export function formatDate(d: Date): string {
 /** "2018-12-30" for <time datetime> and sitemap/feed timestamps. */
 export function isoDate(d: Date): string {
   return d.toISOString().slice(0, 10);
+}
+
+/** Project dates show month/year; keep a year alone when no month is known. */
+export function formatProjectDate(date: string): string {
+  if (date.length === 4) return date;
+  return new Date(date).toLocaleDateString("en-US", { month: "numeric", year: "2-digit", timeZone: "UTC" });
 }
 
 /** "12/30/18" -- the compact form the writing list uses. */

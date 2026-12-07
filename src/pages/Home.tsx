@@ -1,8 +1,9 @@
-import type { Body, Post } from "../content.ts";
+import type { Body, HomeSections, Post } from "../content.ts";
 import { siteData, shortDate, isoDate } from "../content.ts";
 import { Link, mdxComponents } from "../components/Link.tsx";
+import { ProjectList } from "../components/ProjectList.tsx";
 
-export function Home({ Body, posts }: { Body: Body; posts: Post[] }) {
+export function Home({ Body, posts, sections }: { Body: Body; posts: Post[]; sections: HomeSections }) {
   const news = [...siteData.news].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
@@ -39,6 +40,24 @@ export function Home({ Body, posts }: { Body: Body; posts: Post[] }) {
           </ul>
         </>
       )}
+
+      <section className="home-section" aria-labelledby="projects">
+        <h2 id="projects">Projects</h2>
+        {[
+          { id: "post-agi", title: "Post-AGI", section: sections.postAgi },
+          { id: "pre-agi", title: "Pre-AGI", section: sections.preAgi },
+        ].map(({ id, title, section }) => (
+          <details className="project-group" aria-labelledby={id} key={id}>
+            <summary className="project-toggle">
+              <h3 id={id}>{title}</h3>
+              <span className="project-count" title={`${section.projects.length} projects`}>
+                {section.projects.length}
+              </span>
+            </summary>
+            <ProjectList section={section} />
+          </details>
+        ))}
+      </section>
     </>
   );
 }

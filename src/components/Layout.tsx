@@ -96,7 +96,21 @@ export function Layout({ title, description, path, css, article, noindex, childr
             },
             crumbs([[siteData.name, "/"], ["Blog", "/blog"]]),
           ]
-        : [];
+        : path === "/cv"
+          ? [
+              {
+                "@type": "ProfilePage",
+                "@id": canonical,
+                url: canonical,
+                name: fullTitle,
+                description,
+                mainEntity: person,
+                isPartOf: website,
+                inLanguage: "en",
+              },
+              crumbs([[siteData.name, "/"], ["CV", "/cv"]]),
+            ]
+          : [];
 
   const jsonLd = noindex ? null : {
     "@context": "https://schema.org",
@@ -136,6 +150,8 @@ export function Layout({ title, description, path, css, article, noindex, childr
           content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"}
         />
         <link rel="alternate" type="application/atom+xml" href="/feed.xml" title={siteData.name} />
+        {!noindex && <link rel="describedby" type="text/plain" href="/llms.txt" title="Site index for automated readers" />}
+        {isHome && <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Full site text" />}
 
         <meta property="og:type" content={article ? "article" : "website"} />
         <meta property="og:site_name" content={siteData.name} />
@@ -162,25 +178,29 @@ export function Layout({ title, description, path, css, article, noindex, childr
         {jsonLd && (
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
           />
         )}
         {/* Inlined so every page is exactly one request. */}
         <style dangerouslySetInnerHTML={{ __html: css }} />
       </head>
-      <body>
+      <body className={path === "/cv" ? "cv-route" : undefined}>
         {!isHome && (
-          <nav>
+          <nav aria-label="Main navigation">
             <a href="/">{siteData.name}</a>
-            <a href="/blog">Blog</a>
+            <a href="/blog" aria-current={path === "/blog" ? "page" : undefined}>Blog</a>
+            <a href="/cv" aria-current={path === "/cv" ? "page" : undefined}>CV</a>
           </nav>
         )}
-        {children}
+        {/* The CV already owns a main landmark with its page-specific styling. */}
+        {path === "/cv" ? children : <main>{children}</main>}
         <footer>
+          {isHome && <a href="/cv">CV</a>}
           {siteData.links.map((l) => (
             // rel="me" ties these profiles to this site as the same person.
             <Link key={l.url} href={l.url} rel="me noopener noreferrer">{l.title}</Link>
           ))}
+          <Link href="https://paraworks.co">Hire My Firm</Link>
         </footer>
       </body>
     </html>
