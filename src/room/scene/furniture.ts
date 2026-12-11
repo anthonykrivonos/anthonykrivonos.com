@@ -959,7 +959,7 @@ export function bookshelf(scene: Object3D, photograph: Promise<Texture | null>) 
 }
 
 /** The bed. `blanket` is the print on its blanket: a picture of the whole of one, laid flat. */
-export function bed(scene: Object3D, blanket: Promise<Texture | null>) {
+export function bed(scene: Object3D, blanket: Promise<Texture | null>): void {
   const walnut = wood(0x6e4628);
   const linen = fabric(0xece7da);
   const x = 2.4;

@@ -37,8 +37,8 @@ const EARTH = 6378.137;
 const FLATTER = 0.99664719;
 
 /** A moment, as days from noon on 1 January 2000. */
-export const days = (ms: number) => ms / 86400000 - 10957.5;
-export const moment = (d: number) => (d + 10957.5) * 86400000;
+export const days = (ms: number): number => ms / 86400000 - 10957.5;
+export const moment = (d: number): number => (d + 10957.5) * 86400000;
 
 /**
  * How far the clocks, which follow the turning Earth, are behind the steady time the planets keep,
@@ -87,7 +87,7 @@ export function clockLag(d: number): number {
   return -20 + 32 * ((year - 1820) / 100) ** 2 - 0.5628 * (2150 - year);
 }
 /** The same moment in centuries from 2000, by the steady time. */
-export const centuries = (d: number) => (d + clockLag(d) / 86400) / 36525;
+export const centuries = (d: number): number => (d + clockLag(d) / 86400) / 36525;
 
 export const apply = (m: Mat3, v: Vec3): Vec3 => [
   m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
@@ -107,13 +107,13 @@ export const multiply = (a: Mat3, b: Mat3): Mat3 => [
 ];
 /** For a turning, which is all these are, the way back. */
 export const transpose = (m: Mat3): Mat3 => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
-export const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const cross = (a: Vec3, b: Vec3): Vec3 => [
   a[1] * b[2] - a[2] * b[1],
   a[2] * b[0] - a[0] * b[2],
   a[0] * b[1] - a[1] * b[0],
 ];
-export const length = (v: Vec3) => Math.hypot(v[0], v[1], v[2]);
+export const length = (v: Vec3): number => Math.hypot(v[0], v[1], v[2]);
 export const unit = (v: Vec3): Vec3 => {
   const l = length(v) || 1;
   return [v[0] / l, v[1] / l, v[2] / l];
@@ -134,7 +134,7 @@ export const angles = (v: Vec3): [around: number, up: number] => {
   ];
 };
 /** The angle between two directions. */
-export const between = (a: Vec3, b: Vec3) => Math.atan2(length(cross(a, b)), dot(a, b));
+export const between = (a: Vec3, b: Vec3): number => Math.atan2(length(cross(a, b)), dot(a, b));
 
 /**
  * How far the Earth has turned: the angle from Greenwich's meridian to the point the stars are
@@ -175,7 +175,7 @@ export function precession(T: number): Mat3 {
 }
 
 /** How far the Earth's equator leans from the plane it goes round the Sun in. */
-export const obliquity = (T: number) =>
+export const obliquity = (T: number): number =>
   (84381.448 - 46.815 * T - 0.00059 * T * T + 0.001813 * T ** 3) * SECOND;
 
 /** A place on the Earth: how far north of the equator and how far east of Greenwich. */
@@ -200,8 +200,8 @@ export function overhead(place: Place, d: number): Mat3 {
  * How high a direction in a place's sky is above its horizon, and which way it lies: from north,
  * through east.
  */
-export const height = (local: Vec3) => Math.asin(Math.max(-1, Math.min(1, local[1])));
-export const bearing = (local: Vec3) => {
+export const height = (local: Vec3): number => Math.asin(Math.max(-1, Math.min(1, local[1])));
+export const bearing = (local: Vec3): number => {
   const a = Math.atan2(local[0], -local[2]);
   return a < 0 ? a + TURN : a;
 };
@@ -529,7 +529,8 @@ export function monthAngle(sun: Vec3, moon: Vec3, T: number): number {
  * How hot a star's surface is, in kelvin, from how much brighter it is in yellow light than in
  * blue. Ballesteros's rule.
  */
-export const temperature = (bv: number) => 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62));
+export const temperature = (bv: number): number =>
+  4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62));
 
 /**
  * The colour of something that glows at a temperature: red, green and blue, the largest of them 1.

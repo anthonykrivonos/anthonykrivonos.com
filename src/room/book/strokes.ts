@@ -119,7 +119,8 @@ export function sound(op: unknown): op is Stroke {
 }
 
 /** How many numbers there are in a list of lines and rubbings: what it weighs. */
-export const weigh = (ops: readonly Stroke[]) => ops.reduce((sum, op) => sum + op.d.length, 0);
+export const weigh = (ops: readonly Stroke[]): number =>
+  ops.reduce((sum, op) => sum + op.d.length, 0);
 
 /**
  * The points of a line or a rubbing, each as [across, down, hard] with nothing left to add up:
@@ -158,8 +159,8 @@ export function reach(op: Stroke): [number, number, number, number] {
  * in the same millisecond will not share. It is never less than `after`, the number of the last
  * thing before it.
  */
-export const stamp = (now: number, after = 0) =>
+export const stamp = (now: number, after = 0): number =>
   Math.max(Math.floor(now) * 1024 + Math.floor(Math.random() * 1024), after + 1);
 
 /** Puts what one visitor has done to a page in the order they did it. */
-export const inOrder = (ops: Stroke[]) => ops.sort((a, b) => a.i - b.i);
+export const inOrder = (ops: Stroke[]): Stroke[] => ops.sort((a, b) => a.i - b.i);

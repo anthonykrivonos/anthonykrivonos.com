@@ -114,7 +114,7 @@ export class Zoom {
     return this.stops[this.stops.length - 1]!;
   }
 
-  get least() {
+  get least(): number {
     return this.nearest;
   }
   /**
@@ -130,12 +130,12 @@ export class Zoom {
   }
 
   /** True while a continuous gesture is in progress. */
-  get gesturing() {
+  get gesturing(): boolean {
     return this.held;
   }
 
   /** True once the spring has come to rest on its target. */
-  get settled() {
+  get settled(): boolean {
     return !this.held && this.u === this.target && this.velocity === 0;
   }
 
@@ -143,7 +143,7 @@ export class Zoom {
    * True when there is no further in to go: the camera is on the page or bound for it, or as near
    * as it may come, and the scroll that sent it there has run its length.
    */
-  get home() {
+  get home(): boolean {
     return this.target <= this.nearest && this.raw <= this.nearest;
   }
 
@@ -151,7 +151,7 @@ export class Zoom {
    * Continuous input that can be let go anywhere, such as a pinch. Positive zooms out. `led` says
    * that it is fingers on a screen doing it, which will say when they lift (see `drop`).
    */
-  nudge(du: number, now: number, led = false) {
+  nudge(du: number, now: number, led = false): void {
     if (!this.held) {
       this.raw = this.target;
     }
@@ -291,7 +291,7 @@ export class Zoom {
   /**
    * The fingers that were leading the camera have lifted. It comes to rest from where they left it.
    */
-  drop() {
+  drop(): void {
     if (!this.fingers) {
       return;
     }
@@ -302,7 +302,7 @@ export class Zoom {
   }
 
   /** Discrete input, such as a keyboard shortcut. Positive goes one stop further out. */
-  step(direction: 1 | -1) {
+  step(direction: 1 | -1): void {
     this.held = false;
     this.loose = null;
     const from = this.target;
@@ -314,7 +314,7 @@ export class Zoom {
   }
 
   /** Go back to the page: or as near it as the camera may come. */
-  reset() {
+  reset(): void {
     this.held = false;
     this.loose = null;
     this.target = this.nearest;
@@ -324,7 +324,7 @@ export class Zoom {
    * Replaces the resting stops. A zoom resting on one of them moves to the stop that took its
    * place.
    */
-  setStops(stops: number[]) {
+  setStops(stops: number[]): void {
     const index = this.stops.findIndex((stop) => Math.abs(stop - this.target) < 1e-6);
     this.stops = stops;
     if (index > 0) {
@@ -385,7 +385,7 @@ export class Zoom {
   }
 
   /** True while the page is getting larger. */
-  get zoomingIn() {
+  get zoomingIn(): boolean {
     return this.velocity < 0 || this.target < this.u;
   }
 }

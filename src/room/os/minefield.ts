@@ -31,7 +31,7 @@ export class Minefield {
     }));
   }
 
-  get flags() {
+  get flags(): number {
     return this.cells.filter((cell) => cell.flag).length;
   }
 
@@ -99,7 +99,7 @@ export class Minefield {
   }
 
   /** Opens a cell. Opening an empty one opens everything empty around it. */
-  reveal(index: number) {
+  reveal(index: number): void {
     const cell = this.cells[index];
     if (!cell || cell.open || cell.flag || this.state === "won" || this.state === "lost") {
       return;
@@ -115,7 +115,7 @@ export class Minefield {
   }
 
   /** Marks a closed cell as a mine, or takes the mark off. */
-  flag(index: number) {
+  flag(index: number): void {
     const cell = this.cells[index];
     if (!cell || cell.open || this.state === "won" || this.state === "lost") {
       return;
@@ -124,7 +124,7 @@ export class Minefield {
   }
 
   /** On an open number with that many flags around it, opens the rest of the cells around it. */
-  chord(index: number) {
+  chord(index: number): void {
     const cell = this.cells[index];
     if (!cell?.open || this.state !== "playing") {
       return;

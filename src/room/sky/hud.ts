@@ -194,7 +194,7 @@ export class Hud {
   }
 
   /** Puts it on the page, or takes it off. */
-  mount(on: boolean) {
+  mount(on: boolean): void {
     if (on === this.root.isConnected) {
       return;
     }
@@ -207,7 +207,7 @@ export class Hud {
     }
   }
   /** Lets it be seen, or not: it comes and goes with the shutter. */
-  show(on: boolean) {
+  show(on: boolean): void {
     if (on) {
       this.root.hidden = false;
       this.root.offsetWidth;
@@ -223,7 +223,7 @@ export class Hud {
     }
   }
   /** Where the round field is, and whether the window is taller than it is wide. */
-  place(x: number, y: number, r: number, tall: boolean) {
+  place(x: number, y: number, r: number, tall: boolean): void {
     const { style, dataset } = this.root;
     style.setProperty("--x", `${x}px`);
     style.setProperty("--y", `${y}px`);
@@ -237,29 +237,29 @@ export class Hud {
       element.textContent = text;
     }
   }
-  title(text: string) {
+  title(text: string): void {
     this.say("title", text);
   }
-  where(town: string, date: string) {
+  where(town: string, date: string): void {
     this.say("town", town);
     this.say("date", date);
   }
-  count(text: string) {
+  count(text: string): void {
     this.say("count", text);
   }
   /**
    * A line of explanation, with something to press after it if there is anything to be done about
    * it.
    */
-  note(text: string, back = "") {
+  note(text: string, back = ""): void {
     this.say("note", text);
     this.say("back", back);
     this.part.back!.hidden = !back;
   }
-  looking(text: string) {
+  looking(text: string): void {
     this.say("looking", text);
   }
-  drawn(what: Drawn, on: boolean) {
+  drawn(what: Drawn, on: boolean): void {
     this.part
       .keys!.querySelector(`[data-what="${what}"]`)
       ?.setAttribute("aria-checked", String(on));
@@ -267,7 +267,7 @@ export class Hud {
       this.root.dataset.red = String(on);
     }
   }
-  clock(live: boolean, lapsing: boolean, day: string) {
+  clock(live: boolean, lapsing: boolean, day: string): void {
     this.part.now!.setAttribute("aria-pressed", String(live));
     this.part.lapse!.setAttribute("aria-pressed", String(lapsing));
     this.say("lapse", lapsing ? "Pause" : "Play");
@@ -276,7 +276,7 @@ export class Hud {
       input.value = day;
     }
   }
-  night({ hours, hand, at, from, to }: Night) {
+  night({ hours, hand, at, from, to }: Night): void {
     this.part.night!.style.setProperty("--hours", hours);
     const mark = this.part.hand!;
     mark.style.left = `${Math.min(100, Math.max(0, hand * 100))}%`;
@@ -289,7 +289,7 @@ export class Hud {
   }
 
   /** The list of what is worth looking at, and which of it the telescope is turned to. */
-  tonight(heading: string, sights: { name: string; line: string }[], current: number) {
+  tonight(heading: string, sights: { name: string; line: string }[], current: number): void {
     this.say("heading", heading);
     const list = this.part.sights!;
     if (
@@ -321,12 +321,12 @@ export class Hud {
     );
     this.part.tour!.hidden = sights.length < 2;
   }
-  touring(on: boolean) {
+  touring(on: boolean): void {
     this.say("tour", on ? "Stop" : "Show me round");
   }
 
   /** The card for what has been chosen, or none. */
-  card(card: Card | null) {
+  card(card: Card | null): void {
     const element = this.part.card!;
     element.dataset.on = String(!!card);
     if (!card) {
@@ -349,7 +349,7 @@ export class Hud {
   }
 
   /** Writes names on the sky, each at a point of the window. */
-  written(names: Name[], on: boolean) {
+  written(names: Name[], on: boolean): void {
     this.names.style.opacity = on ? "1" : "0";
     for (let i = 0; i < names.length; i++) {
       let span = this.pool[i];
@@ -378,7 +378,7 @@ export class Hud {
     }
     this.shownNames = names.length;
   }
-  mark(x: number, y: number, on: boolean) {
+  mark(x: number, y: number, on: boolean): void {
     const mark = this.root.querySelector<HTMLElement>(".rm-sky-mark")!;
     mark.dataset.on = String(on);
     if (on) {
@@ -387,12 +387,12 @@ export class Hud {
   }
 
   /** Opens one of the two sheets, or closes whichever is open. */
-  sheet(which: "about" | "places" | null) {
+  sheet(which: "about" | "places" | null): void {
     for (const name of ["about", "places"] as const) {
       this.part[name]!.hidden = name !== which;
     }
   }
-  get reading() {
+  get reading(): boolean {
     return !this.part.about!.hidden || !this.part.places!.hidden;
   }
 
@@ -466,7 +466,7 @@ export class Hud {
     this.part.towns = select;
   }
   /** Says which town the sky is over, where the towns are listed. */
-  chosen(zone: string) {
+  chosen(zone: string): void {
     (this.part.towns as HTMLSelectElement).value = zone;
   }
 }

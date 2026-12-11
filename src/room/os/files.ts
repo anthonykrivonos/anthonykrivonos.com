@@ -84,7 +84,7 @@ BUFFERS=20
 `;
 
 /** A name that can stand in a path: nothing a file name may not contain. */
-export const fileName = (title: string, extension: string) =>
+export const fileName = (title: string, extension: string): string =>
   `${title
     .replace(/[\\/:*?"<>|]/g, "")
     .replace(/\s+/g, " ")
@@ -293,4 +293,5 @@ export function documentsUnder(
 }
 
 /** `C:\My Documents\Writing`, from its parts. */
-export const pathName = (path: string[]) => (path.length === 1 ? `${path[0]}\\` : path.join("\\"));
+export const pathName = (path: string[]): string =>
+  path.length === 1 ? `${path[0]}\\` : path.join("\\");

@@ -182,7 +182,7 @@ export class Rainlight {
     return this.mesh;
   }
 
-  render(renderer: WebGLRenderer, time: number) {
+  render(renderer: WebGLRenderer, time: number): void {
     this.time.value = time;
     renderer.setRenderTarget(this.target);
     renderer.render(this.mesh, this.camera);

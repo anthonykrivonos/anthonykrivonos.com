@@ -24,7 +24,7 @@ const menu = (label: string) =>
  * The three buttons at the right of a title bar. `maximise` is the action its middle button
  * performs.
  */
-export const titleButtons = (maximise = "max") => `
+export const titleButtons = (maximise = "max"): string => `
 <div class="rm-title-buttons">
   <div class="rm-title-button rm-raised" data-win="min" role="button" aria-label="Minimise">${GLYPHS.minimise}</div>
   <div class="rm-title-button rm-raised" data-win="${maximise}" role="button" aria-label="Maximise">${GLYPHS.maximise}</div>
@@ -116,7 +116,7 @@ export class Desktop {
    * Called when the browser window asks to fill the screen: its maximise button, or a double-click
    * on its title bar.
    */
-  onMaximise(handler: () => void) {
+  onMaximise(handler: () => void): void {
     this.window.addEventListener("click", (event) => {
       if ((event.target as Element).closest('[data-win="page"]')) {
         handler();
@@ -129,7 +129,7 @@ export class Desktop {
     });
   }
 
-  apply(layout: DeskLayout) {
+  apply(layout: DeskLayout): void {
     const px = (value: number) => `${value}px`;
     this.root.style.setProperty("--r", px(layout.unit));
     this.root.style.width = px(layout.desk.w);
@@ -166,7 +166,7 @@ export class Desktop {
     return [r / 255, g / 255, b / 255];
   }
 
-  startClock() {
+  startClock(): void {
     const tick = () => {
       const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
       if (this.clock.textContent !== time) {
@@ -176,7 +176,7 @@ export class Desktop {
     tick();
     this.timer = window.setInterval(tick, 1000);
   }
-  stopClock() {
+  stopClock(): void {
     clearInterval(this.timer);
   }
 }

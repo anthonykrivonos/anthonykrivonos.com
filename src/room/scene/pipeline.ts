@@ -407,7 +407,7 @@ let samples = 4;
  * on that many. It has to be asked before any picture is made to draw the room into. A `light`
  * machine is asked for no more than two.
  */
-export function sampling(gl: WebGL2RenderingContext, light = false) {
+export function sampling(gl: WebGL2RenderingContext, light = false): number {
   const offered = gl.getInternalformatParameter(
     gl.RENDERBUFFER,
     gl.RGBA16F,
@@ -561,7 +561,7 @@ export class Pipeline {
    * this radius, as a share of its height; and how far gone, from 0, which is not at all, to 1,
    * which is dark.
    */
-  get veil() {
+  get veil(): Vector4 {
     return this.develop.uniforms.uVeil.value;
   }
   /** How much light the picture is developed for: 1 is the room as it is, and more is brighter. */
@@ -639,7 +639,7 @@ export class Pipeline {
    * own kind in place. Compiled for the canvas instead, the room would be compiled twice, the
    * second time with the page waiting.
    */
-  async compile(others: Object3D[] = []) {
+  async compile(others: Object3D[] = []): Promise<void> {
     const { renderer } = this;
     const passes = new Scene();
     for (const pass of [
@@ -665,7 +665,7 @@ export class Pipeline {
   }
 
   /** Sizes the pictures: the room is drawn `width` by `height`, for a canvas `canvasW` across. */
-  resize(width: number, height: number, canvasW: number, detail: Detail) {
+  resize(width: number, height: number, canvasW: number, detail: Detail): void {
     this.width = width;
     this.height = height;
     this.detail = detail;
@@ -694,7 +694,7 @@ export class Pipeline {
   }
 
   /** Gives back the memory the pictures take, until the next `resize`. */
-  rest() {
+  rest(): void {
     this.width = this.height = 0;
     for (const target of [
       this.drawn,
@@ -713,7 +713,7 @@ export class Pipeline {
    * Draws the room and nothing more: no reflection, no film. For drawing it a part at a time before
    * it is first shown.
    */
-  rehearse() {
+  rehearse(): void {
     this.renderer.setRenderTarget(this.drawn);
     this.renderer.clear();
     this.renderer.render(this.subject.scene, this.camera);
@@ -772,7 +772,7 @@ export class Pipeline {
   }
 
   /** Draws a frame. `present` is false to do all the work but leave the canvas alone. */
-  render(time: number, present: boolean) {
+  render(time: number, present: boolean): void {
     const { camera, renderer, subject, detail } = this;
     if (!this.width) {
       return;

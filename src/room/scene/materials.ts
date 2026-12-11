@@ -230,7 +230,10 @@ let baker: Baker;
  * Works the surfaces out, waiting for `pause` between each. Nothing below can be used until this
  * has finished.
  */
-export async function prepareSurfaces(renderer: WebGLRenderer, pause: () => Promise<void>) {
+export async function prepareSurfaces(
+  renderer: WebGLRenderer,
+  pause: () => Promise<void>,
+): Promise<void> {
   baker = new Baker(renderer);
   baked = await baker.bake(RECIPES, pause);
 }
@@ -266,11 +269,15 @@ function over(name: Name, options: Options): MeshStandardMaterial {
 }
 
 /** One flat colour. For things too small or too hidden for a surface to show. */
-export const plain = (colour: number, roughness = 0.85, extra: Options = {}) =>
+export const plain = (
+  colour: number,
+  roughness = 0.85,
+  extra: Options = {},
+): MeshStandardMaterial =>
   new MeshStandardMaterial({ color: colour, roughness, metalness: 0, ...extra });
 
 /** A surface that gives off light. `strength` above about 1 is what glows on film. */
-export const glow = (colour: number, strength: number) =>
+export const glow = (colour: number, strength: number): MeshStandardMaterial =>
   new MeshStandardMaterial({
     color: 0x000000,
     emissive: colour,
@@ -278,30 +285,39 @@ export const glow = (colour: number, strength: number) =>
     roughness: 1,
   });
 
-export const metal = (colour: number, roughness = 0.3, extra: Options = {}) =>
+export const metal = (colour: number, roughness = 0.3, extra: Options = {}): MeshStandardMaterial =>
   new MeshStandardMaterial({ color: colour, roughness, metalness: 1, ...extra });
 
-export const plastic = (colour: number, roughness = 0.6, extra: Options = {}) =>
-  over("plastic", { color: colour, roughness, ...extra });
+export const plastic = (
+  colour: number,
+  roughness = 0.6,
+  extra: Options = {},
+): MeshStandardMaterial => over("plastic", { color: colour, roughness, ...extra });
 
 /** Wood of the colour given, under a satin lacquer. */
-export const wood = (colour: number, extra: Options = {}) =>
+export const wood = (colour: number, extra: Options = {}): MeshStandardMaterial =>
   over("wood", { color: colour, roughness: 1, ...extra });
 
-export const plaster = (colour: number, extra: Options = {}) =>
+export const plaster = (colour: number, extra: Options = {}): MeshStandardMaterial =>
   over("plaster", { color: colour, roughness: 0.96, ...extra });
 
-export const enamel = (colour: number, roughness = 0.42, extra: Options = {}) =>
-  over("enamel", { color: colour, roughness, ...extra });
+export const enamel = (
+  colour: number,
+  roughness = 0.42,
+  extra: Options = {},
+): MeshStandardMaterial => over("enamel", { color: colour, roughness, ...extra });
 
-export const laminate = (colour: number, roughness = 0.5, extra: Options = {}) =>
-  over("laminate", { color: colour, roughness, ...extra });
+export const laminate = (
+  colour: number,
+  roughness = 0.5,
+  extra: Options = {},
+): MeshStandardMaterial => over("laminate", { color: colour, roughness, ...extra });
 
 /**
  * Cloth. Its nap catches light at a glancing angle, which is most of what makes cloth look like
  * cloth.
  */
-export function fabric(colour: number, extra: Options = {}) {
+export function fabric(colour: number, extra: Options = {}): MeshStandardMaterial {
   const nap = new Color(colour).lerp(new Color(0xffffff), 0.35);
   return over("fabric", {
     color: colour,
@@ -314,14 +330,18 @@ export function fabric(colour: number, extra: Options = {}) {
 }
 
 /** Rubber with a pebbled grip, printed with `picture`. */
-export const rubber = (picture: Texture, extra: Options = {}) =>
+export const rubber = (picture: Texture, extra: Options = {}): MeshStandardMaterial =>
   over("rubber", { map: picture, roughness: 0.9, normalScale: new Vector2(1.4, 1.4), ...extra });
 
 /**
  * A printed sheet: a poster, a photograph, a label. `gloss` is 0 for newsprint and 1 for a magazine
  * cover.
  */
-export const printed = (picture: Texture | null, gloss = 0.5, extra: Options = {}) =>
+export const printed = (
+  picture: Texture | null,
+  gloss = 0.5,
+  extra: Options = {},
+): MeshStandardMaterial =>
   over("paper", {
     ...(picture ? { map: picture } : {}),
     roughness: 0.75 - 0.4 * gloss,
@@ -330,7 +350,7 @@ export const printed = (picture: Texture | null, gloss = 0.5, extra: Options = {
   });
 
 /** A varnished floor of parquet. Varnish is a second, glassier surface over the wood. */
-export const parquet = () =>
+export const parquet = (): MeshPhysicalMaterial =>
   over("parquet", {
     roughness: 1,
     clearcoat: 0.8,

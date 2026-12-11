@@ -272,6 +272,6 @@ export async function answer(
 }
 
 /** Forgets what GitHub last said. For tests, which ask it different things. */
-export function forget() {
+export function forget(): void {
   remembered = null;
 }

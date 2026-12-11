@@ -65,7 +65,7 @@ export function draw(
   type: Type,
   left = 0,
   top = 0,
-) {
+): void {
   ctx.globalAlpha = 1;
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);

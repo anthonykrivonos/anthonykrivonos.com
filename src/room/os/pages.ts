@@ -25,7 +25,7 @@ export interface Reporter {
  * True for addresses that are pages of the site rather than files on it: the same rule its links
  * follow.
  */
-export const isPage = (url: URL) => !(url.pathname.split("/").pop() ?? "").includes(".");
+export const isPage = (url: URL): boolean => !(url.pathname.split("/").pop() ?? "").includes(".");
 
 const quiet = (result: { finished: Promise<unknown> }) => {
   result.finished.catch(() => {});
@@ -158,38 +158,38 @@ export class Pages {
     return this.entries.findIndex((entry) => entry.key === navigation?.currentEntry?.key);
   }
 
-  get canGoBack() {
+  get canGoBack(): boolean {
     return this.index > 0;
   }
-  get canGoForward() {
+  get canGoForward(): boolean {
     const index = this.index;
     return index >= 0 && index < this.entries.length - 1;
   }
-  get busy() {
+  get busy(): boolean {
     return !!this.loading;
   }
 
-  back() {
+  back(): void {
     if (navigation && this.canGoBack) {
       quiet(navigation.back());
     }
   }
-  forward() {
+  forward(): void {
     if (navigation && this.canGoForward) {
       quiet(navigation.forward());
     }
   }
-  reload() {
+  reload(): void {
     if (navigation) {
       quiet(navigation.reload());
     } else {
       location.reload();
     }
   }
-  stop() {
+  stop(): void {
     this.loading?.abort();
   }
-  go(url: string) {
+  go(url: string): void {
     if (navigation) {
       quiet(navigation.navigate(url));
     } else {

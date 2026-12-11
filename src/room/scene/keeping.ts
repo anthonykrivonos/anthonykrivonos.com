@@ -97,7 +97,7 @@ export class Keeping {
    * given to draw, and a frame that takes it a thirtieth of a second is then no sign of a machine
    * that cannot keep up.
    */
-  cadence(interval: number) {
+  cadence(interval: number): void {
     this.slowAt =
       interval > 0 && interval < 60 ? Math.max(SLOW_FRAME, interval * LATE) : SLOW_FRAME;
   }

@@ -15,14 +15,14 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-export const escape = (text: string) =>
+export const escape = (text: string): string =>
   text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /** A label as markup, with the letter after `&` underlined, as menus mark their shortcuts. */
-export const label = (text: string) => escape(text).replace(/&amp;(\w)/, "<u>$1</u>");
+export const label = (text: string): string => escape(text).replace(/&amp;(\w)/, "<u>$1</u>");
 
 /** A length in retro pixels, as CSS. */
-export const retro = (pixels: number) => `calc(var(--r) * ${pixels})`;
+export const retro = (pixels: number): string => `calc(var(--r) * ${pixels})`;
 
 export interface Box {
   x: number;
@@ -56,7 +56,7 @@ export function on<E extends keyof HTMLElementEventMap>(
   selector: string,
   handler: (target: HTMLElement, event: HTMLElementEventMap[E]) => void,
   capture = false,
-) {
+): void {
   root.addEventListener(
     type,
     (event) => {

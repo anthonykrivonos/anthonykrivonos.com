@@ -36,7 +36,7 @@ export class Power {
   }
 
   /** Starts the computer if it is off. */
-  wake() {
+  wake(): void {
     if (this.state === "off") {
       this.boot();
     }
@@ -52,7 +52,7 @@ export class Power {
     this.host.shine(level);
   }
 
-  shutDown(restart: boolean) {
+  shutDown(restart: boolean): void {
     this.cancel();
     this.state = "busy";
     this.show(
@@ -95,7 +95,7 @@ export class Power {
   }
 
   /** Goes straight to the desktop, whatever was happening. */
-  on() {
+  on(): void {
     if (this.state === "on") {
       return;
     }

@@ -89,7 +89,7 @@ export function read(frame: string): Run[][] {
 }
 
 /** What a frame says, with nothing of how it looks: its lines, one under another. */
-export const plain = (frame: string) =>
+export const plain = (frame: string): string =>
   frame
     .split("\r\n")
     .map((line) => line.replace(MARK, ""))

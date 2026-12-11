@@ -17,7 +17,7 @@ import { MONITOR } from "./monitor.ts";
 import { planRaster, planWhole, type Raster } from "./raster.ts";
 import { ScreenRenderer } from "./renderer.ts";
 import { LIT, type Tube } from "./tube.ts";
-import type { DrawableCanvas } from "./types.ts";
+import type { DrawableCanvas, ElementGL } from "./types.ts";
 
 /** A frame: where the camera is, and what it needs to be shown as it should be. */
 export interface Shown {
@@ -114,20 +114,20 @@ export class Painted implements Surface {
     this.canvas.addEventListener("paint", draw);
   }
 
-  get root() {
+  get root(): DrawableCanvas {
     return this.canvas;
   }
-  get gl() {
+  get gl(): ElementGL {
     return this.renderer.gl;
   }
-  get lost() {
+  get lost(): boolean {
     return this.renderer.lost;
   }
-  bare(target: EventTarget | null) {
+  bare(target: EventTarget | null): boolean {
     return target === this.canvas;
   }
 
-  resize(viewW: number, viewH: number, dpr: number) {
+  resize(viewW: number, viewH: number, dpr: number): void {
     this.canvas.width = Math.round(viewW * dpr);
     this.canvas.height = Math.round(viewH * dpr);
     this.canvas.style.width = `${viewW}px`;
@@ -135,10 +135,10 @@ export class Painted implements Surface {
     this.raster = null;
   }
 
-  request() {
+  request(): void {
     this.canvas.requestPaint();
   }
-  reset() {
+  reset(): void {
     this.raster = null;
   }
 
@@ -158,7 +158,7 @@ export class Painted implements Surface {
       tube = LIT,
     }: Shown,
     room: () => void,
-  ) {
+  ): void {
     if (away) {
       room();
       return;
@@ -289,7 +289,7 @@ export class Tilted implements Surface {
     });
   }
 
-  bare(target: EventTarget | null) {
+  bare(target: EventTarget | null): boolean {
     return (
       target === this.canvas ||
       target === this.opening ||
@@ -298,14 +298,14 @@ export class Tilted implements Surface {
     );
   }
 
-  resize(viewW: number, viewH: number, dpr: number) {
+  resize(viewW: number, viewH: number, dpr: number): void {
     this.canvas.width = Math.round(viewW * dpr);
     this.canvas.height = Math.round(viewH * dpr);
     this.root.style.width = `${viewW}px`;
     this.root.style.height = `${viewH}px`;
   }
 
-  request() {
+  request(): void {
     if (this.asked) {
       return;
     }
@@ -316,9 +316,9 @@ export class Tilted implements Surface {
     });
   }
 
-  reset() {}
+  reset(): void {}
 
-  show({ layout, pose, viewW, viewH, fx, away, tube = LIT }: Shown, room: () => void) {
+  show({ layout, pose, viewW, viewH, fx, away, tube = LIT }: Shown, room: () => void): void {
     room();
     // With an eye to the telescope there is no room, and nothing is laid over it. From where the
     // monitor cannot be seen there is the room, and the dark at its corners, and no page.

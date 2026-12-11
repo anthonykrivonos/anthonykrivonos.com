@@ -10,7 +10,7 @@ import { CanvasTexture, DataTexture, NoColorSpace, SRGBColorSpace, Texture } fro
 /** A repeatable random stream, so the room looks the same on every visit. */
 export function random(seed: number) {
   let state = seed >>> 0;
-  return () => {
+  return (): number => {
     state = (state + 0x6d2b79f5) >>> 0;
     let t = state;
     t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -527,7 +527,7 @@ function moulded(
 }
 
 /** The front of the computer: drive bays, vents and a badge. */
-export const casePanel = () =>
+export const casePanel = (): Moulded =>
   moulded(1760, 460, (ctx, relief, w, h) => {
     const rand = random(21);
     ctx.fillStyle = "#d6cfbd";
@@ -613,7 +613,7 @@ export const casePanel = () =>
  * round. `inset` is how far in from each edge the top begins, and `round` how round its corners
  * are, as shares of the picture's width.
  */
-export const mouseShell = (inset: number, round: number) =>
+export const mouseShell = (inset: number, round: number): Moulded =>
   moulded(268, 356, (ctx, relief, w, h) => {
     const rand = random(33);
     const edge = inset * w;
@@ -681,7 +681,7 @@ export const mouseShell = (inset: number, round: number) =>
     gaps(relief);
   });
 
-export const radiatorFront = () =>
+export const radiatorFront = (): Moulded =>
   moulded(1024, 512, (ctx, relief, w, h) => {
     ctx.fillStyle = "#e9e6dc";
     ctx.fillRect(0, 0, w, h);
@@ -923,7 +923,7 @@ export interface Faced {
  * name of the one game it plays, and by each button what that button does in the game. `perMetre`
  * is how many pixels there are to a metre.
  */
-export const handheldFace = (face: Faced, perMetre = 10000) =>
+export const handheldFace = (face: Faced, perMetre = 10000): Moulded =>
   moulded(
     Math.round(face.wide * perMetre),
     Math.round(face.long * perMetre),

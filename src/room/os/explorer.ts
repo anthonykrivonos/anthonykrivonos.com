@@ -4,17 +4,18 @@ import { el, escape } from "./dom.ts";
 import { pathName, walk, type Entry } from "./files.ts";
 import { message } from "./dialogs.ts";
 import type { Os } from "./os.ts";
+import type { Win } from "./windows.ts";
 
 /**
  * What an entry is called on the screen. Shortcuts drop the extension that makes them shortcuts.
  */
-export const shown = (entry: Entry) => entry.label ?? entry.name.replace(/\.url$/i, "");
+export const shown = (entry: Entry): string => entry.label ?? entry.name.replace(/\.url$/i, "");
 
 /**
  * Opens a folder in a window of its own. `path` leads to it from `root`, which is My Computer
  * unless told otherwise.
  */
-export function explorer(os: Os, path: string[] = [], root: Entry = os.root) {
+export function explorer(os: Os, path: string[] = [], root: Entry = os.root): Win {
   let at = path;
   const win = os.windows.open({
     title: root.name,
@@ -128,7 +129,7 @@ export function explorer(os: Os, path: string[] = [], root: Entry = os.root) {
 }
 
 /** Shows a picture in a window of its own. */
-export function viewer(os: Os, name: string, source: string) {
+export function viewer(os: Os, name: string, source: string): void {
   const win = os.windows.open({
     title: `${name} - Picture Viewer`,
     icon: "picture",

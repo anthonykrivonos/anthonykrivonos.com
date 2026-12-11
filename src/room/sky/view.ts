@@ -636,7 +636,7 @@ export class View {
    * nearest fastest, and a few have gone the width of the Moon since they were first mapped. The
    * figures go with them.
    */
-  epoch(year: number) {
+  epoch(year: number): void {
     if (Math.abs(year - this.year) < 2) {
       return;
     }
@@ -698,7 +698,7 @@ export class View {
   }
 
   /** Takes in the stars a telescope adds, when they have arrived. */
-  add(faint: Faint) {
+  add(faint: Faint): void {
     const gl = this.gl;
     const at = new Float32Array(faint.count * 3);
     const colours = new Uint8Array(faint.count * 3);
@@ -715,14 +715,14 @@ export class View {
   }
 
   /** Takes in the picture of the Moon's face. */
-  moon(picture: TexImageSource) {
+  moon(picture: TexImageSource): void {
     const gl = this.gl;
     gl.deleteTexture(this.face);
     this.face = this.texture(picture, true);
     this.hasFace = true;
   }
 
-  draw(frame: Frame) {
+  draw(frame: Frame): void {
     const gl = this.gl;
     const { programs } = this;
     const { width, height } = gl.canvas;

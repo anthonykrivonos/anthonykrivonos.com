@@ -220,7 +220,7 @@ export class ScreenRenderer {
    * Rasterises the planned part of `element` into the texture. The room shares
    * this context, so nothing about its state is assumed here or in `draw`.
    */
-  upload(element: Element, raster: Raster) {
+  upload(element: Element, raster: Raster): void {
     const gl = this.gl;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
@@ -283,7 +283,7 @@ export class ScreenRenderer {
    * view to be drawn: darkens it towards the corners of the view. A room that was darker there only
    * while the monitor was in sight would be seen to change as the monitor left it.
    */
-  dusk(fx: number) {
+  dusk(fx: number): void {
     const gl = this.gl;
     const u = this.uniforms;
     this.begin(true);
@@ -294,7 +294,7 @@ export class ScreenRenderer {
     gl.disable(gl.BLEND);
   }
 
-  draw({ layout, pose, raster, dpr, fx, exact, glow, tube }: Frame) {
+  draw({ layout, pose, raster, dpr, fx, exact, glow, tube }: Frame): void {
     const gl = this.gl;
     const u = this.uniforms;
     // Texels are copied one for one only while the picture is all there, as it is.

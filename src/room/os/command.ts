@@ -94,11 +94,11 @@ export class Command {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  get prompt() {
+  get prompt(): string {
     return `${this.cwd.length === 1 ? "C:\\" : this.cwd.join("\\")}>`;
   }
 
-  get banner() {
+  get banner(): string {
     return `${OS_NAME}\n   (C) Copyright ${COMPUTER} 1997.\n`;
   }
 

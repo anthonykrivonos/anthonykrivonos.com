@@ -72,7 +72,7 @@ const AXES: Axis[] = ["x", "y", "z"];
  * Maps each face of a box by its own two directions, in metres, with `grain` running along the
  * texture where it can.
  */
-export function boxed(geometry: BufferGeometry, grain: Axis) {
+export function boxed(geometry: BufferGeometry, grain: Axis): void {
   const position = geometry.getAttribute("position");
   const uv = geometry.getAttribute("uv");
   const perFace = position.count / 6;

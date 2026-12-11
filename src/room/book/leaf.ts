@@ -55,7 +55,7 @@ const smooth = (t: number) => {
  * How far over one line of a sheet is, across it at `along` of the way down the spine, from 0, its
  * top, to 1, when the sheet is `turn` over and `lead` says which end of it leads.
  */
-export const overAt = (turn: number, lead: number, along: number) =>
+export const overAt = (turn: number, lead: number, along: number): number =>
   clamp(turn + lead * (along - 0.5) * LEADS * Math.sin(Math.PI * clamp(turn)));
 
 /**
@@ -82,7 +82,7 @@ export function bend(
   stiff: boolean,
   right: number,
   left: number,
-) {
+): void {
   const step = W / ACROSS;
   if (stiff) {
     // A board, and whatever lies flat against it, goes over as one thing about one line: so that
@@ -166,11 +166,11 @@ function solve(falling: (t: number) => number, wanted: number): number {
  * How far over a line of a leaf has to be for its edge to be `across` metres to the right of the
  * spine.
  */
-export const overFor = (across: number) => solve((over) => edgeAt(over)[0], across);
+export const overFor = (across: number): number => solve((over) => edgeAt(over)[0], across);
 
 /**
  * How far over a leaf has to be, whose `lead` says which end of it leads, for the line of it at
  * `along` to be `over`: `overAt`, turned about.
  */
-export const turnFor = (over: number, lead: number, along: number) =>
+export const turnFor = (over: number, lead: number, along: number): number =>
   solve((turn) => -overAt(turn, lead, along), -clamp(over));

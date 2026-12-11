@@ -3,6 +3,7 @@ import { el } from "./dom.ts";
 import { documentsUnder, pathName, walk, type Entry } from "./files.ts";
 import { choose, message } from "./dialogs.ts";
 import type { Os } from "./os.ts";
+import type { Win } from "./windows.ts";
 
 export interface Sheet {
   name: string;
@@ -11,7 +12,7 @@ export interface Sheet {
   entry?: Entry;
 }
 
-export function notepad(os: Os, sheet?: Sheet) {
+export function notepad(os: Os, sheet?: Sheet): Win {
   let current: Sheet = sheet ?? { name: "Untitled", text: "" };
   let wrapped = false;
   const win = os.windows.open({

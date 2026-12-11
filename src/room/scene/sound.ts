@@ -144,7 +144,7 @@ const pressed = () =>
  * Asking what there is to listen with gets the browser ready ahead of time, and keeps nobody
  * waiting. The answer is not wanted.
  */
-export function rouse() {
+export function rouse(): void {
   void (navigator.mediaDevices as MediaDevices | undefined)?.enumerateDevices().catch(() => {});
 }
 
@@ -247,7 +247,7 @@ export class Sound {
    * the view, or further back than that. The room comes up to be heard between the two, and is not
    * there to be heard on the page.
    */
-  attend(near: number) {
+  attend(near: number): void {
     const level = smooth(0.2, 1, near);
     if (level <= 0) {
       if (this.open) {
@@ -270,7 +270,7 @@ export class Sound {
    * Switches the speakers on if they are off and off if they are on, with the click of the switch
    * either way, and remembers it.
    */
-  toggle() {
+  toggle(): void {
     // A press that has only just let the room be heard, or that finds it not to be heard yet, found
     // the speakers silent though they were switched on. It is taken for what it looked like:
     // switching them on.
@@ -320,7 +320,7 @@ export class Sound {
    * it was stopped, and up if it is down, which stops it there. The key is heard either way. It
    * does nothing to the speakers on the desk, which go on with whatever they were doing.
    */
-  cassette() {
+  cassette(): void {
     if (TAPED === null) {
       return;
     }
@@ -346,7 +346,7 @@ export class Sound {
    * lets them go is heard to. Switched off, the charge on the glass lets go, with a crackle that
    * thins out. Where there is no such recording, the button clicks.
    */
-  power(on: boolean) {
+  power(on: boolean): void {
     if (!this.open) {
       return;
     }
@@ -380,7 +380,7 @@ export class Sound {
    * The visitors' book has been opened. What it is heard by is sent for, so that it is there by the
    * time a leaf is turned or a line drawn: which is a moment later at the soonest.
    */
-  paper() {
+  paper(): void {
     if (this.papered) {
       return;
     }
@@ -405,7 +405,7 @@ export class Sound {
    * A leaf of the book going over: as it was recorded, of a book. `far` is how far it has to fall,
    * from 0 to 1, and one that is let go near where it lands is heard less. No two are quite alike.
    */
-  leaf(far = 1) {
+  leaf(far = 1): void {
     const context = this.context;
     const leaf = this.leafing;
     if (!context || !leaf || !this.open || context.state !== "running") {
@@ -427,7 +427,7 @@ export class Sound {
    * for as long as this goes on being said, louder the faster, and stops being heard when it is
    * said with neither.
    */
-  scrawl(what: "pencil" | "eraser" | null, fast = 0) {
+  scrawl(what: "pencil" | "eraser" | null, fast = 0): void {
     const context = this.context;
     if (!context || !this.open || context.state !== "running") {
       return;
@@ -492,7 +492,7 @@ export class Sound {
    * harder it lands the louder it is, and by a little the lower, the longer and the sharper; and no
    * two landings are quite alike. Off the ceiling, which is plaster, it is a duller knock.
    */
-  thump(speed: number, ceiling = false) {
+  thump(speed: number, ceiling = false): void {
     const context = this.context;
     if (!context || !this.open || context.state !== "running" || speed < 0.12) {
       return;
@@ -543,7 +543,7 @@ export class Sound {
    * Says how far the listener's mind has gone from the room to the telescope, from 0 to 1. The room
    * is heard the less for it, and the duller, as it is through a wall.
    */
-  absorb(amount: number) {
+  absorb(amount: number): void {
     if (Math.abs(amount - this.rapt) < 0.01 && amount > 0 === this.rapt > 0) {
       return;
     }
@@ -563,7 +563,7 @@ export class Sound {
    * The telescope's shutter: its blades sliding over one another, and stopping. It is at the
    * listener's eye, and is heard as plainly as that, however little of the room is.
    */
-  shutter(opening: boolean) {
+  shutter(opening: boolean): void {
     const context = this.context;
     if (!context || !this.open || context.state !== "running") {
       return;

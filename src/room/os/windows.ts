@@ -84,7 +84,7 @@ export class Win implements Frame {
     this.el.append(this.body);
   }
 
-  get title() {
+  get title(): string {
     return this.caption.textContent ?? "";
   }
   set title(text: string) {
@@ -92,12 +92,12 @@ export class Win implements Frame {
     this.manager.changed();
   }
 
-  get only() {
+  get only(): string | undefined {
     return this.spec.only;
   }
 
   /** Puts the window at a position given in retro pixels. */
-  place(x: number, y: number) {
+  place(x: number, y: number): void {
     this.x = Math.round(x);
     this.y = Math.round(y);
     this.el.style.left = retro(this.x);
@@ -109,7 +109,7 @@ export class Win implements Frame {
     return { x: this.x * unit, y: this.y * unit };
   }
 
-  moveTo(x: number, y: number) {
+  moveTo(x: number, y: number): void {
     if (this.maximised) {
       return;
     }
@@ -123,17 +123,17 @@ export class Win implements Frame {
     );
   }
 
-  minimise() {
+  minimise(): void {
     this.hidden = true;
     this.el.hidden = true;
   }
 
-  restore() {
+  restore(): void {
     this.hidden = false;
     this.el.hidden = false;
   }
 
-  maximise() {
+  maximise(): void {
     if (this.spec.dialog || this.spec.fixed) {
       return;
     }
@@ -144,7 +144,7 @@ export class Win implements Frame {
       : GLYPHS.maximise;
   }
 
-  close() {
+  close(): void {
     this.manager.remove(this);
     this.spec.onClose?.();
   }
@@ -166,12 +166,12 @@ export class Windows {
   ) {}
 
   /** The size of a retro pixel, in desktop pixels. */
-  get unit() {
+  get unit(): number {
     return this.host.layout.unit;
   }
 
   /** Takes charge of a window that already exists: the browser's. */
-  adopt(frame: Frame) {
+  adopt(frame: Frame): void {
     this.frames.push(frame);
     this.wire(frame);
     this.focus(frame);
@@ -212,7 +212,7 @@ export class Windows {
    * Puts a window in the middle of the screen: for dialogs, whose size is known only once they are
    * filled in.
    */
-  centre(win: Win) {
+  centre(win: Win): void {
     const desk = this.host.layout.desk;
     const unit = this.unit;
     win.place(
@@ -222,7 +222,7 @@ export class Windows {
   }
 
   /** Brings a window that has changed size back inside the screen. */
-  keepOnScreen(win: Win) {
+  keepOnScreen(win: Win): void {
     const at = win.corner();
     win.moveTo(
       Math.min(at.x, Math.max(0, this.host.layout.desk.w - win.el.offsetWidth)),
@@ -278,7 +278,7 @@ export class Windows {
   }
 
   /** Brings a window to the front, restoring it if it was minimised. */
-  focus(frame: Frame) {
+  focus(frame: Frame): void {
     if (frame.hidden) {
       frame.restore();
     }
@@ -292,20 +292,20 @@ export class Windows {
     this.changed();
   }
 
-  minimise(frame: Frame) {
+  minimise(frame: Frame): void {
     frame.minimise();
     this.next(frame);
   }
 
   /** Forgets a window that has closed, and takes its element off the screen. */
-  remove(win: Win) {
+  remove(win: Win): void {
     win.el.remove();
     this.frames = this.frames.filter((frame) => frame !== win);
     this.next(win);
   }
 
   /** After a window has gone, the one that was behind it comes forward. */
-  next(gone: Frame) {
+  next(gone: Frame): void {
     if (this.active === gone) {
       this.active = null;
       const behind = this.frames

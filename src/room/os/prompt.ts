@@ -2,8 +2,9 @@
 import { Command } from "./command.ts";
 import { el } from "./dom.ts";
 import type { Os } from "./os.ts";
+import type { Win } from "./windows.ts";
 
-export function prompt(os: Os) {
+export function prompt(os: Os): Win {
   const win = os.windows.open({ title: "Command Prompt", icon: "prompt", width: 640, height: 392 });
   const screen = el("div", "rm-console rm-bars");
   const output = el("div");

@@ -6,6 +6,7 @@ import { el } from "./dom.ts";
 import { message } from "./dialogs.ts";
 import { Minefield } from "./minefield.ts";
 import type { Os } from "./os.ts";
+import type { Win } from "./windows.ts";
 
 const LEVELS = { Beginner: [9, 9, 10], Intermediate: [16, 16, 40], Expert: [30, 16, 99] } as const;
 type Level = keyof typeof LEVELS;
@@ -56,7 +57,7 @@ function counter(value: number): string {
     .join("");
 }
 
-export function mines(os: Os) {
+export function mines(os: Os): Win {
   let level: Level = "Beginner";
   let timer = 0;
   const win = os.windows.open({

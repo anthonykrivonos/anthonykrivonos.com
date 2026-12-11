@@ -305,7 +305,7 @@ function brisk(from: string, now: number): boolean {
 }
 
 /** Where a request came from, as the servers it came through say. */
-export const addressOf = (request: Request) =>
+export const addressOf = (request: Request): string =>
   request.headers.get("x-real-ip")?.trim() ||
   request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
   "unknown";

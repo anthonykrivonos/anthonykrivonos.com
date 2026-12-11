@@ -198,14 +198,14 @@ function spans(aspect: number): { whole: number; page: number } {
  * Whether a page of the visitors' book is large enough in the picture to be written on, seen from
  * over the whole of the book: in a narrow window it is not, and has to be gone nearer.
  */
-export const legible = (viewW: number, viewH: number) =>
+export const legible = (viewW: number, viewH: number): boolean =>
   (NOTEBOOK.wide * viewH) / spans(viewW / viewH).whole >= LEGIBLE;
 
 /**
  * Whether there is anything to be gained by going nearer one page of the visitors' book than to the
  * whole of it open: in a narrow window there is.
  */
-export const nearer = (viewW: number, viewH: number) => {
+export const nearer = (viewW: number, viewH: number): boolean => {
   const { whole, page } = spans(viewW / viewH);
   return page < whole * 0.8;
 };
@@ -246,7 +246,7 @@ export function reading(viewW: number, viewH: number, near = 1, side = 1): Shot 
  * How long the way to a poster takes from where the camera is, in seconds: longer from further off,
  * and never long.
  */
-export const walk = (from: Shot, to: Shot) =>
+export const walk = (from: Shot, to: Shot): number =>
   Math.min(1.4, Math.max(0.85, 0.6 + 0.24 * long(sub(to.position, from.position))));
 
 /**

@@ -9,7 +9,7 @@ import { NOTEBOOK } from "../scene/plan.ts";
 /** A stream of numbers that is the same every time, each from 0 up to 1. */
 export function steady(seed: number) {
   let state = seed >>> 0;
-  return () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+  return (): number => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
 
 /**

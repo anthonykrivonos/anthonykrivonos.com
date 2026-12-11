@@ -125,7 +125,7 @@ export const SOURCES: Source[] = [
   })),
 ];
 
-export const sha256 = (bytes: ArrayBuffer | Uint8Array) =>
+export const sha256 = (bytes: ArrayBuffer | Uint8Array): string =>
   new Bun.CryptoHasher("sha256").update(bytes).digest("hex");
 
 /** Reads one of the sources, and refuses one that is not what it was. */

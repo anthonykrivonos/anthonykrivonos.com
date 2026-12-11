@@ -78,5 +78,5 @@ export function tube(power: number, waking: boolean): Tube {
  * How much light a picture so drawn throws into the room, 1 being what it throws when it is on:
  * less as there is less of it.
  */
-export const thrown = ({ wide, tall, bright }: Tube) =>
+export const thrown = ({ wide, tall, bright }: Tube): number =>
   Math.min(1, bright) * Math.min(1, wide) * Math.min(1, tall);

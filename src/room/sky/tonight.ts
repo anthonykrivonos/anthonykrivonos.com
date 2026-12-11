@@ -21,7 +21,7 @@ const WINDS = [
   "north-west",
 ];
 /** Which way a bearing is, in a word. */
-export const wind = (bearing: number) =>
+export const wind = (bearing: number): string =>
   WINDS[Math.round((((bearing % TURN) + TURN) % TURN) / (TURN / 8)) % 8]!;
 
 const whole = (value: number) => Math.round(value).toLocaleString("en-US");
@@ -36,8 +36,8 @@ const roundly = (value: number) => {
 };
 
 /** How far a star is, in light-years, from its distance in parsecs. */
-export const lightYears = (parsecs: number) => parsecs * PARSEC;
-export const far = (years: number) => `${roundly(years)} light-years`;
+export const lightYears = (parsecs: number): number => parsecs * PARSEC;
+export const far = (years: number): string => `${roundly(years)} light-years`;
 /**
  * When the light now arriving left, for something so many light-years off, seen in a given year.
  */
@@ -60,9 +60,9 @@ export function lightLeft(years: number, now: number): string {
     : `about ${roundly(years / 1e6)} million years ago`;
 }
 /** How much light a star gives out, in Suns, from how bright it looks and how far it is. */
-export const suns = (magnitude: number, parsecs: number) =>
+export const suns = (magnitude: number, parsecs: number): number =>
   10 ** (0.4 * (4.83 - (magnitude - 5 * Math.log10(parsecs / 10))));
-export const brighter = (times: number) =>
+export const brighter = (times: number): string =>
   times >= 1.5
     ? `${roundly(times)} times the Sun's`
     : times > 0.67
@@ -510,5 +510,5 @@ export interface Sight {
   field: number;
 }
 
-export const ordinal = (n: number) =>
+export const ordinal = (n: number): string =>
   `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : Math.min(n % 10, 4) % 4]}`;

@@ -59,12 +59,12 @@ export class Menus {
     );
   }
 
-  get open() {
+  get open(): boolean {
     return this.stack.length > 0;
   }
 
   /** True if the open menu hangs from `control`. */
-  from(control: HTMLElement) {
+  from(control: HTMLElement): boolean {
     return this.open && this.owner === control;
   }
 
@@ -80,7 +80,7 @@ export class Menus {
   }
 
   /** Opens a menu, replacing any that is open. */
-  show(items: Item[], at: Anchor, owner?: HTMLElement) {
+  show(items: Item[], at: Anchor, owner?: HTMLElement): void {
     this.close();
     this.owner = owner ?? null;
     owner?.classList.add("rm-pressed");
@@ -91,7 +91,7 @@ export class Menus {
    * Opens `items` below `control`, or closes it if it is already open: what a menu's heading does
    * when clicked.
    */
-  toggle(control: HTMLElement, items: () => Item[]) {
+  toggle(control: HTMLElement, items: () => Item[]): void {
     if (this.from(control)) {
       this.close();
       return;
@@ -185,7 +185,7 @@ export class Menus {
  * Makes a row of headings into a menu bar: a click opens the menu under a
  * heading, and while one is open, moving to another heading opens that instead.
  */
-export function menuBar(bar: HTMLElement, menus: Menus, items: (name: string) => Item[]) {
+export function menuBar(bar: HTMLElement, menus: Menus, items: (name: string) => Item[]): void {
   const headings = Array.from(bar.querySelectorAll<HTMLElement>("[data-menu]"));
   for (const heading of headings) {
     heading.addEventListener("click", () =>

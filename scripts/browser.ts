@@ -195,7 +195,7 @@ export class Browser {
       this.listeners.set(method, new Set());
     }
     this.listeners.get(method)!.add(listener);
-    return () => this.listeners.get(method)!.delete(listener);
+    return (): boolean => this.listeners.get(method)!.delete(listener);
   }
   once(method: string, timeout = 15_000): Promise<any> {
     return new Promise((resolve, reject) => {
@@ -221,7 +221,7 @@ export class Browser {
     });
   }
 
-  async goto(url: string) {
+  async goto(url: string): Promise<void> {
     const loaded = this.once("Page.loadEventFired");
     await this.send("Page.navigate", { url });
     await loaded;
@@ -272,7 +272,7 @@ export class Browser {
       ...extra,
     });
   }
-  async click(x: number, y: number) {
+  async click(x: number, y: number): Promise<void> {
     await this.mouse("mouseMoved", x, y);
     await this.mouse("mousePressed", x, y);
     await this.mouse("mouseReleased", x, y);
@@ -287,7 +287,7 @@ export class Browser {
       modifiers,
     });
   }
-  async key(key: string, code: string, keyCode: number, modifiers = 0) {
+  async key(key: string, code: string, keyCode: number, modifiers = 0): Promise<void> {
     // No native key code is sent. On a Mac those are different numbers from the Windows ones, and a
     // key the page leaves unhandled would be offered to the browser's own menus as some other key
     // altogether.
@@ -296,7 +296,7 @@ export class Browser {
     await this.send("Input.dispatchKeyEvent", { type: "keyUp", ...event });
   }
 
-  async close() {
+  async close(): Promise<void> {
     try {
       await this.root("Browser.close");
     } catch {

@@ -270,7 +270,7 @@ export function project(m: Mat3, x: number, y: number): [number, number] {
  * How far in front of the camera a point of a plane is, in metres along the way it looks: less than
  * nothing if it is behind it.
  */
-export const ahead = (m: Mat3, x: number, y: number) => m[6] * x + m[7] * y + m[8];
+export const ahead = (m: Mat3, x: number, y: number): number => m[6] * x + m[7] * y + m[8];
 /** How near the camera a thing can be, in metres, and still be seen by it. */
 const CLOSE = 0.02;
 

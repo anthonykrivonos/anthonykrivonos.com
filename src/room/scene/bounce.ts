@@ -149,7 +149,7 @@ export class Bounce {
    * bouncing. How much higher depends on how high that was, and on how many pushes it has had since
    * it last lay still.
    */
-  push() {
+  push(): void {
     // How high it is bouncing as things stand: where it is, and how much further its speed would
     // carry it.
     const pull = this.weight;
@@ -166,7 +166,7 @@ export class Bounce {
   }
 
   /** Works out where it is `seconds` later. */
-  step(seconds: number) {
+  step(seconds: number): void {
     if (!this.moving) {
       return;
     }
