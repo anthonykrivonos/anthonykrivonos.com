@@ -110,9 +110,10 @@ with a pencil, and on the shelf over the desk a whiteboard that keeps count of
 a table tennis rating.
 
 It runs in any browser that can draw with a graphics card, at a desk or on a
-phone. Its one sign on a page is Scroll Down ↓ at the end of the footer, which
-is served hidden, appears once the room is ready, and begins the zoom-out when
-pressed. Each page also carries a small inline gate that loads the room where
+phone. Once the room is ready, the footer offers a **Scroll Down ↓** button on
+desktop. On mobile it shows **Keep scrolling** and a down arrow on a separate
+line below the links; swipe up again at the bottom to enter. Each page also
+carries a small inline gate that loads the room where
 it can run; the served HTML is otherwise unchanged and contains no `<canvas>`. Set `"room": false` in `data/site.json` to build
 without it.
 

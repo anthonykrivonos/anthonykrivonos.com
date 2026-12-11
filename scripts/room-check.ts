@@ -573,7 +573,7 @@ try {
       bars: string[];
       shown: boolean;
       served: boolean;
-    }>(`(async () => { const items = [...document.querySelectorAll("footer > *")];
+    }>(`(async () => { const items = [...document.querySelectorAll("footer > *")].filter(item => item.getClientRects().length);
       return { items: items.map((item) => item.textContent), bars: items.map((item) => getComputedStyle(item, "::before").content), shown: !document.querySelector("footer > button[data-room-out]").hidden,
         served: /<button[^>]*data-room-out[^>]*\\shidden[^>]*>/.test(await (await fetch(location.href)).text()) }; })()`);
     check(
@@ -2822,6 +2822,30 @@ try {
         (await phone.eval<string>(`document.body.innerHTML`)) === html &&
         (await viewportTags()) === originalViewport,
     );
+    await phone.eval(`scrollTo(0, document.documentElement.scrollHeight)`);
+    await phone.browser.frames(3);
+    const cue = await phone.eval<{ fits: boolean; x: number; y: number }>(`(() => {
+      const hint = document.querySelector('.room-scroll-cue');
+      const label = hint.firstElementChild.getBoundingClientRect();
+      const arrow = hint.lastElementChild.getBoundingClientRect();
+      const links = [...document.querySelectorAll('footer a')];
+      const lastLinkBottom = Math.max(...links.map(link => link.getBoundingClientRect().bottom));
+      return { fits: label.top > lastLinkBottom + 16 && arrow.top >= label.bottom &&
+        arrow.bottom <= innerHeight - 16 && !document.querySelector('[data-room-out]').getClientRects().length,
+        x: label.left + label.width / 2, y: label.top + label.height / 2 };
+    })()`);
+    check(
+      "Keep scrolling sits below the links with room for the arrow above the screen edge",
+      cue.fits,
+    );
+    await touch("touchStart", [{ x: cue.x, y: cue.y, id: 1 }]);
+    for (let i = 1; i <= 16; i++) {
+      await touch("touchMove", [{ x: cue.x, y: cue.y - i * 10, id: 1 }]);
+      await wait(16);
+    }
+    await touch("touchEnd", []);
+    await wait(1500);
+    check("continuing to scroll from the mobile cue enters the room", (await stage()).laid);
     check("no errors were logged", phone.errors.length === 0, phone.errors.join(" | "));
   } finally {
     await phone.close();

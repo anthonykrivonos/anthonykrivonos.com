@@ -7,10 +7,10 @@ keep working on the monitor, and the computer around it works too. So does a
 good deal of the room: there is a telescope to look through, a game to pick up
 and play, a tape to put on. Zooming or scrolling back returns to the page.
 
-The one sign of it on a page is at the page's foot, after the links there: a
-button that says Scroll Down ↓, which begins the drawing back when it is
-pressed. Every page is served with it hidden, and the room shows it once the
-room is built, so it is never there to be pressed where there is no room.
+The one sign of it on a page is at the page's foot, after the links there. On
+desktop it is a **Scroll Down ↓** button. On mobile, **Keep scrolling** and a
+down arrow sit below the links, with space above the phone's bottom edge. Swipe
+up again from the end of the page to enter. Both appear only once the room is ready.
 Nothing else about a page is changed to make any of this possible.
 
 ## Where it runs
@@ -62,7 +62,7 @@ and the room.
 | Trackpad pinch | Zooms out and back in, tracking the fingers one to one |
 | Ctrl + scroll (Cmd + scroll on a Mac) | The same |
 | Cmd/Ctrl + minus | One stop further out |
-| Scroll Down ↓, at the foot of the page | The same. The page has it on the monitor too, so it can be pressed again there |
+| Scroll Down ↓, at the foot of the desktop page | The same. The page has it on the monitor too, so it can be pressed again there |
 | Cmd/Ctrl + plus | One stop back in |
 | Cmd/Ctrl + 0 | Back to the page |
 | Escape | Closes whatever is open on the computer; with nothing open, back to the page |
@@ -780,7 +780,8 @@ nothing is added to the document until a zoom-out starts. What it has for the
 room's sake is the button at its foot (`Layout.tsx`), served with `hidden` on
 it: the room takes that off when it is built (`offer` in `stage/page.ts`), and off
 each page it swaps in after that. Where the room is not sent for, or cannot be
-built, the button stays as it came.
+built, the button stays as it came. On mobile, CSS uses that same `hidden`
+attribute to show the scrolling cue instead of the button.
 
 **Handover.** When one starts, the page's elements move into a full-viewport
 `<canvas content="drawable">` with `moveBefore`, which keeps their state. A

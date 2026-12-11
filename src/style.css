@@ -32,8 +32,8 @@ footer {
   padding-left: .3em;
   overflow-x: clip;
 }
-footer > * { position: relative; white-space: nowrap; }
-footer > * + *::before {
+footer > :is(a, button) { position: relative; white-space: nowrap; }
+footer > a + :is(a, button)::before {
   content: "|";
   position: absolute;
   left: -1.5em;
@@ -55,6 +55,33 @@ footer button {
   cursor: pointer;
 }
 footer button > span:first-child { text-decoration: underline; }
+
+.room-scroll-cue { display: none; }
+@media screen and (max-width: 34rem), screen and (hover: none) and (pointer: coarse) {
+  footer > [data-room-out] { display: none; }
+  /* The cue takes a row of its own only when the room can receive the next swipe. */
+  footer > [data-room-out]:not([hidden]) + .room-scroll-cue {
+    display: grid;
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    justify-items: center;
+    gap: .35rem;
+    margin-top: 1.5rem;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    color: #48505a;
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .room-scroll-cue > span:first-child { display: flex; align-items: center; gap: .85rem; }
+  .room-scroll-cue > span:first-child::before, .room-scroll-cue > span:first-child::after {
+    content: "";
+    width: clamp(1.25rem, 9vw, 3.5rem);
+    height: 1px;
+    background: #c9cdd2;
+  }
+  .room-scroll-cue > span:last-child { font-size: 1.25rem; font-weight: normal; line-height: 1; }
+}
 
 /* The writing list is a plain bulleted list: title, then date. */
 ul.posts .date { margin-left: .4em; }

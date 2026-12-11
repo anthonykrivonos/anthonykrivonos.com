@@ -199,13 +199,11 @@ describe("homepage Markdown sections", () => {
     expect(footer).not.toContain('class="footer-cta"');
     // The bars between the links are the stylesheet's, and no part of the links or of the markup.
     expect(footer).not.toContain("|");
-    // After the links comes the one sign of the zoom-out room: a button, hidden until the room
-    // shows it.
-    expect(
-      footer.endsWith(
-        '<button type="button" data-room-out="" hidden=""><span>Scroll Down</span> <span aria-hidden="true">↓</span></button>',
-      ),
-    ).toBe(true);
+    // The mobile cue immediately follows the button so both share the same readiness signal.
+    expect(footer).toContain(
+      '<button type="button" data-room-out="" hidden=""><span>Scroll Down</span> <span aria-hidden="true">↓</span></button>' +
+        '<span class="room-scroll-cue"><span>Keep scrolling</span><span aria-hidden="true">↓</span></span>',
+    );
     expect(footer.match(/<button\b/g)).toHaveLength(1);
     for (const profile of siteData.links) {
       expect(footer).toContain(`href="${profile.url}"`);

@@ -244,13 +244,18 @@ export function Layout({
             </Link>
           ))}
           <Link href="https://paraworks.co">Hire My Firm</Link>
-          {/* The one sign of the zoom-out room (src/room). It stays hidden until the room has been built and
-              shows it, so it is never offered where it would do nothing: pressed, it begins what scrolling
-              on down from the end of the page does. */}
+          {/* The room reveals the desktop button when it's ready. On phones the same signal
+              reveals a scrolling cue beneath the links instead. */}
           {siteData.room !== false && (
-            <button type="button" data-room-out="" hidden>
-              <span>Scroll Down</span> <span aria-hidden="true">↓</span>
-            </button>
+            <>
+              <button type="button" data-room-out="" hidden>
+                <span>Scroll Down</span> <span aria-hidden="true">↓</span>
+              </button>
+              <span className="room-scroll-cue">
+                <span>Keep scrolling</span>
+                <span aria-hidden="true">↓</span>
+              </span>
+            </>
           )}
         </footer>
       </body>
