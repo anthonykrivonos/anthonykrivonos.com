@@ -19,13 +19,17 @@
     "deploy:link": "bunx vercel@latest link --scope anthonykrivonos --project anthonykrivonos-com"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@mdx-js/mdx": "^3.1.1",
     "@types/bun": "latest",
     "@types/mdast": "^4.0.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "pdfjs-dist": "^6.5.438",
+    "prettier": "^3.10.2",
     "react": "^19",
     "react-dom": "^19",
     "rehype-slug": "^6.0.0",
@@ -36,6 +40,7 @@
     "slay-the-cli": "github:anthonykrivonos/slay-the-cli#7194ebde972c91aee882c915f14c27b411cb4a9d",
     "three": "^0.187.0",
     "typescript": "^5.6.0",
+    "typescript-eslint": "^8.75.0",
     "unified": "^11.0.5",
     "yaml": "^2.6.0"
   },

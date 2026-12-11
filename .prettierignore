@@ -1,0 +1,6 @@
+dist/
+node_modules/
+.cache/
+.vercel/
+public/
+bun.lock
