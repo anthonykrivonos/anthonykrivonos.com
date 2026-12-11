@@ -2285,8 +2285,19 @@ try {
       );
       if (resting) {
         await things.browser.click(resting[0], resting[1]);
+        await wait(1900);
+        // Over the right page the same pointer first finds the cover, then the paper beneath it.
+        await things.browser.mouse("mouseMoved", aside[0], aside[1]);
+        const cover = await marked(things);
         await wait(3000);
         const open = await marked(things);
+        check(
+          "the camera shows the closed cover before the pencil can write on the page beneath it",
+          cover.includes("rm-inhand") &&
+            !cover.includes("rm-writing") &&
+            open.includes("rm-writing"),
+          `${cover.join(" ")} → ${open.join(" ")}`,
+        );
         check(
           "pressing it brings the camera over it, and it is asked what is on the pages that are open and the next",
           open.includes("rm-away") &&
@@ -2672,7 +2683,7 @@ try {
         );
       const before = lines();
       await tap(shut[0], shut[1]);
-      await wait(3400);
+      await wait(5400);
       on = await stage();
       check(
         "a tap on the visitors' book opens it",

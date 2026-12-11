@@ -416,7 +416,7 @@ opens it next (`src/room/book/`, and `src/guestbook.ts` for the keeping of it).
 
 | Input | Effect |
 |---|---|
-| Click the book | The camera comes to stand over it, and it opens |
+| Click the book | The camera comes to stand over it. The closed cover stays in view for two extra seconds before it opens. |
 | Bring the pointer over a page | The pencil comes to hand. Press and draw to write: with a mouse, a finger, or a pen, which is felt for how hard it is pressed |
 | Click the eraser, or E | Takes up the eraser. Click the pencil, or P, for the pencil again |
 | Right click, or Control-click on a Mac | Puts down whatever is in the hand. Nothing is written until one of the two is taken up again, or the book is next opened, when the pencil is ready as before |

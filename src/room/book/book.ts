@@ -40,6 +40,8 @@ const LEAN = { pencil: [0.46, 0.36], eraser: [0.34, 0.3] } as const;
  * way.
  */
 const SPRING = { leaf: [46, 10.5], cover: [30, 10] } as const;
+/** How long the closed cover stays on display after an opening request, in milliseconds. */
+const COVER_PAUSE_MS = 2000;
 /**
  * How much further over a leaf has to be than the one under it, at the least, while both are in the
  * air: so that neither is ever in the other.
@@ -141,6 +143,7 @@ export function createBook(host: BookHost, sharp: number): Book {
   let wanted = false;
   let cover = 0;
   let swing = 0;
+  let openAfter = 0;
   let tool: Tool | null = "pencil";
   let side: -1 | 1 = 1;
   /**
@@ -270,6 +273,9 @@ export function createBook(host: BookHost, sharp: number): Book {
             ? "book"
             : null,
       };
+    }
+    if (cover === 0) {
+      return { on: "book" };
     }
     const n = gone();
     const leaf = which > 0 ? n : n - 1;
@@ -445,6 +451,8 @@ export function createBook(host: BookHost, sharp: number): Book {
       }
       wanted = on;
       if (on) {
+        // Reversing a cover that is still swinging shut need not pause mid-swing.
+        openAfter = cover === 0 ? performance.now() + COVER_PAUSE_MS : 0;
         // Whoever opens the book finds its pencil ready to hand, though it was put down the last
         // time.
         tool ??= "pencil";
@@ -472,7 +480,7 @@ export function createBook(host: BookHost, sharp: number): Book {
       let moving = stirred;
       stirred = false;
       // The cover, which swings.
-      const goal = wanted ? 1 : 0;
+      const goal = wanted && performance.now() >= openAfter ? 1 : 0;
       if (cover !== goal || swing) {
         swing += (SPRING.cover[0] * (goal - cover) - SPRING.cover[1] * swing) * dt;
         cover = clamp(cover + swing * dt);

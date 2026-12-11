@@ -80,8 +80,8 @@ interface Visit {
 const flat = (visit: Visit | null): visit is Visit & { to: "handheld" | "notebook" } =>
   visit?.to === "handheld" || visit?.to === "notebook";
 /**
- * How far on its way down to the visitors' book the camera is when the book begins to open, as a
- * share of the way.
+ * How far along the camera's approach to request opening the book. The book then holds its cover
+ * on display before swinging it open.
  */
 const OPENS = 0.5;
 /**
@@ -1035,7 +1035,7 @@ export class Stage {
 
   /**
    * Opens the visitors' book: the camera goes to stand over it, from wherever in the room it is,
-   * and the book opens as it comes. On its way back from it, it turns round; on its way back from
+   * and the book opens after a pause. On its way back from it, it turns round; on its way back from
    * anything else, it gets back first.
    */
   private openBook() {
