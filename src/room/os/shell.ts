@@ -145,7 +145,7 @@ export function createShell(host: Host): Software {
         : null;
       notepad(
         os,
-        found && found.entry.text !== undefined
+        found?.entry.text !== undefined
           ? { name: found.entry.name, text: found.entry.text, entry: found.entry }
           : undefined,
       );

@@ -2048,7 +2048,7 @@ try {
       );
       check(
         "it is the game itself: a run is begun, and kept in the browser",
-        !!shown && /NEOW/.test(shown.says) && (await run()) > 1000,
+        !!shown && shown.says.includes("NEOW") && (await run()) > 1000,
         `${await run()} bytes kept`,
       );
       await things.letter("1");
@@ -2058,7 +2058,7 @@ try {
       shown = await face();
       check(
         "and is played with the keys",
-        !!shown && /COMBAT - turn 1/.test(shown.says),
+        !!shown && shown.says.includes("COMBAT - turn 1"),
         shown?.says.split("\n")[1]?.slice(0, 40),
       );
       await things.zoomOut();
@@ -2082,7 +2082,7 @@ try {
         shown = await face();
         check(
           "START ends the turn, and a click on its screen goes back to it",
-          !!shown && shown.opacity === "1" && /COMBAT - turn 2/.test(shown.says),
+          !!shown && shown.opacity === "1" && shown.says.includes("COMBAT - turn 2"),
           shown?.says.split("\n")[1]?.slice(0, 40),
         );
       }
@@ -2106,7 +2106,7 @@ try {
         shown = await face();
         check(
           "picked up again, the game is where it was left",
-          !!shown && /COMBAT - turn 2/.test(shown.says),
+          !!shown && shown.says.includes("COMBAT - turn 2"),
           shown?.says.split("\n")[1]?.slice(0, 40),
         );
         // Escape is the game's, which leaves a fight for its menu by it: it is not the room's, to put the handheld down with.
@@ -2115,12 +2115,12 @@ try {
         shown = await face();
         check(
           "Escape is the game's, and does not put it down",
-          (await marked(things)).includes("rm-near") && !!shown && /MENU/.test(shown.says),
+          (await marked(things)).includes("rm-near") && !!shown && shown.says.includes("MENU"),
           shown?.says.split("\n")[1]?.slice(0, 40),
         );
         await things.letter("q");
         await wait(600);
-        if (/Quit\?/.test((await face())?.says ?? "")) {
+        if (((await face())?.says ?? "").includes("Quit?")) {
           await things.letter("y");
         }
         await wait(3400);
@@ -2553,7 +2553,7 @@ try {
       "and a tap on its screen goes to it, where the game has the least it will print in, a pixel of it to a pixel of the screen",
       !!shown &&
         shown.opacity === "1" &&
-        /NEOW/.test(shown.says) &&
+        shown.says.includes("NEOW") &&
         shown.says.split("\n")[0]!.length === 80 &&
         Math.abs(shown.px[0]! / 3 - shown.box[2]!) < 0.01 &&
         shown.box[2]! > w * 0.9,

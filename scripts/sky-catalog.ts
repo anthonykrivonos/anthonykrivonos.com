@@ -30,11 +30,10 @@
 import { mkdir } from "node:fs/promises";
 import { CACHE, SOURCES, sha256, source } from "./sky-fetch.ts";
 
-const out =
-  (
-    process.argv.find((arg) => arg.startsWith("--out="))?.slice(6) ??
-    new URL("../public/sky", import.meta.url).pathname
-  ).replace(/\/$/, "") + "/";
+const out = `${(
+  process.argv.find((arg) => arg.startsWith("--out="))?.slice(6) ??
+  new URL("../public/sky", import.meta.url).pathname
+).replace(/\/$/, "")}/`;
 await mkdir(out, { recursive: true });
 
 const text = async (file: string) => new TextDecoder().decode(await source(file));
@@ -326,7 +325,7 @@ async function theory(planet: string): Promise<Theory> {
   const parts: Theory = [[], [], []];
   let into: Series[] | null = null;
   for (const line of (await text(`VSOP87D.${planet}`)).split("\n")) {
-    const head = line.match(/VARIABLE (\d) \(LBR\)\s+\*T\*\*(\d)/);
+    const head = /VARIABLE (\d) \(LBR\)\s+\*T\*\*(\d)/.exec(line);
     if (head) {
       into = [];
       parts[Number(head[1]) - 1]![Number(head[2])] = into;
@@ -438,7 +437,7 @@ const countries = new Map(
 );
 /** A place as the time zones give it: degrees and minutes, and sometimes seconds, north and east. */
 function coordinates(written: string): [number, number] {
-  const match = written.match(/^([+-])(\d{2})(\d{2})(\d{2})?([+-])(\d{3})(\d{2})(\d{2})?$/);
+  const match = /^([+-])(\d{2})(\d{2})(\d{2})?([+-])(\d{3})(\d{2})(\d{2})?$/.exec(written);
   if (!match) {
     throw new Error(`Not a place: ${written}`);
   }
@@ -494,7 +493,7 @@ const pixels = MILKY[0] * MILKY[1];
 // It is blurred a little on the way: its faintest stars are specks in it, and it is wanted as the glow they make together.
 const light = ffmpeg([
   "-i",
-  CACHE + "milkyway_2020_4k.exr",
+  `${CACHE}milkyway_2020_4k.exr`,
   "-vf",
   `scale=${MILKY[0]}:${MILKY[1]}:flags=area,gblur=sigma=1.1`,
   "-pix_fmt",
@@ -525,25 +524,25 @@ ffmpeg(
     "-",
     "-q:v",
     "2",
-    out + "milkyway.jpg",
+    `${out}milkyway.jpg`,
   ],
   shades,
 );
-await Bun.write(out + "moon.jpg", await source("lroc_color_poles_1k.jpg"));
+await Bun.write(`${out}moon.jpg`, await source("lroc_color_poles_1k.jpg"));
 
 // ------------------------------------------------------------------ and what it all is
 const round = (value: number) => Number(value.toPrecision(12));
-await Bun.write(out + "stars.bin", starFile.buffer);
-await Bun.write(out + "faint.bin", faintFile.buffer);
-await Bun.write(out + "names.json", JSON.stringify(names));
-await Bun.write(out + "figures.json", JSON.stringify(figures));
+await Bun.write(`${out}stars.bin`, starFile.buffer);
+await Bun.write(`${out}faint.bin`, faintFile.buffer);
+await Bun.write(`${out}names.json`, JSON.stringify(names));
+await Bun.write(`${out}figures.json`, JSON.stringify(figures));
 await Bun.write(
-  out + "orbits.json",
+  `${out}orbits.json`,
   JSON.stringify({ planets, moon }, (_, value) =>
     typeof value === "number" ? round(value) : value,
   ),
 );
-await Bun.write(out + "places.json", JSON.stringify({ zones, aliases }));
+await Bun.write(`${out}places.json`, JSON.stringify({ zones, aliases }));
 
 const files: Record<string, [name: string, bytes: number, version: string]> = {};
 for (const name of [
@@ -596,10 +595,10 @@ const sky = {
   places: zones.length,
   sources,
 };
-await Bun.write(out + "sky.json", JSON.stringify(sky, null, 2) + "\n");
+await Bun.write(`${out}sky.json`, `${JSON.stringify(sky, null, 2)}\n`);
 
 await Bun.write(
-  out + "CREDITS.md",
+  `${out}CREDITS.md`,
   `# The telescope's sky
 
 Everything in this folder is made from public data by \`scripts/sky-catalog.ts\`,

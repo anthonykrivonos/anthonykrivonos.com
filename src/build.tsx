@@ -258,11 +258,9 @@ await Bun.write(
 
 await Bun.write(
   `${DIST}/sitemap.xml`,
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    sitemap
-      .map((u) => `  <url><loc>${u.loc}</loc><lastmod>${isoDate(u.lastmod)}</lastmod></url>`)
-      .join("\n") +
-    `\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap
+    .map((u) => `  <url><loc>${u.loc}</loc><lastmod>${isoDate(u.lastmod)}</lastmod></url>`)
+    .join("\n")}\n</urlset>\n`,
 );
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -274,8 +272,7 @@ await Bun.write(
     `  <link rel="self" href="${new URL("/feed.xml", siteData.url).href}"/>\n` +
     `  <id>${siteData.url}/</id>\n` +
     `  <updated>${latestPost.toISOString()}</updated>\n` +
-    `  <author><name>${esc(siteData.name)}</name></author>\n` +
-    posts
+    `  <author><name>${esc(siteData.name)}</name></author>\n${posts
       .map((p) => {
         const href = new URL(`/blog/${p.slug}`, siteData.url).href;
         return (
@@ -284,8 +281,7 @@ await Bun.write(
           `    <summary>${esc(p.summary)}</summary>\n  </entry>`
         );
       })
-      .join("\n") +
-    `\n</feed>\n`,
+      .join("\n")}\n</feed>\n`,
 );
 
 for (const f of written) {

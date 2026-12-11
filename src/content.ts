@@ -48,7 +48,7 @@ export const siteData: Site = site;
 /** Reads the raw frontmatter block so we can validate before trusting it. */
 async function rawFrontmatter(path: string): Promise<Record<string, unknown>> {
   const raw = await Bun.file(path).text();
-  const m = raw.match(/^---\n([\s\S]*?)\n---/);
+  const m = /^---\n([\s\S]*?)\n---/.exec(raw);
   if (!m) {
     throw new Error(`${path}: missing frontmatter block`);
   }
@@ -151,7 +151,7 @@ export function parseProjects(value: unknown, path: string): Project[] {
     if (
       !/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(date) ||
       Number.isNaN(parsed.getTime()) ||
-      isoDate(parsed).slice(0, date.length) !== date
+      !isoDate(parsed).startsWith(date)
     ) {
       throw new Error(`${at}: date must be a real date in YYYY, YYYY-MM, or YYYY-MM-DD format`);
     }

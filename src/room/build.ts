@@ -109,7 +109,7 @@ export async function buildRoom(
     throw new AggregateError(gate.logs, "The room gate failed to build");
   }
   const code = (await gate.outputs[0]!.text()).trim();
-  if (/<\/script/i.test(code) || /<!--/.test(code)) {
+  if (/<\/script/i.test(code) || code.includes("<!--")) {
     throw new Error("The room gate cannot be inlined safely");
   }
 

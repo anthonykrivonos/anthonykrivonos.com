@@ -376,7 +376,7 @@ export function poseAt(
     const swing = ease(beyond);
     const offset = sub(ROOM_VIEW.position, ROOM_VIEW.target);
     direction = slerp(SCREEN_Z, normalize(offset), swing);
-    distance *= Math.pow(length(offset) / distance, beyond);
+    distance *= (length(offset) / distance) ** beyond;
     target = add(target, sub(ROOM_VIEW.target, target), swing);
     fov += (roomFov(aspect) - FOV) * swing;
     if (options.look) {

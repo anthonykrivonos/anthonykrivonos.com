@@ -982,7 +982,7 @@ describe("room build", () => {
       const room = await buildRoom(dir);
       expect(room.entry).toMatch(/^\/room\/stage-[a-z0-9]+\.js$/);
       // It names the rest of the room's files, which the room sends for at once and runs when they are wanted.
-      const named = room.gate.match(/^<script data-room="([^"]+)" data-ahead="([^"]+)">/);
+      const named = /^<script data-room="([^"]+)" data-ahead="([^"]+)">/.exec(room.gate);
       expect(named?.[1]).toBe(room.entry);
       const ahead = named![2]!.split(" ");
       expect(ahead.length).toBeGreaterThanOrEqual(2);

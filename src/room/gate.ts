@@ -27,7 +27,7 @@ function supported(): boolean {
     deviceMemory?: number;
   };
   // Nor where it would be a long time coming: it is a few hundred kilobytes, and the slowest connections are slower than that is worth.
-  if (told.connection?.saveData || /2g$/.test(told.connection?.effectiveType ?? "")) {
+  if (told.connection?.saveData || (told.connection?.effectiveType ?? "").endsWith("2g")) {
     return false;
   }
   // Nor on a machine with too little to draw a room with: a single core, or under two gigabytes (see `means` in stage.ts).

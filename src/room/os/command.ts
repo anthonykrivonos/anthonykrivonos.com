@@ -179,7 +179,7 @@ export class Command {
         if (!found?.entry.children) {
           out(
             found?.entry.opens && "error" in found.entry.opens
-              ? "Not ready reading drive " + found.path[0]![0]
+              ? `Not ready reading drive ${found.path[0]![0]}`
               : "Invalid directory",
           );
           break;

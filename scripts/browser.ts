@@ -130,7 +130,7 @@ export class Browser {
             break;
           }
           text += decoder.decode(value, { stream: true });
-          const match = text.match(/DevTools listening on (ws:\/\/\S+)/);
+          const match = /DevTools listening on (ws:\/\/\S+)/.exec(text);
           if (match) {
             clearTimeout(timer);
             reader.releaseLock();

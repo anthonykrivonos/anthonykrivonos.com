@@ -185,7 +185,7 @@ describe("homepage Markdown sections", () => {
     expect(html.match(/href="\/cv"/g)?.length).toBe(1);
     expect(html).not.toContain('href="/cv/anthony-krivonos.pdf"');
     expect(html).not.toContain("download PDF");
-    const footer = html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1] ?? "";
+    const footer = /<footer>([\s\S]*?)<\/footer>/.exec(html)?.[1] ?? "";
     expect(footer.startsWith('<a href="/cv">CV</a>')).toBe(true);
     expect(footer).not.toMatch(/<(?:p|br|div)(?:\s|>|\/)/);
     expect([...footer.matchAll(/<a\b[^>]*>([^<]+)<\/a>/g)].map((match) => match[1])).toEqual([

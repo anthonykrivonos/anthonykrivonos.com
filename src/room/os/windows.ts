@@ -64,11 +64,11 @@ export class Win implements Frame {
     const buttons = spec.dialog
       ? `<div class="rm-title-buttons"><div class="rm-title-button rm-raised" data-win="close" role="button" aria-label="Close">${GLYPHS.close}</div></div>`
       : titleButtons();
-    this.el.innerHTML =
-      `<div class="rm-title">${icon(spec.icon)}<span class="rm-title-text"></span>${buttons}</div>` +
-      (spec.menu
+    this.el.innerHTML = `<div class="rm-title">${icon(spec.icon)}<span class="rm-title-text"></span>${buttons}</div>${
+      spec.menu
         ? `<div class="rm-menu">${spec.menu.map(([name]) => `<span data-menu="${escape(name)}"><u>${escape(name[0]!)}</u>${escape(name.slice(1))}</span>`).join("")}</div>`
-        : "");
+        : ""
+    }`;
     this.caption = this.el.querySelector(".rm-title-text")!;
     this.caption.textContent = spec.title;
     if (spec.fixed) {

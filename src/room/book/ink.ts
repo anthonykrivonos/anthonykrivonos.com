@@ -534,7 +534,7 @@ export function createInk(scale: number, host: InkHost): Ink {
         if (empty(page)) {
           forget(page);
         } else {
-          queue(page, wanted.indexOf(page) >= 0 && wanted.indexOf(page) < 2);
+          queue(page, wanted.includes(page) && wanted.indexOf(page) < 2);
         }
       }
     },

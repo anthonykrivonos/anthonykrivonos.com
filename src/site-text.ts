@@ -121,9 +121,9 @@ export function siteTextIndex(name: string, baseUrl: string, pages: TextPage[]):
     `# ${name}\n\n` +
     `> Public website content: biography, writing, news, projects, and CV.\n\n` +
     `All pages contain their complete text in static HTML. Closed project lists are included in the HTML and full text export. No JavaScript is required.\n\n` +
-    `## Pages\n\n` +
-    pages.map((page) => `- [${page.title.replace(/[\r\n]+/g, " ")}](${page.url})`).join("\n") +
-    `\n\n## Additional formats\n\n` +
+    `## Pages\n\n${pages
+      .map((page) => `- [${page.title.replace(/[\r\n]+/g, " ")}](${page.url})`)
+      .join("\n")}\n\n## Additional formats\n\n` +
     `- [Full site text](${new URL("/llms-full.txt", baseUrl).href}): All public pages, including every project and complete articles.\n` +
     `- [CV plain text](${new URL("/cv/anthony-krivonos.txt", baseUrl).href})\n` +
     `- [Sitemap](${new URL("/sitemap.xml", baseUrl).href})\n` +
@@ -132,5 +132,5 @@ export function siteTextIndex(name: string, baseUrl: string, pages: TextPage[]):
 }
 
 export function fullSiteText(pages: TextPage[]): string {
-  return pages.map((page) => `Source: ${page.url}\n\n${page.text}`).join("\n\n---\n\n") + "\n";
+  return `${pages.map((page) => `Source: ${page.url}\n\n${page.text}`).join("\n\n---\n\n")}\n`;
 }

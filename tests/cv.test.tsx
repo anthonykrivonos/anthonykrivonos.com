@@ -87,14 +87,14 @@ describe("CV Markdown contract", () => {
     ["bad URL", sample.replace("https://example.com\n", "javascript:alert(1)\n")],
     ["unsafe body URL", sample.replace("https://example.com/docs", "javascript:alert")],
     ["extra H1", sample.replace("## Summary", "# Summary")],
-    ["nested bullets", sample + "\n- Parent\n  - Nested\n"],
-    ["numbered list", sample + "\n1. Numbered\n"],
-    ["HTML", sample + "\n<div>Hidden layout</div>\n"],
-    ["image", sample + "\n![Headshot](/img/me.webp)\n"],
-    ["table", sample + "\n| A | B |\n| - | - |\n| C | D |\n"],
-    ["checkbox", sample + "\n- [x] Done\n"],
-    ["code", sample + "\n```js\nalert(1)\n```\n"],
-    ["empty section", sample + "\n## Empty\n"],
+    ["nested bullets", `${sample}\n- Parent\n  - Nested\n`],
+    ["numbered list", `${sample}\n1. Numbered\n`],
+    ["HTML", `${sample}\n<div>Hidden layout</div>\n`],
+    ["image", `${sample}\n![Headshot](/img/me.webp)\n`],
+    ["table", `${sample}\n| A | B |\n| - | - |\n| C | D |\n`],
+    ["checkbox", `${sample}\n- [x] Done\n`],
+    ["code", `${sample}\n\`\`\`js\nalert(1)\n\`\`\`\n`],
+    ["empty section", `${sample}\n## Empty\n`],
     [
       "unknown metadata",
       sample.replace("title: Curriculum Vitae", "typo: ignored\ntitle: Curriculum Vitae"),
@@ -284,7 +284,7 @@ describe("PDF parsability", () => {
       (_, i) =>
         `### Example Role ${i + 1}\n\nJanuary 2020 - December 2025\n\n- Built reliable software and documented the results for the team.\n`,
     ).join("\n");
-    const cv = parseCv(sample + "\n## Additional Experience\n\n" + text);
+    const cv = parseCv(`${sample}\n## Additional Experience\n\n${text}`);
     const { task, doc } = await inspectPdf(cv);
     try {
       expect(doc.numPages).toBeGreaterThan(2);

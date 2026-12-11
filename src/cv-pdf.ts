@@ -146,7 +146,7 @@ export async function renderCvPdf(cv: Cv): Promise<Buffer> {
     if (exitCode !== 0) {
       throw new Error(`CV LaTeX compilation failed (${exitCode}):\n${log.slice(-6000)}`);
     }
-    const missing = log.match(/Missing character:[^\n]*/u);
+    const missing = /Missing character:[^\n]*/u.exec(log);
     if (missing) {
       throw new Error(`CV font does not support a character: ${missing[0]}`);
     }

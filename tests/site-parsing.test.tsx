@@ -58,7 +58,7 @@ describe("whole-site machine readability", () => {
       expect(html).toContain('name="robots" content="index, follow, max-image-preview:large"');
       expect(html).toContain('href="/llms.txt"');
       expect(html).not.toMatch(/<script(?! type="application\/ld\+json")|<canvas|<iframe/);
-      const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+      const json = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1];
       expect(
         JSON.parse(json!)["@graph"].some((item: { "@type": string }) => item["@type"] === "Person"),
       ).toBe(true);
@@ -200,7 +200,7 @@ describe("whole-site machine readability", () => {
     }
     expect(index).toContain("/llms-full.txt");
     expect(index).toContain("/sitemap.xml");
-    expect(full).not.toContain("Source: " + new URL("/404", siteData.url).href);
+    expect(full).not.toContain(`Source: ${new URL("/404", siteData.url).href}`);
     const notFound = render("/404", "Not found", <NotFound />, true);
     expect(notFound).toContain("noindex, nofollow");
     expect(notFound).not.toContain('href="/llms.txt"');
@@ -215,7 +215,7 @@ describe("whole-site machine readability", () => {
     const html = render("/", title, <h1>{title}</h1>);
     expect(html.match(/<script\b/g)).toHaveLength(1);
     const graph = JSON.parse(
-      html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]!,
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1]!,
     );
     expect(
       graph["@graph"].find((node: { "@type": string }) => node["@type"] === "ProfilePage").name,

@@ -142,7 +142,7 @@ function block(node: RootContent, definitions: Map<string, string>): CvBlock {
 /** One deliberately small Markdown model drives HTML, plain text, and the PDF. */
 export function parseCv(source: string): Cv {
   const normalized = source.replace(/\r\n/g, "\n");
-  const match = normalized.match(/^---\n([\s\S]*?)\n---(?:\n|$)([\s\S]*)$/);
+  const match = /^---\n([\s\S]*?)\n---(?:\n|$)([\s\S]*)$/.exec(normalized);
   if (!match) {
     fail("missing YAML frontmatter");
   }
@@ -307,28 +307,26 @@ export function cvText(cv: Cv, includeUrls = true): string {
     block.type === "paragraph"
       ? text(block.text)
       : block.items.map((item) => `- ${text(item)}`).join("\n");
-  return (
-    [
-      cv.name,
-      cv.links.map((link) => (includeUrls ? contactText(link) : link.label)).join("\n"),
-      ...cvSections(cv).flatMap((section) => [
-        text(section.title),
-        ...section.blocks.map((block) =>
-          block.type === "entry"
-            ? [
-                text(block.name),
-                text(block.location),
-                text(block.subtitle),
-                text(block.dates),
-                ...block.blocks.map(bodyText),
-              ]
-                .filter(Boolean)
-                .join("\n")
-            : bodyText(block),
-        ),
-      ]),
-    ].join("\n\n") + "\n"
-  );
+  return `${[
+    cv.name,
+    cv.links.map((link) => (includeUrls ? contactText(link) : link.label)).join("\n"),
+    ...cvSections(cv).flatMap((section) => [
+      text(section.title),
+      ...section.blocks.map((block) =>
+        block.type === "entry"
+          ? [
+              text(block.name),
+              text(block.location),
+              text(block.subtitle),
+              text(block.dates),
+              ...block.blocks.map(bodyText),
+            ]
+              .filter(Boolean)
+              .join("\n")
+          : bodyText(block),
+      ),
+    ]),
+  ].join("\n\n")}\n`;
 }
 
 export async function loadCv(): Promise<Cv> {
