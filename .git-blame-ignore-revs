@@ -1,0 +1,11 @@
+# Commits that change how the code is laid out and nothing of what it does.
+# git blame passes over them with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format the TypeScript: braces, one declaration to a statement, Prettier
+35e30d44f684bf3c6dbd234fe998a61ca39e3377
+
+# Apply the autofixes of the lint rules being adopted
+d6d67d1f48a887ebef0b79c129abf9ac2288405f
+
+# Rewrap comments to the print width
+de0d3eaf86a560565c6d26c52acc33c08da918b8
