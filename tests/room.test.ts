@@ -1127,15 +1127,17 @@ describe("room build", () => {
       // the rain.
       const scene = room.files.find((file) => /\/scene-[a-z0-9]+\.js$/.test(file.path))!;
       expect(await Bun.file(scene.path).text()).not.toContain("/audio/");
-      const musical = await buildRoom(dir, undefined, { music: { url: "/audio/some-tune.mp3" } });
+      const musical = await buildRoom(dir, { heard: { music: { url: "/audio/some-tune.mp3" } } });
       const played = musical.files.find((file) => /\/scene-[a-z0-9]+\.js$/.test(file.path))!;
       expect(played.path).not.toBe(scene.path);
       expect(await Bun.file(played.path).text()).toContain("/audio/some-tune.mp3");
       expect(await Bun.file(played.path).text()).not.toContain("/audio/some-rain.mp3");
-      const wet = await buildRoom(dir, undefined, {
-        music: { url: "/audio/some-tune.mp3", lead: 6, round: 53.25 },
-        rain: "/audio/some-rain.mp3",
-        switch: "/audio/some-click.wav",
+      const wet = await buildRoom(dir, {
+        heard: {
+          music: { url: "/audio/some-tune.mp3", lead: 6, round: 53.25 },
+          rain: "/audio/some-rain.mp3",
+          switch: "/audio/some-click.wav",
+        },
       });
       const rained = wet.files.find((file) => /\/scene-[a-z0-9]+\.js$/.test(file.path))!;
       expect(rained.path).not.toBe(played.path);
@@ -1151,7 +1153,7 @@ describe("room build", () => {
       // And the tape in the player on its shelf, which is another recording, and nothing to do with
       // the speakers'.
       expect(await Bun.file(rained.path).text()).not.toContain("/audio/some-tape.mp3");
-      const taped = await buildRoom(dir, undefined, { tape: "/audio/some-tape.mp3" });
+      const taped = await buildRoom(dir, { heard: { tape: "/audio/some-tape.mp3" } });
       expect(
         await Bun.file(
           taped.files.find((file) => /\/scene-[a-z0-9]+\.js$/.test(file.path))!.path,
@@ -1159,7 +1161,9 @@ describe("room build", () => {
       ).toContain("/audio/some-tape.mp3");
       // And what the monitor's picture tube says as it is switched on and off: either, or both, or
       // neither.
-      const tubed = await buildRoom(dir, undefined, { tube: { on: "/audio/some-tube-on.mp3" } });
+      const tubed = await buildRoom(dir, {
+        heard: { tube: { on: "/audio/some-tube-on.mp3" } },
+      });
       const said = await Bun.file(
         tubed.files.find((file) => /\/scene-[a-z0-9]+\.js$/.test(file.path))!.path,
       ).text();
@@ -1168,8 +1172,8 @@ describe("room build", () => {
         expect(said).not.toContain(other);
       }
       // And what the visitors' book is heard by: a leaf going over, a pencil, and an eraser.
-      const papered = await buildRoom(dir, undefined, {
-        paper: { page: "/audio/some-leaf.mp3", eraser: "/audio/some-rubbing.mp3" },
+      const papered = await buildRoom(dir, {
+        heard: { paper: { page: "/audio/some-leaf.mp3", eraser: "/audio/some-rubbing.mp3" } },
       });
       const rustled = await Bun.file(
         papered.files.find((file) => /\/scene-[a-z0-9]+\.js$/.test(file.path))!.path,
@@ -1180,13 +1184,8 @@ describe("room build", () => {
       expect(rustled).not.toContain("/audio/some-tube-on.mp3");
       // And what is kept count of on the whiteboard on its shelf, which is the room's to draw: a
       // room that is told of nothing has no whiteboard to draw it on.
-      const scored = await buildRoom(
-        dir,
-        undefined,
-        {},
-        null,
-        {},
-        {
+      const scored = await buildRoom(dir, {
+        tracked: {
           title: "Some Score Or Other",
           subtitle: "At Some Game",
           goal: 4321,
@@ -1195,7 +1194,7 @@ describe("room build", () => {
             ["2031-06-17", 1357],
           ],
         },
-      );
+      });
       const chalked = await Bun.file(
         scored.files.find((file) => /\/scene-[a-z0-9]+\.js$/.test(file.path))!.path,
       ).text();
@@ -1217,12 +1216,9 @@ describe("room build", () => {
 
       // And where the telescope's sky is kept, and whose sky to show a visitor of whom nothing is
       // known.
-      const starry = await buildRoom(
-        dir,
-        undefined,
-        {},
-        { files: { stars: "/sky/stars.bin?v=12345678" }, home: "Europe/Paris" },
-      );
+      const starry = await buildRoom(dir, {
+        sky: { files: { stars: "/sky/stars.bin?v=12345678" }, home: "Europe/Paris" },
+      });
       const heavens = starry.files.find((file) => /\/sky-[a-z0-9]+\.js$/.test(file.path))!;
       expect(heavens.path).not.toBe(sky!.path);
       for (const kept of ["/sky/stars.bin?v=12345678", "Europe/Paris"]) {

@@ -139,9 +139,8 @@ const elo = await loadElo();
 const room =
   siteData.room === false
     ? null
-    : await buildRoom(
-        DIST,
-        {
+    : await buildRoom(DIST, {
+        site: {
           name: siteData.name,
           posts: posts.map((post) => ({
             title: post.title,
@@ -159,11 +158,11 @@ const room =
             ({ title, url }) => (url ? [{ title, url }] : []),
           ),
         },
-        roomAudio,
-        await roomSky(),
-        { font: await hand() },
-        elo?.readings.length ? elo : null,
-      );
+        heard: roomAudio,
+        sky: await roomSky(),
+        written: { font: await hand() },
+        tracked: elo?.readings.length ? elo : null,
+      });
 
 const written: string[] = [];
 const textPages: TextPage[] = [];

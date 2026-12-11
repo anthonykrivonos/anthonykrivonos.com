@@ -122,7 +122,7 @@ describe("the command prompt", () => {
         ran.push([program, argument]);
         return true;
       },
-      open(entry, path) {
+      open(_entry, path) {
         opened.push(pathName(path));
       },
     };

@@ -41,6 +41,7 @@ export default defineConfig(
       "@typescript-eslint/consistent-type-exports": "error",
       "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
       "@typescript-eslint/default-param-last": "error",
+      "@typescript-eslint/consistent-return": "error",
       "@typescript-eslint/explicit-module-boundary-types": "error",
       "@typescript-eslint/method-signature-style": ["error", "property"],
       "@typescript-eslint/no-import-type-side-effects": "error",

@@ -1879,13 +1879,7 @@ export class Stage {
     const moving = !this.hold && !visit && this.zoom.tick(now, dt);
     const turning = !this.hold && !visit && this.turn(dt);
     this.last = now;
-    // The monitor's tube, coming on or going out: which takes a moment, and changes the light in
-    // the room as it does.
-    const warming = this.power !== (this.lit ? 1 : 0);
-    if (warming) {
-      this.power = clamp(this.power + (this.lit ? dt / COMES_ON : -dt / GOES_OUT), 0, 1);
-      this.shine(this.shining);
-    }
+    const warming = this.warm(dt);
     const picture = tube(this.power, this.lit);
     const settled = this.hold || (!moving && !turning && !warming && !this.zoom.gesturing);
     const u = this.zoom.u;
@@ -1906,9 +1900,109 @@ export class Stage {
     this.pose = stood;
     const pose = visit ? this.travel(visit, stood, dt) : stood;
     this.lay(this.visit ? pose : null);
-    // The visitors' book: it opens as the camera comes down to it, and where a point of the window
-    // is on it is worked out afresh, since the camera may have moved. It is shown as it is for as
-    // long as anything of it moves.
+    const leafing = this.tend(pose, dt);
+
+    // At rest in the room, with nothing in it moving but its rain and its lamps and the signs on
+    // things, every other frame is drawn. Nothing there moves fast enough for that to be seen, and
+    // the machine has half the work: which, for as long as someone leaves the room open, is most of
+    // the work there is.
+    const poring =
+      this.visit?.to === "notebook" &&
+      this.visit.leg === "there" &&
+      !nearing &&
+      !this.near.gesturing &&
+      !leafing &&
+      this.sided === (this.book?.side ?? this.sided);
+    const leisurely =
+      settled && !this.hold && (!this.visit || poring) && this.roomInView && !this.room!.lively;
+    if (leisurely) {
+      this.sparing = !this.sparing;
+      if (this.sparing) {
+        this.surface.request();
+        return;
+      }
+    }
+
+    // On the page itself the picture covers everything, so the room is not drawn. Through the
+    // telescope there is no room to draw either, and the sky is drawn in its place.
+    const exact = settled && u === 0;
+    const sky = this.shown ? this.sky : null;
+    this.surface.show(
+      {
+        layout: this.layout,
+        pose,
+        viewW: this.viewW,
+        viewH: this.viewH,
+        dpr: this.dpr,
+        fx: crtStrength(this.layout, u),
+        exact,
+        settled,
+        zoomingIn: this.zoom.zoomingIn,
+        glow: this.glow,
+        away: !!sky,
+        tube: picture,
+      },
+      () => {
+        if (sky) {
+          sky.render(now);
+        } else if (!exact) {
+          this.room!.render(pose, now / 1000, leisurely);
+        }
+      },
+    );
+
+    const home = settled && !this.hold && u === 0;
+    this.resting = home ? this.resting + 1 : 0;
+    // The room has rain and flicker, so it keeps drawing while it is in view. So it does while its
+    // music plays, wherever the speakers can be seen from.
+    const around = pose.room > 0;
+    const alive = around || (this.room!.lively && u > this.layout.screen + 1e-3);
+    this.mark(around);
+    // Over the handheld with nothing moving, there is nothing to draw until a key is pressed: the
+    // room is still, seen from there, and a game that waits for its player should cost nothing
+    // while it waits. Over the visitors' book the room goes on being drawn, since its lamps are
+    // what the book is read by, and they are never quite steady: but at its leisure, while nothing
+    // of the book moves.
+    const waiting =
+      this.visit?.to === "handheld" &&
+      this.visit.leg === "there" &&
+      !nearing &&
+      !this.near.gesturing &&
+      !this.room!.lively;
+    // Let the 1:1 frame reach the screen before the real page replaces it.
+    if (
+      !waiting &&
+      (!settled || this.hold || alive || this.visit || leafing || (home && this.resting < 3))
+    ) {
+      this.surface.request();
+      return;
+    }
+    this.running = false;
+    if (home) {
+      this.exit();
+    }
+  }
+
+  /**
+   * Brings the monitor's tube on, or lets it go out: which takes a moment, and changes the light in
+   * the room as it does. True while it is on its way.
+   */
+  private warm(dt: number): boolean {
+    const warming = this.power !== (this.lit ? 1 : 0);
+    if (warming) {
+      this.power = clamp(this.power + (this.lit ? dt / COMES_ON : -dt / GOES_OUT), 0, 1);
+      this.shine(this.shining);
+    }
+    return warming;
+  }
+
+  /**
+   * Keeps the visitors' book as the camera, at `pose`, finds it: it opens as the camera comes down
+   * to it, and where a point of the window is on it is worked out afresh, since the camera may have
+   * moved. It is shown as it is for as long as anything of it moves. True while a leaf of it is on
+   * its way over.
+   */
+  private tend(pose: Pose, dt: number): boolean {
     const reads = this.visit?.to === "notebook" ? this.visit : null;
     if (reads && this.book) {
       this.book.open(reads.leg !== "back" && reads.at > OPENS);
@@ -1951,88 +2045,21 @@ export class Stage {
     if (this.book && (leafing || reads)) {
       this.room!.book(this.book.posed);
     }
+    return leafing;
+  }
 
-    // At rest in the room, with nothing in it moving but its rain and its lamps and the signs on
-    // things, every other frame is drawn. Nothing there moves fast enough for that to be seen, and
-    // the machine has half the work: which, for as long as someone leaves the room open, is most of
-    // the work there is.
-    const poring =
-      this.visit?.to === "notebook" &&
-      this.visit.leg === "there" &&
-      !nearing &&
-      !this.near.gesturing &&
-      !leafing &&
-      this.sided === (this.book?.side ?? this.sided);
-    const leisurely =
-      settled && !this.hold && (!this.visit || poring) && this.roomInView && !this.room!.lively;
-    if (leisurely && (this.sparing = !this.sparing)) {
-      this.surface.request();
-      return;
-    }
-
-    // On the page itself the picture covers everything, so the room is not drawn. Through the
-    // telescope there is no room to draw either, and the sky is drawn in its place.
-    const exact = settled && u === 0;
-    const sky = this.shown ? this.sky : null;
-    this.surface.show(
-      {
-        layout: this.layout,
-        pose,
-        viewW: this.viewW,
-        viewH: this.viewH,
-        dpr: this.dpr,
-        fx: crtStrength(this.layout, u),
-        exact,
-        settled,
-        zoomingIn: this.zoom.zoomingIn,
-        glow: this.glow,
-        away: !!sky,
-        tube: picture,
-      },
-      () => {
-        if (sky) {
-          sky.render(now);
-        } else if (!exact) {
-          this.room!.render(pose, now / 1000, leisurely);
-        }
-      },
-    );
-
-    const home = settled && !this.hold && u === 0;
-    this.resting = home ? this.resting + 1 : 0;
-    // The room has rain and flicker, so it keeps drawing while it is in view. So it does while its
-    // music plays, wherever the speakers can be seen from.
-    const around = pose.room > 0;
-    const alive = around || (this.room!.lively && u > this.layout.screen + 1e-3);
-    this.surface.root.classList.toggle("rm-room", around);
-    this.surface.root.classList.toggle("rm-distant", this.distant);
-    this.surface.root.classList.toggle("rm-away", !!this.visit);
-    this.surface.root.classList.toggle(
+  /**
+   * Marks the glass with where the camera is: in the room, across it, away at something in it, and
+   * near that. The pointer is styled by these, and so is what the page may do.
+   */
+  private mark(around: boolean) {
+    const classes = this.surface.root.classList;
+    classes.toggle("rm-room", around);
+    classes.toggle("rm-distant", this.distant);
+    classes.toggle("rm-away", !!this.visit);
+    classes.toggle(
       "rm-near",
       !!this.visit && this.visit.to !== "telescope" && this.visit.leg !== "back",
     );
-    // Over the handheld with nothing moving, there is nothing to draw until a key is pressed: the
-    // room is still, seen from there, and a game that waits for its player should cost nothing
-    // while it waits. Over the visitors' book the room goes on being drawn, since its lamps are
-    // what the book is read by, and they are never quite steady: but at its leisure, while nothing
-    // of the book moves.
-    const waiting =
-      this.visit?.to === "handheld" &&
-      this.visit.leg === "there" &&
-      !nearing &&
-      !this.near.gesturing &&
-      !this.room!.lively;
-    // Let the 1:1 frame reach the screen before the real page replaces it.
-    if (
-      !waiting &&
-      (!settled || this.hold || alive || this.visit || leafing || (home && this.resting < 3))
-    ) {
-      this.surface.request();
-      return;
-    }
-    this.running = false;
-    if (home) {
-      this.exit();
-    }
   }
 }

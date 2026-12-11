@@ -227,6 +227,8 @@ export function contactIcon(link: Cv["links"][number]): string | undefined {
       return "cv-github.png";
     case "linkedin.com":
       return "cv-linkedin.png";
+    default:
+      return undefined;
   }
 }
 

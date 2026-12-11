@@ -18,50 +18,56 @@ export interface RoomBuild {
 const source = (name: string) => new URL(`./${name}`, import.meta.url).pathname;
 
 /**
- * Bundles the room into `<outdir>/room/` under content-hashed names and returns
- * the gate that points at it. The gate is the only script the pages carry.
- *
- * `site` is the site's own content: the computer on the monitor files it in its
- * folders and menus. It is written into the bundle, so the files change name
- * whenever the content does.
- *
- * `sky` is what the telescope's sky is made of, as `scripts/sky-catalog.ts`
- * describes it and with where each of its files is: without it the telescope
- * is a telescope and nothing more.
- *
- * `heard` is where the site keeps what is heard in the room, as public paths,
- * if it keeps any: the music its speakers play, with how it goes round, without
- * which they play a short tune of their own; the rain, without which there is
- * none to hear; the click of the speakers' switch, without which it is a
- * silent one; the tape in the radio-cassette player, without which that
- * does not play; and what the monitor's picture tube says as its display is
- * switched on, and off, without which its button only clicks; and what the
- * visitors' book is heard by, a leaf going over, a pencil and an eraser,
+ * Where the site keeps what is heard in the room, as public paths, if it keeps any: the music its
+ * speakers play, with how it goes round, without which they play a short tune of their own; the
+ * rain, without which there is none to hear; the click of the speakers' switch, without which it is
+ * a silent one; the tape in the radio-cassette player, without which that does not play; what the
+ * monitor's picture tube says as its display is switched on, and off, without which its button only
+ * clicks; and what the visitors' book is heard by, a leaf going over, a pencil and an eraser,
  * without which it makes no sound.
- *
- * `written` is where the site keeps the hand the sticky note on the monitor
- * is written in, a font, if it keeps one: without it the note is written in
- * whatever hand the visitor's machine has.
- *
- * `tracked` is what is kept count of on the whiteboard on the shelf: what the
- * chart of it is called, what the number is, what it is making for, and each
- * reading of it, as the day it was read on and what it was. Without it there
- * is no whiteboard there.
+ */
+export interface RoomSounds {
+  music?: Piece | null;
+  rain?: string | null;
+  switch?: string | null;
+  tape?: string | null;
+  tube?: { on?: string | null; off?: string | null };
+  paper?: { page?: string | null; pencil?: string | null; eraser?: string | null };
+}
+
+/** What a room is made from. All of it is the site's to give, and none of it has to be given. */
+export interface RoomSources {
+  /**
+   * The site's own content: the computer on the monitor files it in its folders and menus. It is
+   * written into the bundle, so the files change name whenever the content does.
+   */
+  site?: SiteFiles;
+  heard?: RoomSounds;
+  /**
+   * What the telescope's sky is made of, as `scripts/sky-catalog.ts` describes it and with where
+   * each of its files is: without it the telescope is a telescope and nothing more.
+   */
+  sky?: object | null;
+  /**
+   * Where the site keeps the hand the sticky note on the monitor is written in, a font, if it keeps
+   * one: without it the note is written in whatever hand the visitor's machine has.
+   */
+  written?: { font?: string | null };
+  /**
+   * What is kept count of on the whiteboard on the shelf: what the chart of it is called, what the
+   * number is, what it is making for, and each reading of it, as the day it was read on and what it
+   * was. Without it there is no whiteboard there.
+   */
+  tracked?: Tracked | null;
+}
+
+/**
+ * Bundles the room into `<outdir>/room/` under content-hashed names and returns the gate that
+ * points at it. The gate is the only script the pages carry.
  */
 export async function buildRoom(
   outdir: string,
-  site?: SiteFiles,
-  heard: {
-    music?: Piece | null;
-    rain?: string | null;
-    switch?: string | null;
-    tape?: string | null;
-    tube?: { on?: string | null; off?: string | null };
-    paper?: { page?: string | null; pencil?: string | null; eraser?: string | null };
-  } = {},
-  sky: object | null = null,
-  written: { font?: string | null } = {},
-  tracked: Tracked | null = null,
+  { site, heard = {}, sky = null, written = {}, tracked = null }: RoomSources = {},
 ): Promise<RoomBuild> {
   const stage = await Bun.build({
     entrypoints: [source("stage.ts")],

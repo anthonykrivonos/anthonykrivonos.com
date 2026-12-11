@@ -28,6 +28,7 @@ export async function findBrowser(): Promise<string | undefined> {
       return path;
     }
   }
+  return undefined;
 }
 
 export const MOD = { alt: 1, ctrl: 2, meta: 4, shift: 8 } as const;
