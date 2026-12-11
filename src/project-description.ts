@@ -20,6 +20,7 @@ export function projectUrl(value: string, at: string): string {
   } catch {
     /* Return an author-facing validation error below. */
   }
+  // eslint-disable-next-line no-control-regex -- control characters are what is looked for
   if (!valid || /[\s\\\u0000-\u001f\u007f]/.test(url)) {
     throw new Error(
       `${at}: url must be an http(s) URL or a site path starting with /, without credentials`,

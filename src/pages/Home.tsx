@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import type { Body, HomeSections, Post } from "../content.ts";
 import { siteData, shortDate, isoDate } from "../content.ts";
 import { Link, mdxComponents } from "../components/Link.tsx";
@@ -11,7 +12,7 @@ export function Home({
   Body: Body;
   posts: Post[];
   sections: HomeSections;
-}) {
+}): ReactElement {
   const news = [...siteData.news].sort((a, b) => b.date.localeCompare(a.date));
 
   return (

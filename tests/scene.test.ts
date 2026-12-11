@@ -108,8 +108,8 @@ describe("shapes measured in metres", () => {
 
   test("a cushion fits its box, is rounded by as much as it was asked, and is smooth all over", () => {
     const size: [number, number, number] = [0.48, 0.08, 0.46];
-    const round: [number, number, number] = [0.05, 0.036, 0.05];
-    const pad = cushion(size, round, 12);
+    const rounding: [number, number, number] = [0.05, 0.036, 0.05];
+    const pad = cushion(size, rounding, 12);
     const position = pad.getAttribute("position");
     const normal = pad.getAttribute("normal");
     const p = new Vector3();
@@ -227,22 +227,22 @@ describe("surfaces", () => {
     for (const [name, recipe] of Object.entries(RECIPES)) {
       const label = `${name}: `;
       // Sizes the graphics card can make smaller copies of, to be seen from far off.
-      expect(label + Number.isInteger(Math.log2(recipe.size))).toBe(label + true);
+      expect(`${label}${Number.isInteger(Math.log2(recipe.size))}`).toBe(`${label}true`);
       expect(recipe.tile).toBeGreaterThan(0);
       expect(recipe.relief).toBeGreaterThan(0);
       // A pixel no coarser than a millimetre or two: nothing in the room is seen from close enough
       // for that to show.
-      expect(label + ((recipe.tile * 1000) / recipe.size <= 1.6)).toBe(label + true);
+      expect(`${label}${(recipe.tile * 1000) / recipe.size <= 1.6}`).toBe(`${label}true`);
       expect(recipe.code).toContain(
         "void surface(vec2 uv, out vec3 colour, out float height, out float rough, out float shade)",
       );
       // Everything a surface is asked for, it says.
       for (const out of ["colour", "height", "rough", "shade"]) {
-        expect(label + new RegExp(`\\b${out} = `).test(recipe.code)).toBe(label + true);
+        expect(`${label}${new RegExp(`\\b${out} = `).test(recipe.code)}`).toBe(`${label}true`);
       }
       const count = (mark: string) => recipe.code.split(mark).length - 1;
-      expect(label + count("{")).toBe(label + count("}"));
-      expect(label + count("(")).toBe(label + count(")"));
+      expect(`${label}${count("{")}`).toBe(`${label}${count("}")}`);
+      expect(`${label}${count("(")}`).toBe(`${label}${count(")")}`);
     }
   });
 

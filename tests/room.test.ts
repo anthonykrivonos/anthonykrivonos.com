@@ -943,8 +943,8 @@ describe("taking over a zoom-out", () => {
     expect(safari(1440, 1200)).toBe(false);
     // Firefox says how far it is zoomed, and is held to the same besides: half size on a sharp
     // display reads as a plain one.
-    const firefox = (dpr: number, outerWidth: number, innerWidth: number, mac = true) =>
-      atDefaultZoom({ mac, brave: false, dpr, outerWidth, innerWidth, strict: true });
+    const firefox = (dpr: number, outerWidth: number, innerWidth: number, onMac = true) =>
+      atDefaultZoom({ mac: onMac, brave: false, dpr, outerWidth, innerWidth, strict: true });
     expect(firefox(2, 1440, 1440)).toBe(true);
     expect(firefox(1, 1440, 2880)).toBe(false);
     expect(firefox(2.2, 1440, 1309)).toBe(false);

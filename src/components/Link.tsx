@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes, ReactElement } from "react";
 import { siteData } from "../content.ts";
 
 const siteHost = new URL(siteData.url).hostname.replace(/^www\./, "");
@@ -35,7 +35,10 @@ export function opensInNewTab(href: string): boolean {
 }
 
 /** An <a> that adds target/rel when the destination leaves the site. */
-export function Link({ href = "", ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) {
+export function Link({
+  href = "",
+  ...rest
+}: AnchorHTMLAttributes<HTMLAnchorElement>): ReactElement {
   const newTab = opensInNewTab(href);
   return (
     <a

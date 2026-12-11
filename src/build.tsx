@@ -8,13 +8,13 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { rm, cp, mkdir } from "node:fs/promises";
 import mdx from "./mdx-plugin.ts";
+import type { ArticleMeta } from "./components/Layout.tsx";
 import { pageText, siteTextIndex, fullSiteText, type TextPage } from "./site-text.ts";
 
-Bun.plugin(mdx); // register the .md loader in Bun's runtime resolver
+await Bun.plugin(mdx); // register the .md loader in Bun's runtime resolver
 
 const { loadPosts, loadHome, loadHomeSections, siteData, isoDate } = await import("./content.ts");
 const { Layout } = await import("./components/Layout.tsx");
-type ArticleMeta = import("./components/Layout.tsx").ArticleMeta;
 const { Home } = await import("./pages/Home.tsx");
 const { BlogIndex } = await import("./pages/BlogIndex.tsx");
 const { Post } = await import("./pages/Post.tsx");
@@ -231,7 +231,8 @@ await writePage(
     lastmod: newest(
       home.updated,
       latestPost,
-      ...Object.values(homeSections).map((section) => section.updated),
+      homeSections.postAgi.updated,
+      homeSections.preAgi.updated,
     ),
   },
 );
@@ -293,7 +294,7 @@ await Bun.write(
 );
 
 for (const f of written) {
-  console.log(`  ${f}  ${((await Bun.file(f).size) / 1024).toFixed(1)} KB`);
+  console.log(`  ${f}  ${(Bun.file(f).size / 1024).toFixed(1)} KB`);
 }
 for (const f of room?.files ?? []) {
   console.log(`  ${f.path}  ${(f.size / 1024).toFixed(1)} KB`);

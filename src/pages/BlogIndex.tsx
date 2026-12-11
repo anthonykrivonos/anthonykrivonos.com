@@ -1,7 +1,8 @@
+import type { ReactElement } from "react";
 import type { Post } from "../content.ts";
 import { shortDate, isoDate } from "../content.ts";
 
-export function BlogIndex({ posts }: { posts: Post[] }) {
+export function BlogIndex({ posts }: { posts: Post[] }): ReactElement {
   return (
     <>
       <h1>Writing</h1>

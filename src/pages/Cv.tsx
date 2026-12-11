@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import {
   CV_PDF_PATH,
   CV_TEXT_PATH,
@@ -47,7 +48,7 @@ function BodyBlock({ block }: { block: BodyBlock }) {
   );
 }
 
-export function Cv({ cv }: { cv: CvContent }) {
+export function Cv({ cv }: { cv: CvContent }): ReactElement {
   return (
     <main className="cv-page">
       <div className="cv-actions" aria-label="CV downloads">

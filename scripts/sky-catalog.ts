@@ -315,7 +315,7 @@ const RAISED = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 function designation(star: Star): string {
   if (star.bayer) {
     const [letter = "", number] = star.bayer.split("-");
-    return `${GREEK[letter] ?? letter}${number ? [...number].map((digit) => RAISED[Number(digit)] ?? digit).join("") : ""} ${star.con}`;
+    return `${GREEK[letter] ?? letter}${number ? Array.from(number, (digit) => RAISED[Number(digit)] ?? digit).join("") : ""} ${star.con}`;
   }
   return star.flam ? `${star.flam} ${star.con}` : "";
 }
@@ -570,7 +570,7 @@ await Bun.write(`${out}names.json`, JSON.stringify(names));
 await Bun.write(`${out}figures.json`, JSON.stringify(figures));
 await Bun.write(
   `${out}orbits.json`,
-  JSON.stringify({ planets, moon }, (_, value) =>
+  JSON.stringify({ planets, moon }, (_, value: unknown) =>
     typeof value === "number" ? round(value) : value,
   ),
 );

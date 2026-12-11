@@ -6,7 +6,7 @@ import mdx from "../src/mdx-plugin.ts";
 import { loadHomeSections, parseProjects } from "../src/content.ts";
 import { ProjectList } from "../src/components/ProjectList.tsx";
 
-Bun.plugin(mdx);
+await Bun.plugin(mdx);
 
 const entry = { date: "2026-12-03", title: "Example project", description: "A short description." };
 const parse = (value: unknown) => parseProjects(value, "example.md");

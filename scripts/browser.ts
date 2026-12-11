@@ -47,13 +47,43 @@ export interface Image {
   data: Uint8Array;
 }
 
-type Listener = (params: any) => void;
+/** Something in the page, as the protocol describes it: its value, if it has a plain one. */
+export interface RemoteObject {
+  value?: unknown;
+  description?: string;
+}
+
+/** What went wrong in the page, when something was thrown there. */
+export interface ExceptionDetails {
+  text: string;
+  exception?: RemoteObject;
+}
+
+/** The events of the protocol that are listened for, and as much of what each carries as is read. */
+export interface Events {
+  "Log.entryAdded": { entry: { level: string; text: string } };
+  "Page.loadEventFired": object;
+  "Page.screencastFrame": { data: string; sessionId: number };
+  "Runtime.consoleAPICalled": { type: string; args: RemoteObject[] };
+  "Runtime.exceptionThrown": { exceptionDetails: ExceptionDetails };
+}
+
+type Listener = (params: unknown) => void;
+
+/** A message from the browser: the answer to a call, by the call's number, or an event, by its name. */
+interface Message {
+  id?: number;
+  result?: unknown;
+  error?: { message: string; data?: string };
+  method?: string;
+  params?: unknown;
+}
 
 export class Browser {
   private id = 0;
   private readonly pending = new Map<
     number,
-    { resolve: (v: any) => void; reject: (e: Error) => void }
+    { resolve: (value: unknown) => void; reject: (error: Error) => void }
   >();
   private readonly listeners = new Map<string, Set<Listener>>();
   private session = "";
@@ -71,7 +101,7 @@ export class Browser {
     readonly binary: string,
   ) {
     ws.addEventListener("message", (event) => {
-      const message = JSON.parse(String(event.data));
+      const message = JSON.parse(String(event.data)) as Message;
       if (message.id) {
         const entry = this.pending.get(message.id);
         this.pending.delete(message.id);
@@ -121,7 +151,7 @@ export class Browser {
         () => reject(new Error("Browser did not report a DevTools endpoint")),
         30_000,
       );
-      (async () => {
+      void (async () => {
         let text = "";
         const decoder = new TextDecoder();
         const reader = (proc.stderr as ReadableStream<Uint8Array>).getReader();
@@ -154,18 +184,26 @@ export class Browser {
       });
     });
     const browser = new Browser(ws, proc, profile, binary);
-    const { targetId } = await browser.root("Target.createTarget", { url: "about:blank" });
-    browser.session = (
-      await browser.root("Target.attachToTarget", { targetId, flatten: true })
-    ).sessionId;
+    const { targetId } = await browser.root<{ targetId: string }>("Target.createTarget", {
+      url: "about:blank",
+    });
+    const attached = await browser.root<{ sessionId: string }>("Target.attachToTarget", {
+      targetId,
+      flatten: true,
+    });
+    browser.session = attached.sessionId;
     await browser.send("Page.enable");
     await browser.send("Runtime.enable");
     return browser;
   }
 
-  private call(method: string, params: object, sessionId?: string): Promise<any> {
+  /**
+   * Asks the browser to do something, and gives its answer. `T` is as much of the answer as the
+   * asker means to read: the protocol is not described here beyond that.
+   */
+  private call<T>(method: string, params: object, sessionId?: string): Promise<T> {
     const id = ++this.id;
-    return new Promise((resolve, reject) => {
+    return new Promise<T>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(new Error(`${method} got no reply from the browser`));
@@ -173,7 +211,7 @@ export class Browser {
       this.pending.set(id, {
         resolve: (value) => {
           clearTimeout(timer);
-          resolve(value);
+          resolve(value as T);
         },
         reject: (error) => {
           clearTimeout(timer);
@@ -183,21 +221,25 @@ export class Browser {
       this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
     });
   }
-  private root(method: string, params: object = {}) {
-    return this.call(method, params);
+  private root<T = unknown>(method: string, params: object = {}): Promise<T> {
+    return this.call<T>(method, params);
   }
-  send(method: string, params: object = {}) {
-    return this.call(method, params, this.session);
+  send<T = unknown>(method: string, params: object = {}): Promise<T> {
+    return this.call<T>(method, params, this.session);
   }
 
-  on(method: string, listener: Listener) {
-    if (!this.listeners.has(method)) {
-      this.listeners.set(method, new Set());
-    }
-    this.listeners.get(method)!.add(listener);
-    return (): boolean => this.listeners.get(method)!.delete(listener);
+  /** Listens for an event. What is returned stops the listening. */
+  on<K extends keyof Events>(method: K, listener: (params: Events[K]) => void): () => void {
+    const listeners = this.listeners.get(method) ?? new Set<Listener>();
+    this.listeners.set(method, listeners);
+    // Whatever the browser sends under this name is taken to be what the name says it is.
+    const heard = listener as Listener;
+    listeners.add(heard);
+    return () => {
+      listeners.delete(heard);
+    };
   }
-  once(method: string, timeout = 15_000): Promise<any> {
+  once<K extends keyof Events>(method: K, timeout = 15_000): Promise<Events[K]> {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         off();
@@ -212,7 +254,7 @@ export class Browser {
   }
 
   /** Resizes the viewport, keeping the device pixel ratio the browser was launched with. */
-  resize(width: number, height: number) {
+  resize(width: number, height: number): Promise<unknown> {
     return this.send("Emulation.setDeviceMetricsOverride", {
       width,
       height,
@@ -229,28 +271,31 @@ export class Browser {
 
   /** Evaluates an expression (awaiting promises) and returns its JSON value. */
   async eval<T = unknown>(expression: string): Promise<T> {
-    const result = await this.send("Runtime.evaluate", {
+    const { result, exceptionDetails } = await this.send<{
+      result: RemoteObject;
+      exceptionDetails?: ExceptionDetails;
+    }>("Runtime.evaluate", {
       expression,
       awaitPromise: true,
       returnByValue: true,
       userGesture: this.gesture,
     });
-    if (result.exceptionDetails) {
-      const details = result.exceptionDetails;
-      throw new Error(`Page error: ${details.exception?.description ?? details.text}`);
+    if (exceptionDetails) {
+      const said = exceptionDetails.exception?.description ?? exceptionDetails.text;
+      throw new Error(`Page error: ${said}`);
     }
-    return result.result.value as T;
+    return result.value as T;
   }
 
   /** Resolves after the page has produced `count` more frames. */
-  frames(count = 2) {
+  frames(count = 2): Promise<unknown> {
     return this.eval(
       `new Promise(r => { let n = ${count}; const f = () => --n < 0 ? r(true) : requestAnimationFrame(f); requestAnimationFrame(f); })`,
     );
   }
 
   async png(): Promise<Buffer> {
-    const { data } = await this.send("Page.captureScreenshot", { format: "png" });
+    const { data } = await this.send<{ data: string }>("Page.captureScreenshot", { format: "png" });
     return Buffer.from(data, "base64");
   }
   async screenshot(): Promise<Image> {
@@ -262,7 +307,7 @@ export class Browser {
     x: number,
     y: number,
     extra: object = {},
-  ) {
+  ): Promise<unknown> {
     return this.send("Input.dispatchMouseEvent", {
       type,
       x,
@@ -277,7 +322,7 @@ export class Browser {
     await this.mouse("mousePressed", x, y);
     await this.mouse("mouseReleased", x, y);
   }
-  wheel(x: number, y: number, deltaY: number, modifiers = 0, deltaX = 0) {
+  wheel(x: number, y: number, deltaY: number, modifiers = 0, deltaX = 0): Promise<unknown> {
     return this.send("Input.dispatchMouseEvent", {
       type: "mouseWheel",
       x,

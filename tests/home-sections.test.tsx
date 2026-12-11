@@ -7,7 +7,7 @@ import { loadHome, loadHomeSections, loadPosts, siteData } from "../src/content.
 import { Home } from "../src/pages/Home.tsx";
 import { Layout } from "../src/components/Layout.tsx";
 
-Bun.plugin(mdx);
+await Bun.plugin(mdx);
 
 const paths = ["projects/post-agi.md", "projects/pre-agi.md"];
 
@@ -60,7 +60,7 @@ describe("homepage Markdown sections", () => {
       }
       expect(html).not.toContain("docs/home-sections.md");
       expect(html).not.toContain("Add your");
-      for (const { Body, updated, projects } of Object.values(sections)) {
+      for (const { Body, updated, projects } of [sections.postAgi, sections.preAgi]) {
         expect(renderToStaticMarkup(<Body />).trim()).toBe("");
         expect(projects).toEqual([]);
         expect(Number.isNaN(updated.getTime())).toBe(false);
@@ -137,7 +137,7 @@ describe("homepage Markdown sections", () => {
   test("entirely empty bodies are valid, without placeholder links", async () => {
     await fixture(["", "", ""], async (dir) => {
       const sections = await loadHomeSections(dir);
-      for (const { Body } of Object.values(sections)) {
+      for (const { Body } of [sections.postAgi, sections.preAgi]) {
         expect(renderToStaticMarkup(<Body />)).toBe("");
       }
     });

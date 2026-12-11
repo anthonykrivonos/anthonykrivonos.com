@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { siteData } from "../content.ts";
 import { Link } from "./Link.tsx";
 
@@ -24,7 +24,15 @@ interface Props {
 
 const abs = (p: string) => new URL(p, siteData.url).href;
 
-export function Layout({ title, description, path, css, article, noindex, children }: Props) {
+export function Layout({
+  title,
+  description,
+  path,
+  css,
+  article,
+  noindex,
+  children,
+}: Props): ReactElement {
   const fullTitle = title === siteData.name ? title : `${title} - ${siteData.name}`;
   const canonical = abs(path);
   const isHome = path === "/";

@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import type { Post as PostType } from "../content.ts";
 import { siteData, formatDate, isoDate } from "../content.ts";
 import { mdxComponents } from "../components/Link.tsx";
@@ -7,7 +8,7 @@ import { mdxComponents } from "../components/Link.tsx";
  * a date are not sections of the document, and as h2/h3 they competed with the
  * article's own h2 section headings in the outline.
  */
-export function Post({ post }: { post: PostType }) {
+export function Post({ post }: { post: PostType }): ReactElement {
   const { Body } = post;
   return (
     <article>

@@ -84,7 +84,9 @@ describe("the computer's disks", () => {
     for (const drive of ["A:", "D:"]) {
       const entry = at(drive)!;
       expect(entry.children).toBeUndefined();
-      expect(entry.opens).toMatchObject({ error: expect.stringContaining("not accessible") });
+      expect(entry.opens).toMatchObject({
+        error: expect.stringContaining("not accessible") as string,
+      });
     }
   });
 
@@ -234,12 +236,13 @@ describe("the command prompt", () => {
 
 describe("mines", () => {
   /** A steady stream of numbers, so a game can be replayed. */
-  const steady =
-    (seed = 1) =>
-    () => {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
+  const steady = (seed = 1) => {
+    let last = seed;
+    return () => {
+      last = (last * 16807) % 2147483647;
+      return last / 2147483647;
     };
+  };
 
   test("the first square opened is never a mine, nor next to one", () => {
     for (let seed = 1; seed <= 40; seed++) {

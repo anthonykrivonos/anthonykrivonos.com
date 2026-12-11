@@ -90,7 +90,7 @@ const refusing: Shelf = {
 function played(cols: number, rows: number, kept: Shelf | null = shelfOf()) {
   const printed: string[] = [];
   let typed: ((chunk: Uint8Array) => void) | null = null;
-  let over = false;
+  let ended = false;
   const resized: (() => void)[] = [];
   const size = { cols, rows };
   const terminal: TerminalPort = {
@@ -106,11 +106,12 @@ function played(cols: number, rows: number, kept: Shelf | null = shelfOf()) {
     onResize: (heard) => {
       resized.push(heard);
     },
-    setup() {},
-    restore() {},
+    // There is no terminal here to be put into its raw mode, or back out of it.
+    setup: () => undefined,
+    restore: () => undefined,
   };
   void runApp({ term: terminal, saves: savesOn(kept), update: null }).then(() => {
-    over = true;
+    ended = true;
   });
   return {
     printed,
@@ -118,7 +119,7 @@ function played(cols: number, rows: number, kept: Shelf | null = shelfOf()) {
       return printed[printed.length - 1]!;
     },
     get over() {
-      return over;
+      return ended;
     },
     /** Presses a key, as a browser tells of it. False if the game is not told of it. */
     press(
@@ -555,7 +556,7 @@ describe("the camera over the handheld", () => {
         // A pixel of it to a pixel of the window, square, and in the middle.
         const [x0, y0] = project(m, 0, 0);
         const [x1, y1] = project(m, wide, tall);
-        const [x2, y2] = project(m, wide, 0);
+        const [, y2] = project(m, wide, 0);
         expect(x1 - x0).toBeCloseTo(wide, 6);
         // Its height is nine tenths of that to within the pixel it is rounded to.
         expect(Math.abs(y1 - y0 - tall) * dpr).toBeLessThan(0.51);

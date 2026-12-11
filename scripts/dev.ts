@@ -94,7 +94,7 @@ function build(): Promise<void> {
       rerun = true;
     }
   })()
-    .catch((error) => {
+    .catch((error: unknown) => {
       state = { ...state, error: String(error) };
       console.error(state.error);
       broadcast();
@@ -106,11 +106,12 @@ function build(): Promise<void> {
 }
 
 let debounce: ReturnType<typeof setTimeout> | undefined;
+const buildSoon = (): void => {
+  clearTimeout(debounce);
+  debounce = setTimeout(() => void build(), 120);
+};
 for (const directory of directories) {
-  watch(directory, { recursive: true }, () => {
-    clearTimeout(debounce);
-    debounce = setTimeout(() => void build(), 120);
-  });
+  watch(directory, { recursive: true }, buildSoon);
 }
 await build();
 

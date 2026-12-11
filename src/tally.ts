@@ -78,7 +78,7 @@ export async function commits(
   ask: Ask,
   now = Date.now(),
 ): Promise<number | null> {
-  if (remembered && remembered.login === login && now - remembered.at < BELIEVED) {
+  if (remembered?.login === login && now - remembered.at < BELIEVED) {
     return remembered.commits;
   }
   const since = new Date(now - WEEK);

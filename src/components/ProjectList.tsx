@@ -1,8 +1,9 @@
+import type { ReactElement } from "react";
 import { formatProjectDate, type HomeSection } from "../content.ts";
 import { Link, mdxComponents } from "./Link.tsx";
 
 /** Static, semantic HTML: dates, linked titles, and descriptions need no JavaScript. */
-export function ProjectList({ section }: { section: HomeSection }) {
+export function ProjectList({ section }: { section: HomeSection }): ReactElement {
   const { projects, Body } = section;
   return (
     <>
@@ -19,9 +20,9 @@ export function ProjectList({ section }: { section: HomeSection }) {
                 </time>
               </div>
               <p className="project-description">
-                {project.descriptionParts.map((part, index) =>
+                {project.descriptionParts.map((part, position) =>
                   part.url ? (
-                    <Link key={index} href={part.url}>
+                    <Link key={position} href={part.url}>
                       {part.text}
                     </Link>
                   ) : (

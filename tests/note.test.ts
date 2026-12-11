@@ -6,11 +6,12 @@ import { COMES_ON, GOES_OUT, LIT, OUT, thrown, tube } from "../src/room/tube.ts"
 /** A server that is asked things, and answers as it has been told to: what it was asked is kept. */
 function asked(answers: (url: string, init?: RequestInit) => unknown) {
   const calls: { url: string; init?: RequestInit }[] = [];
-  const ask = async (url: string, init?: RequestInit) => {
-    calls.push({ url, init });
-    const body = answers(url, init);
-    return body === undefined ? new Response("no", { status: 403 }) : Response.json(body);
-  };
+  const ask = (url: string, init?: RequestInit): Promise<Response> =>
+    new Promise((resolve) => {
+      calls.push({ url, init });
+      const body = answers(url, init);
+      resolve(body === undefined ? new Response("no", { status: 403 }) : Response.json(body));
+    });
   return { ask, calls };
 }
 
@@ -18,7 +19,7 @@ function asked(answers: (url: string, init?: RequestInit) => unknown) {
 function store() {
   const kept = new Map<string, string>();
   const said = asked((_url, init) => {
-    const [verb, key, ...rest] = JSON.parse(String(init!.body)) as string[];
+    const [verb, key, ...rest] = JSON.parse(init!.body as string) as string[];
     if (verb === "GET") {
       return { result: kept.get(key!) ?? null };
     }
@@ -134,7 +135,7 @@ describe("the numbers on it", () => {
     expect(await commits("someone", { GITHUB_TOKEN: "secret" }, ask, NOW)).toBe(90);
     expect(calls).toHaveLength(1);
     expect(new Headers(calls[0]!.init!.headers).get("authorization")).toBe("Bearer secret");
-    const sent = JSON.parse(String(calls[0]!.init!.body)) as {
+    const sent = JSON.parse(calls[0]!.init!.body as string) as {
       variables: { login: string; from: string; to: string };
     };
     expect(sent.variables).toEqual({
@@ -173,9 +174,7 @@ describe("the numbers on it", () => {
       await commits(
         "someone",
         {},
-        async () => {
-          throw new Error("no network");
-        },
+        () => Promise.reject(new Error("no network")),
         NOW + 20 * 60_000,
       ),
     ).toBeNull();
@@ -217,7 +216,7 @@ describe("the numbers on it", () => {
     for (const { url, init } of calls) {
       expect(url).toBe("https://store.example");
       expect(new Headers(init!.headers).get("authorization")).toBe("Bearer key");
-      expect(String(init!.body)).not.toContain("203.0.113.7");
+      expect(init!.body as string).not.toContain("203.0.113.7");
     }
     expect(
       [...kept.keys()]
@@ -229,9 +228,7 @@ describe("the numbers on it", () => {
   test("the site's one function says both numbers when asked, and counts a visitor when told of one", async () => {
     const { ask, kept } = store();
     kept.set("site:visitors", "41");
-    const both = asked((url, init) =>
-      url === "https://store.example" ? undefined : { total_count: 9 },
-    );
+    const both = asked((url) => (url === "https://store.example" ? undefined : { total_count: 9 }));
     const all = async (url: string, init?: RequestInit) =>
       url === "https://store.example" ? ask(url, init) : both.ask(url, init);
     const said = await answer(new Request("https://site.example/api/note"), "someone", KEPT, all);

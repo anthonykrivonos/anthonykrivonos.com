@@ -8,6 +8,13 @@ import { Layout } from "../src/components/Layout.tsx";
 import { siteData } from "../src/content.ts";
 import config from "../vercel.json";
 
+/** As much of what pdf.js says of a link in a page as is looked at here. */
+interface Annotation {
+  subtype: string;
+  url: string;
+  rect: number[];
+}
+
 const sample = `---
 name: Example Person
 title: Curriculum Vitae
@@ -218,7 +225,7 @@ describe("PDF parsability", () => {
       expect(page.view).toEqual([0, 0, 612, 792]);
       // The original sb2nov/XeTeX path is not a tagged-PDF generator. Do not
       // falsely claim PDF/UA semantics; text order and embedded fonts are tested.
-      const annotations = await page.getAnnotations();
+      const annotations = (await page.getAnnotations()) as Annotation[];
       expect(annotations.filter((item) => item.subtype === "Link").map((item) => item.url)).toEqual(
         ["https://example.com/", "https://example.com/docs"],
       );
@@ -236,7 +243,7 @@ describe("PDF parsability", () => {
       for (const fontName of new Set(
         items.flatMap((item) => ("fontName" in item ? [item.fontName] : [])),
       )) {
-        const font = page.commonObjs.get(fontName);
+        const font = page.commonObjs.get(fontName) as { missingFile: boolean; data: Uint8Array };
         expect(font.missingFile).toBe(false);
         expect(font.data.byteLength).toBeGreaterThan(100);
       }
@@ -244,10 +251,11 @@ describe("PDF parsability", () => {
         if (!("str" in item) || !item.str.trim()) {
           continue;
         }
-        expect(item.transform[4]).toBeGreaterThanOrEqual(35);
-        expect(item.transform[4] + item.width).toBeLessThanOrEqual(579);
-        expect(item.transform[5]).toBeGreaterThanOrEqual(35);
-        expect(item.transform[5]).toBeLessThanOrEqual(760);
+        const [, , , , left = NaN, bottom = NaN] = item.transform as number[];
+        expect(left).toBeGreaterThanOrEqual(35);
+        expect(left + item.width).toBeLessThanOrEqual(579);
+        expect(bottom).toBeGreaterThanOrEqual(35);
+        expect(bottom).toBeLessThanOrEqual(760);
       }
     } finally {
       await task.destroy();
@@ -268,11 +276,11 @@ describe("PDF parsability", () => {
         }
       }
       expect(normalize(text.join(" "))).toBe(normalize(visibleCvText(cv)));
-      const links = (await (await doc.getPage(1)).getAnnotations())
+      const links = ((await (await doc.getPage(1)).getAnnotations()) as Annotation[])
         .filter((item) => item.subtype === "Link")
         .slice(0, cv.links.length);
       expect(links.map((item) => item.url)).toEqual(cv.links.map((link) => new URL(link.url).href));
-      expect(new Set(links.map((item) => Math.round(item.rect[1]))).size).toBe(1);
+      expect(new Set(links.map((item) => Math.round(item.rect[1]!))).size).toBe(1);
     } finally {
       await task.destroy();
     }

@@ -13,7 +13,7 @@ import { NotFound } from "../src/pages/NotFound.tsx";
 import { pageText, siteTextIndex, fullSiteText, type TextPage } from "../src/site-text.ts";
 import config from "../vercel.json";
 
-Bun.plugin(mdx);
+await Bun.plugin(mdx);
 const normalize = (text: string) => text.replace(/\s+/g, " ").trim();
 const render = (path: string, title: string, node: ReactNode, noindex = false) =>
   renderToStaticMarkup(
@@ -59,9 +59,8 @@ describe("whole-site machine readability", () => {
       expect(html).toContain('href="/llms.txt"');
       expect(html).not.toMatch(/<script(?! type="application\/ld\+json")|<canvas|<iframe/);
       const json = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1];
-      expect(
-        JSON.parse(json!)["@graph"].some((item: { "@type": string }) => item["@type"] === "Person"),
-      ).toBe(true);
+      const { "@graph": graph } = JSON.parse(json!) as { "@graph": { "@type": string }[] };
+      expect(graph.some((item) => item["@type"] === "Person")).toBe(true);
       const text = await pageText(html, new URL(page.path, siteData.url).href);
       expect(text.length).toBeGreaterThan(100);
       expect(text).not.toContain("@context");
@@ -75,7 +74,7 @@ describe("whole-site machine readability", () => {
     const text = await pageText(html, siteData.url);
     const groups = [...html.matchAll(/<details([^>]*)>([\s\S]*?)<\/details>/g)];
     expect(groups).toHaveLength(2);
-    for (const [i, section] of Object.values(sections).entries()) {
+    for (const [i, section] of [sections.postAgi, sections.preAgi].entries()) {
       expect(groups[i]![1]).not.toMatch(/\bopen(?:\s|=|$)/);
       let previous = -1;
       for (const project of section.projects) {
@@ -214,11 +213,9 @@ describe("whole-site machine readability", () => {
     const title = 'Example </script><script>alert("x")</script>';
     const html = render("/", title, <h1>{title}</h1>);
     expect(html.match(/<script\b/g)).toHaveLength(1);
-    const graph = JSON.parse(
+    const { "@graph": graph } = JSON.parse(
       /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1]!,
-    );
-    expect(
-      graph["@graph"].find((node: { "@type": string }) => node["@type"] === "ProfilePage").name,
-    ).toContain(title);
+    ) as { "@graph": { "@type": string; name?: string }[] };
+    expect(graph.find((node) => node["@type"] === "ProfilePage")?.name).toContain(title);
   });
 });

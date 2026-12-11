@@ -31,6 +31,7 @@ function requiredString(value: unknown, field: string): string {
   if (typeof value !== "string" || !value.trim()) {
     fail(`${field} must be a non-empty string`);
   }
+  // eslint-disable-next-line no-control-regex -- control characters are what is looked for
   if (/[\r\n\u0000-\u001f\u007f]/u.test(value)) {
     fail(`${field} must be a single line of text`);
   }
@@ -102,6 +103,7 @@ function paragraph(node: Paragraph, definitions: Map<string, string>): CvInline 
   if (!text) {
     fail("empty paragraph");
   }
+  // eslint-disable-next-line no-control-regex -- control characters are what is looked for
   if (/[\u0000-\u0008\u000b-\u001f\u007f]/u.test(text)) {
     fail("control characters are not allowed");
   }
@@ -193,7 +195,7 @@ export function parseCv(source: string): Cv {
     if (current.type === "heading") {
       const next = blocks[i + 1];
       if (!next || (next.type === "heading" && next.level <= current.level)) {
-        fail(`empty section: ${current.text}`);
+        fail(`empty section: ${inlineText(current.text, false)}`);
       }
     }
   }
@@ -269,13 +271,13 @@ export function cvSections(cv: Cv): CvSection[] {
   let section: CvSection | undefined;
   let entry: CvEntry | undefined;
   for (let i = 0; i < cv.blocks.length; i++) {
-    const block = cv.blocks[i]!;
-    if (block.type === "heading" && block.level === 2) {
-      section = { title: block.text, blocks: [] };
+    const current = cv.blocks[i]!;
+    if (current.type === "heading" && current.level === 2) {
+      section = { title: current.text, blocks: [] };
       sections.push(section);
       entry = undefined;
-    } else if (block.type === "heading") {
-      const [name, location] = alignedLine(block.text);
+    } else if (current.type === "heading") {
+      const [name, location] = alignedLine(current.text);
       const next = cv.blocks[i + 1];
       const [subtitle, dates] = next?.type === "paragraph" ? alignedLine(next.text) : ["", ""];
       if (next?.type === "paragraph") {
@@ -294,7 +296,7 @@ export function cvSections(cv: Cv): CvSection[] {
       };
       section!.blocks.push(entry);
     } else {
-      (entry?.blocks ?? section!.blocks).push(block);
+      (entry?.blocks ?? section!.blocks).push(current);
     }
   }
   return sections;
@@ -303,27 +305,27 @@ export function cvSections(cv: Cv): CvSection[] {
 /** A second download for tools that prefer plain UTF-8 over PDF. */
 export function cvText(cv: Cv, includeUrls = true): string {
   const text = (value: CvInline) => inlineText(value, includeUrls);
-  const bodyText = (block: TextBlock) =>
-    block.type === "paragraph"
-      ? text(block.text)
-      : block.items.map((item) => `- ${text(item)}`).join("\n");
+  const bodyText = (body: TextBlock) =>
+    body.type === "paragraph"
+      ? text(body.text)
+      : body.items.map((item) => `- ${text(item)}`).join("\n");
   return `${[
     cv.name,
     cv.links.map((link) => (includeUrls ? contactText(link) : link.label)).join("\n"),
     ...cvSections(cv).flatMap((section) => [
       text(section.title),
-      ...section.blocks.map((block) =>
-        block.type === "entry"
+      ...section.blocks.map((part) =>
+        part.type === "entry"
           ? [
-              text(block.name),
-              text(block.location),
-              text(block.subtitle),
-              text(block.dates),
-              ...block.blocks.map(bodyText),
+              text(part.name),
+              text(part.location),
+              text(part.subtitle),
+              text(part.dates),
+              ...part.blocks.map(bodyText),
             ]
               .filter(Boolean)
               .join("\n")
-          : bodyText(block),
+          : bodyText(part),
       ),
     ]),
   ].join("\n\n")}\n`;

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import site from "../data/site.json";
 import {
   AU,
   Heavens,
@@ -29,7 +30,6 @@ import {
   transpose,
   type Mat3,
   type Orbits,
-  type Vec3,
   type Wanderer,
 } from "../src/room/sky/astro.ts";
 import {
@@ -431,8 +431,8 @@ describe("the stars as they are kept", () => {
     expect(north).toBeCloseTo(40.71, 1);
     expect(east).toBeCloseTo(-74.01, 1);
     // The sky a visitor is given when nothing is known of where they are is one of them.
-    const site = require("../data/site.json") as { sky?: { home?: string } };
-    expect(zones.has(site.sky?.home ?? "America/New_York")).toBe(true);
+    const { sky } = site as { sky?: { home?: string } };
+    expect(zones.has(sky?.home ?? "America/New_York")).toBe(true);
   });
 
   test("whoever made what is shown is named, with what it may be used for", async () => {

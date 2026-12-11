@@ -17,7 +17,8 @@ export default defineConfig(
     rules: {
       curly: ["error", "all"],
       "default-case-last": "error",
-      eqeqeq: ["error", "always"],
+      // "== null" is the one loose comparison that is meant: it asks after null and undefined together.
+      eqeqeq: ["error", "smart"],
       "no-else-return": "error",
       "no-implicit-coercion": ["error", { boolean: false }],
       "no-lonely-if": "error",
@@ -46,8 +47,16 @@ export default defineConfig(
       "@typescript-eslint/no-shadow": "error",
       "@typescript-eslint/prefer-readonly": "error",
       "@typescript-eslint/require-array-sort-compare": "error",
-      "@typescript-eslint/switch-exhaustiveness-check": "error",
+      "@typescript-eslint/switch-exhaustiveness-check": [
+        "error",
+        { considerDefaultExhaustiveForUnions: true },
+      ],
 
+      // A name that begins with an underscore says that it is there to be left unused.
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
       // A returned call in an arrow's shorthand is how callbacks are written throughout.
       "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
       // With noUncheckedIndexedAccess on, an index that is known to be in range has to be asserted.
@@ -57,6 +66,15 @@ export default defineConfig(
         "error",
         { allowBoolean: true, allowNumber: true },
       ],
+    },
+  },
+  {
+    // bun:test types a matcher the same whether or not it follows `.rejects`, so one that has to be
+    // awaited looks to the linter like one that gives nothing back.
+    files: ["tests/**"],
+    rules: {
+      "@typescript-eslint/await-thenable": "off",
+      "@typescript-eslint/no-confusing-void-expression": "off",
     },
   },
   { files: ["**/*.js"], extends: [tseslint.configs.disableTypeChecked] },

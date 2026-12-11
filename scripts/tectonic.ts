@@ -24,7 +24,7 @@ let pending: Promise<string> | undefined;
 
 /** Install a checksum-pinned compiler into the ignored, project-local cache. */
 export function ensureTectonic(): Promise<string> {
-  return (pending ??= install().catch((error) => {
+  return (pending ??= install().catch((error: unknown) => {
     pending = undefined;
     throw error;
   }));
@@ -71,12 +71,12 @@ async function install(): Promise<string> {
       stdout: "pipe",
       stderr: "pipe",
     });
-    const [exit, error] = await Promise.all([
+    const [exit, complaint] = await Promise.all([
       extraction.exited,
       new Response(extraction.stderr).text(),
     ]);
     if (exit) {
-      throw new Error(`Could not unpack CV compiler: ${error}`);
+      throw new Error(`Could not unpack CV compiler: ${complaint}`);
     }
     await chmod(join(stage, "tectonic"), 0o755);
     await Bun.write(
