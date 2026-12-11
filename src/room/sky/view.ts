@@ -32,7 +32,17 @@ export interface Disc {
   pole: Vec3;
 }
 /** The kinds of them, as the shader knows them. */
-export const KINDS = { sun: 0, moon: 1, mercury: 2, venus: 3, mars: 4, jupiter: 5, saturn: 6, uranus: 7, neptune: 8 } as const;
+export const KINDS = {
+  sun: 0,
+  moon: 1,
+  mercury: 2,
+  venus: 3,
+  mars: 4,
+  jupiter: 5,
+  saturn: 6,
+  uranus: 7,
+  neptune: 8,
+} as const;
 
 /** Everything a frame is drawn from. */
 export interface Frame {
@@ -66,13 +76,18 @@ export interface Frame {
 
 /** How the field lays a direction flat: where it falls, in radii of the field, with x to the right and y up. Null behind the telescope. */
 export function laid(view: Vec3, field: number): [number, number] | null {
-  if (view[2] > 0.6) return null;
+  if (view[2] > 0.6) {
+    return null;
+  }
   const k = 1 / ((1 - view[2]) * Math.tan(field / 4));
   return [view[0] * k, view[1] * k];
 }
 /** And the direction that falls at a point of the field. */
 export function raised(x: number, y: number, field: number): Vec3 {
-  const s = Math.tan(field / 4), qx = x * s, qy = y * s, q2 = qx * qx + qy * qy;
+  const s = Math.tan(field / 4);
+  const qx = x * s;
+  const qy = y * s;
+  const q2 = qx * qx + qy * qy;
   return [(2 * qx) / (1 + q2), (2 * qy) / (1 + q2), -(1 - q2) / (1 + q2)];
 }
 
@@ -358,34 +373,107 @@ void main() {
 }`;
 
 /** The colour each of the wanderers is, as a point of light or a small ball. */
-const TINTS: Vec3[] = [[1, 0.96, 0.86], [0.96, 0.95, 0.92], [0.82, 0.78, 0.74], [1, 0.97, 0.88], [1, 0.62, 0.38], [0.98, 0.9, 0.76], [0.96, 0.87, 0.66], [0.66, 0.9, 0.94], [0.48, 0.62, 1]];
+const TINTS: Vec3[] = [
+  [1, 0.96, 0.86],
+  [0.96, 0.95, 0.92],
+  [0.82, 0.78, 0.74],
+  [1, 0.97, 0.88],
+  [1, 0.62, 0.38],
+  [0.98, 0.9, 0.76],
+  [0.96, 0.87, 0.66],
+  [0.66, 0.9, 0.94],
+  [0.48, 0.62, 1],
+];
 
 type Uniforms = Record<string, WebGLUniformLocation | null>;
-interface Program { program: WebGLProgram; at: Uniforms }
+interface Program {
+  program: WebGLProgram;
+  at: Uniforms;
+}
 
 /** A turning as a shader takes it: by columns. */
 const columns = (m: Mat3) => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
 const turnedBack = (m: Mat3) => [m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8]];
 
 export class View {
-  private programs: Record<"stars" | "lines" | "back" | "front" | "disc", Program>;
-  private bright: { vao: WebGLVertexArrayObject; at: WebGLBuffer; count: number; magnitudes: Float32Array };
-  private faint: { vao: WebGLVertexArrayObject; count: number; magnitudes: Float32Array } | null = null;
-  private lines: { vao: WebGLVertexArrayObject; buffer: WebGLBuffer; count: number };
-  private whole: WebGLVertexArrayObject;
-  private milky: WebGLTexture;
-  private hasMilky = false;
+  private readonly programs: Record<"stars" | "lines" | "back" | "front" | "disc", Program>;
+  private readonly bright: {
+    vao: WebGLVertexArrayObject;
+    at: WebGLBuffer;
+    count: number;
+    magnitudes: Float32Array;
+  };
+  private faint: { vao: WebGLVertexArrayObject; count: number; magnitudes: Float32Array } | null =
+    null;
+  private readonly lines: { vao: WebGLVertexArrayObject; buffer: WebGLBuffer; count: number };
+  private readonly whole: WebGLVertexArrayObject;
+  private readonly milky: WebGLTexture;
+  private readonly hasMilky: boolean = false;
   private face: WebGLTexture;
   private hasFace = false;
   private year = NaN;
 
-  constructor(private gl: WebGL2RenderingContext, private stars: Stars, private figures: Figures, milkyway: TexImageSource | null) {
+  constructor(
+    private readonly gl: WebGL2RenderingContext,
+    private readonly stars: Stars,
+    private readonly figures: Figures,
+    milkyway: TexImageSource | null,
+  ) {
     this.programs = {
-      stars: this.program(STARS_VERTEX, STARS_FRAGMENT, ["uToHorizon", "uToView", "uCentre", "uRes", "uRadius", "uScale", "uLimit", "uTime", "uDpr", "uGain"]),
-      lines: this.program(LINES_VERTEX, LINES_FRAGMENT, ["uToHorizon", "uToView", "uCentre", "uRes", "uRadius", "uScale", "uWidth", "uShown", "uTint"]),
-      back: this.program(WHOLE_VERTEX, BACK_FRAGMENT, ["uFromView", "uToSky", "uCentre", "uRadius", "uScale", "uTime", "uGrid", "uGridStep", "uMilkyOn", "uAdapted", "uSun", "uMoon", "uMilky"]),
+      stars: this.program(STARS_VERTEX, STARS_FRAGMENT, [
+        "uToHorizon",
+        "uToView",
+        "uCentre",
+        "uRes",
+        "uRadius",
+        "uScale",
+        "uLimit",
+        "uTime",
+        "uDpr",
+        "uGain",
+      ]),
+      lines: this.program(LINES_VERTEX, LINES_FRAGMENT, [
+        "uToHorizon",
+        "uToView",
+        "uCentre",
+        "uRes",
+        "uRadius",
+        "uScale",
+        "uWidth",
+        "uShown",
+        "uTint",
+      ]),
+      back: this.program(WHOLE_VERTEX, BACK_FRAGMENT, [
+        "uFromView",
+        "uToSky",
+        "uCentre",
+        "uRadius",
+        "uScale",
+        "uTime",
+        "uGrid",
+        "uGridStep",
+        "uMilkyOn",
+        "uAdapted",
+        "uSun",
+        "uMoon",
+        "uMilky",
+      ]),
       front: this.program(WHOLE_VERTEX, FRONT_FRAGMENT, ["uCentre", "uRadius", "uIris"]),
-      disc: this.program(DISC_VERTEX, DISC_FRAGMENT, ["uAt", "uRes", "uHalf", "uKind", "uSize", "uPoint", "uBright", "uLight", "uPole", "uColour", "uFace", "uFaceOn", "uDay"]),
+      disc: this.program(DISC_VERTEX, DISC_FRAGMENT, [
+        "uAt",
+        "uRes",
+        "uHalf",
+        "uKind",
+        "uSize",
+        "uPoint",
+        "uBright",
+        "uLight",
+        "uPole",
+        "uColour",
+        "uFace",
+        "uFaceOn",
+        "uDay",
+      ]),
     };
     this.whole = gl.createVertexArray()!;
     this.milky = this.texture(milkyway, true);
@@ -394,14 +482,25 @@ export class View {
 
     // The stars an eye can see: where each is, how bright, and what colour.
     const colours = new Uint8Array(stars.count * 3);
-    for (let i = 0; i < stars.count; i++) colours.set(tint(stars.colour[i]!), i * 3);
-    const at = gl.createBuffer()!;
-    this.bright = { vao: this.points(at, stars.magnitude, colours), at, count: stars.count, magnitudes: stars.magnitude };
-    this.lines = { vao: gl.createVertexArray()!, buffer: gl.createBuffer()!, count: 0 };
+    for (let i = 0; i < stars.count; i++) {
+      colours.set(tint(stars.colour[i]!), i * 3);
+    }
+    const at = gl.createBuffer();
+    this.bright = {
+      vao: this.points(at, stars.magnitude, colours),
+      at,
+      count: stars.count,
+      magnitudes: stars.magnitude,
+    };
+    this.lines = { vao: gl.createVertexArray(), buffer: gl.createBuffer(), count: 0 };
     gl.bindVertexArray(this.lines.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.lines.buffer);
     const { program } = this.programs.lines;
-    [["aFrom", 3, 0], ["aTo", 3, 12], ["aKind", 1, 24]].forEach(([name, size, offset]) => {
+    [
+      ["aFrom", 3, 0],
+      ["aTo", 3, 12],
+      ["aKind", 1, 24],
+    ].forEach(([name, size, offset]) => {
       const where = gl.getAttribLocation(program, name as string);
       gl.enableVertexAttribArray(where);
       gl.vertexAttribPointer(where, size as number, gl.FLOAT, false, 28, offset as number);
@@ -412,30 +511,61 @@ export class View {
   }
 
   private program(vertex: string, fragment: string, uniforms: string[]): Program {
-    const gl = this.gl, program = gl.createProgram()!;
-    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+    const gl = this.gl;
+    const program = gl.createProgram();
+    for (const [type, source] of [
+      [gl.VERTEX_SHADER, vertex],
+      [gl.FRAGMENT_SHADER, fragment],
+    ] as const) {
       const shader = gl.createShader(type)!;
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? "A shader of the sky's would not compile");
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(shader) ?? "A shader of the sky's would not compile");
+      }
       gl.attachShader(program, shader);
     }
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "A program of the sky's would not link");
-    return { program, at: Object.fromEntries(uniforms.map((name) => [name, gl.getUniformLocation(program, name)])) };
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program) ?? "A program of the sky's would not link");
+    }
+    return {
+      program,
+      at: Object.fromEntries(uniforms.map((name) => [name, gl.getUniformLocation(program, name)])),
+    };
   }
 
   private texture(picture: TexImageSource | null, round: boolean): WebGLTexture {
-    const gl = this.gl, texture = gl.createTexture()!;
+    const gl = this.gl;
+    const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    if (picture) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, picture);
-    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+    if (picture) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+    } else {
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA8,
+        1,
+        1,
+        0,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        new Uint8Array([0, 0, 0, 255]),
+      );
+    }
     // Kept at smaller sizes as well, so that it can be drawn softly: it is a glow, and its own grain is not to show.
-    if (picture && round) gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, picture && round ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    if (picture && round) {
+      gl.generateMipmap(gl.TEXTURE_2D);
+    }
+    gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_MIN_FILTER,
+      picture && round ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR,
+    );
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     // Round the sky it meets itself; up and down it does not.
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, round ? gl.REPEAT : gl.CLAMP_TO_EDGE);
@@ -445,13 +575,28 @@ export class View {
   }
 
   /** A set of points: where each is, which is filled in later, and its brightness and colour. */
-  private points(at: WebGLBuffer, magnitudes: Float32Array, colours: Uint8Array): WebGLVertexArrayObject {
-    const gl = this.gl, { program } = this.programs.stars, vao = gl.createVertexArray()!;
+  private points(
+    at: WebGLBuffer,
+    magnitudes: Float32Array,
+    colours: Uint8Array,
+  ): WebGLVertexArrayObject {
+    const gl = this.gl;
+    const { program } = this.programs.stars;
+    const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
-    const given = (name: string, data: AllowSharedBufferSource | null, size: number, type: number, normalised: boolean, buffer = gl.createBuffer()!) => {
+    const given = (
+      name: string,
+      data: AllowSharedBufferSource | null,
+      size: number,
+      type: number,
+      normalised: boolean,
+      buffer = gl.createBuffer(),
+    ) => {
       const where = gl.getAttribLocation(program, name);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      if (data) gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      if (data) {
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      }
       gl.enableVertexAttribArray(where);
       gl.vertexAttribPointer(where, size, type, normalised, 0, 0);
     };
@@ -467,32 +612,58 @@ export class View {
    * fastest, and a few have gone the width of the Moon since they were first mapped. The figures go with them.
    */
   epoch(year: number) {
-    if (Math.abs(year - this.year) < 2) return;
+    if (Math.abs(year - this.year) < 2) {
+      return;
+    }
     this.year = year;
-    const gl = this.gl, { stars } = this, since = year - 2000, at = new Float32Array(stars.count * 3);
+    const gl = this.gl;
+    const { stars } = this;
+    const since = year - 2000;
+    const at = new Float32Array(stars.count * 3);
     for (let i = 0; i < stars.count; i++) {
       const dec = stars.dec[i]! + stars.north[i]! * since;
-      at.set(direction(stars.ra[i]! + (stars.east[i]! * since) / Math.max(0.01, Math.cos(dec)), dec), i * 3);
+      at.set(
+        direction(stars.ra[i]! + (stars.east[i]! * since) / Math.max(0.01, Math.cos(dec)), dec),
+        i * 3,
+      );
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bright.at);
     gl.bufferData(gl.ARRAY_BUFFER, at, gl.STATIC_DRAW);
 
     // The lines, each cut into pieces short enough to lie along the curve of the sky, and stopping short of the stars they join.
-    const pieces: number[] = [], star = (index: number): Vec3 => [at[index * 3]!, at[index * 3 + 1]!, at[index * 3 + 2]!];
+    const pieces: number[] = [];
+    const star = (index: number): Vec3 => [at[index * 3]!, at[index * 3 + 1]!, at[index * 3 + 2]!];
     const drawn = (lines: number[][], kind: number) => {
-      for (const line of lines) for (let i = 1; i < line.length; i++) {
-        const a = star(line[i - 1]!), b = star(line[i]!), angle = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
-        if (angle < 1e-4) continue;
-        const short = Math.min(0.0065, angle * 0.22), parts = Math.max(1, Math.ceil(angle / (3 * RAD)));
-        const along = (t: number): Vec3 => {
-          const p = short + (angle - 2 * short) * t, ka = Math.sin(angle - p) / Math.sin(angle), kb = Math.sin(p) / Math.sin(angle);
-          return [a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb];
-        };
-        for (let part = 0; part < parts; part++) pieces.push(...along(part / parts), ...along((part + 1) / parts), kind);
+      for (const line of lines) {
+        for (let i = 1; i < line.length; i++) {
+          const a = star(line[i - 1]!);
+          const b = star(line[i]!);
+          const angle = Math.acos(
+            Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])),
+          );
+          if (angle < 1e-4) {
+            continue;
+          }
+          const short = Math.min(0.0065, angle * 0.22);
+          const parts = Math.max(1, Math.ceil(angle / (3 * RAD)));
+          const along = (t: number): Vec3 => {
+            const p = short + (angle - 2 * short) * t;
+            const ka = Math.sin(angle - p) / Math.sin(angle);
+            const kb = Math.sin(p) / Math.sin(angle);
+            return [a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb];
+          };
+          for (let part = 0; part < parts; part++) {
+            pieces.push(...along(part / parts), ...along((part + 1) / parts), kind);
+          }
+        }
       }
     };
-    for (const figure of this.figures.constellations) drawn(figure.lines, 0);
-    for (const figure of this.figures.asterisms) drawn(figure.lines, 1);
+    for (const figure of this.figures.constellations) {
+      drawn(figure.lines, 0);
+    }
+    for (const figure of this.figures.asterisms) {
+      drawn(figure.lines, 1);
+    }
     drawn(this.figures.hops, 2);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.lines.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pieces), gl.STATIC_DRAW);
@@ -502,12 +673,14 @@ export class View {
 
   /** Takes in the stars a telescope adds, when they have arrived. */
   add(faint: Faint) {
-    const gl = this.gl, at = new Float32Array(faint.count * 3), colours = new Uint8Array(faint.count * 3);
+    const gl = this.gl;
+    const at = new Float32Array(faint.count * 3);
+    const colours = new Uint8Array(faint.count * 3);
     for (let i = 0; i < faint.count; i++) {
       at.set(direction(faint.ra[i]!, faint.dec[i]!), i * 3);
       colours.set(tint(faint.colour[i]!), i * 3);
     }
-    const buffer = gl.createBuffer()!;
+    const buffer = gl.createBuffer();
     const vao = this.points(buffer, faint.magnitude, colours);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, at, gl.STATIC_DRAW);
@@ -524,11 +697,15 @@ export class View {
   }
 
   draw(frame: Frame) {
-    const gl = this.gl, { programs } = this, { width, height } = gl.canvas;
+    const gl = this.gl;
+    const { programs } = this;
+    const { width, height } = gl.canvas;
     const scale = Math.tan(frame.field / 4);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, width, height);
-    for (const off of [gl.DEPTH_TEST, gl.CULL_FACE, gl.SCISSOR_TEST, gl.STENCIL_TEST, gl.BLEND]) gl.disable(off);
+    for (const off of [gl.DEPTH_TEST, gl.CULL_FACE, gl.SCISSOR_TEST, gl.STENCIL_TEST, gl.BLEND]) {
+      gl.disable(off);
+    }
     gl.colorMask(true, true, true, true);
     gl.depthMask(false);
 
@@ -557,7 +734,12 @@ export class View {
     gl.uniform1f(back.at.uTime!, frame.time);
     gl.uniform1f(back.at.uGrid!, frame.grid);
     // The grid is closer the narrower the view.
-    const fine = frame.field < 6 * RAD ? [RAD * 1.25, RAD] : frame.field < 22 * RAD ? [RAD * 5, RAD * 5] : [RAD * 15, RAD * 10];
+    const fine =
+      frame.field < 6 * RAD
+        ? [RAD * 1.25, RAD]
+        : frame.field < 22 * RAD
+          ? [RAD * 5, RAD * 5]
+          : [RAD * 15, RAD * 10];
     gl.uniform2f(back.at.uGridStep!, fine[0]!, fine[1]!);
     gl.uniform1f(back.at.uMilkyOn!, this.hasMilky ? 1 : 0);
     gl.uniform1f(back.at.uAdapted!, frame.adapted);
@@ -589,8 +771,16 @@ export class View {
     gl.uniform1f(stars.at.uGain!, 1);
     // They are kept brightest first, so those too faint to show are simply not drawn.
     const upTo = (magnitudes: Float32Array, count: number) => {
-      let low = 0, high = count;
-      while (low < high) { const mid = (low + high) >> 1; if (magnitudes[mid]! <= frame.limit + 0.75) low = mid + 1; else high = mid; }
+      let low = 0;
+      let high = count;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if (magnitudes[mid]! <= frame.limit + 0.75) {
+          low = mid + 1;
+        } else {
+          high = mid;
+        }
+      }
       return low;
     };
     gl.bindVertexArray(this.bright.vao);
@@ -611,7 +801,14 @@ export class View {
     gl.uniform1f(disc.at.uFaceOn!, this.hasFace ? 1 : 0);
     gl.uniform2f(disc.at.uRes!, width, height);
     // How light the sky is: dark with the Sun twelve degrees down, and by four degrees down as light, for this, as it gets.
-    const risen = Math.min(1, Math.max(0, (Math.asin(Math.min(1, Math.max(-1, frame.sun[1]))) + (12 * Math.PI) / 180) / ((8 * Math.PI) / 180)));
+    const risen = Math.min(
+      1,
+      Math.max(
+        0,
+        (Math.asin(Math.min(1, Math.max(-1, frame.sun[1]))) + (12 * Math.PI) / 180) /
+          ((8 * Math.PI) / 180),
+      ),
+    );
     gl.uniform1f(disc.at.uDay!, risen * risen * (3 - 2 * risen));
     const perRadian = frame.radius / (2 * scale);
     for (const body of frame.discs) {
@@ -621,13 +818,25 @@ export class View {
         frame.toView[6] * body.at[0] + frame.toView[7] * body.at[1] + frame.toView[8] * body.at[2],
       ];
       const flat = laid(view, frame.field);
-      if (!flat || body.at[1] < -0.02) continue;
+      if (!flat || body.at[1] < -0.02) {
+        continue;
+      }
       // How large it is drawn: larger away from the middle of the field, as everything is.
       const size = body.radius * perRadian * (2 / (1 - view[2]));
-      const over = frame.limit - body.magnitude, point = Math.min(9, 0.8 + 0.5 * Math.max(over, 0)) * frame.dpr;
-      if (over < -1) continue;
-      const half = Math.max(size * (body.kind === KINDS.saturn ? 2.5 : 1.25) + (size > 1.2 ? 10 * frame.dpr : 0), point * 8);
-      gl.uniform2f(disc.at.uAt!, frame.centre[0] + flat[0] * frame.radius, frame.centre[1] + flat[1] * frame.radius);
+      const over = frame.limit - body.magnitude;
+      const point = Math.min(9, 0.8 + 0.5 * Math.max(over, 0)) * frame.dpr;
+      if (over < -1) {
+        continue;
+      }
+      const half = Math.max(
+        size * (body.kind === KINDS.saturn ? 2.5 : 1.25) + (size > 1.2 ? 10 * frame.dpr : 0),
+        point * 8,
+      );
+      gl.uniform2f(
+        disc.at.uAt!,
+        frame.centre[0] + flat[0] * frame.radius,
+        frame.centre[1] + flat[1] * frame.radius,
+      );
       gl.uniform1f(disc.at.uHalf!, half);
       gl.uniform1i(disc.at.uKind!, body.kind);
       gl.uniform1f(disc.at.uSize!, size);
@@ -658,8 +867,11 @@ export class View {
 
 /** The colour of a star, as three bytes, from how much brighter it is in yellow light than in blue: or of an ordinary star, if that is not known. */
 function tint(colour: number): [number, number, number] {
-  const [r, g, b] = glow(temperature(Number.isNaN(colour) ? 0.6 : Math.max(-0.4, Math.min(2, colour))));
+  const [r, g, b] = glow(
+    temperature(Number.isNaN(colour) ? 0.6 : Math.max(-0.4, Math.min(2, colour))),
+  );
   // A little more of it than there is: a star's colour is faint to the eye, and fainter on a screen.
-  const deepen = (value: number) => Math.round(255 * Math.min(1, Math.max(0, 1 - (1 - value) * 1.35)));
+  const deepen = (value: number) =>
+    Math.round(255 * Math.min(1, Math.max(0, 1 - (1 - value) * 1.35)));
   return [deepen(r), deepen(g), deepen(b)];
 }

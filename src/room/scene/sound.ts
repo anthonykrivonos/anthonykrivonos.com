@@ -19,14 +19,19 @@
  */
 
 /** A piece of music: where it is, and how it goes round, if that is not simply from its first sound to its last. See `whole`. */
-export interface Piece { url: string; lead?: number; round?: number }
+export interface Piece {
+  url: string;
+  lead?: number;
+  round?: number;
+}
 
 declare const ROOM_TRACK: Piece | null | undefined;
 declare const ROOM_RAIN: string | null | undefined;
 declare const ROOM_SWITCH: string | null | undefined;
 declare const ROOM_TAPE: string | null | undefined;
 declare const ROOM_TUBE: { on?: string | null; off?: string | null } | null | undefined;
-declare const ROOM_PAPER: { page?: string | null; pencil?: string | null; eraser?: string | null } | null | undefined;
+declare const ROOM_PAPER:
+  { page?: string | null; pencil?: string | null; eraser?: string | null } | null | undefined;
 /** The music, and where the rain is, the click of the switch and the tape: each null if the site has none. */
 const TRACK = typeof ROOM_TRACK === "object" ? ROOM_TRACK : null;
 const RAINFALL = typeof ROOM_RAIN === "string" ? ROOM_RAIN : null;
@@ -43,14 +48,19 @@ const KEPT = "room.speakers";
  * How loud the music is played, the rain and the click of the switch, out of 1: how much of each recording's own
  * loudness. The music and the rain are meant to be in the background, and the switch to be heard over them.
  */
-const MUSIC = 0.12, RAIN = 0.25, CLICK = 0.4;
+const MUSIC = 0.12;
+const RAIN = 0.25;
+const CLICK = 0.4;
 /**
  * How loud the tape is played, out of 1, which is as loud as the music; and how fast the click of the switch is
  * played for the key of its player, which is a heavier thing than a switch, and sounds it.
  */
-const TAPE = 0.12, KEY = 0.6;
+const TAPE = 0.12;
+const KEY = 0.6;
 /** How loud the telescope's shutter is, out of 1; and how much of the room is still heard with an eye to the telescope, and how dull it is: the pitch above which little of it is. */
-const SHUTTER = 0.1, ABSORBED = 0.5, DULL = 1100;
+const SHUTTER = 0.1;
+const ABSORBED = 0.5;
+const DULL = 1100;
 /** How loud the ball is on the floor, at its hardest, out of 1. */
 const THUMP = 0.25;
 /**
@@ -58,7 +68,8 @@ const THUMP = 0.25;
  * which puts the click of its button about level with that of the speakers' switch. And how fast the click of
  * that switch is played for the button, which is a smaller thing, when there is no recording of a tube to play.
  */
-const TUBE = 0.3, BUTTON = 1.18;
+const TUBE = 0.3;
+const BUTTON = 1.18;
 /** How fast the click is played, beside how it was recorded. Slower is deeper. */
 const DEEP = 0.84;
 /**
@@ -66,13 +77,17 @@ const DEEP = 0.84;
  * as fast as a pencil goes, and an eraser; and how fast that is, in metres a second. Slower, each is quieter, and
  * a little lower: it is the same paper, gone over less hard.
  */
-const LEAF = 0.42, SCRATCH = { pencil: 0.34, eraser: 0.6 } as const, FLEET = 0.3;
+const LEAF = 0.42;
+const SCRATCH = { pencil: 0.34, eraser: 0.6 } as const;
+const FLEET = 0.3;
 /**
  * The speakers' manners, in seconds. Switched on, they wait for the click of the switch to have died away and
  * for `LULL` more, and then the music comes up, covering all but about a third of what is left in each `RISE`.
  * Switched off, they are silent within `CUT`: at once, to the ear, and with no bump.
  */
-const LULL = 0.5, RISE = 0.15, CUT = 0.012;
+const LULL = 0.5;
+const RISE = 0.15;
+const CUT = 0.012;
 
 const smooth = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
@@ -81,7 +96,11 @@ const smooth = (from: number, to: number, value: number) => {
 
 /** Whether the speakers were left switched on. Nobody who has not switched them on has. */
 function recall(): boolean {
-  try { return localStorage.getItem(KEPT) === "on"; } catch { return false; }
+  try {
+    return localStorage.getItem(KEPT) === "on";
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -93,7 +112,9 @@ const PRESSES = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as 
  * Whether the visitor has pressed a key or a button on the page yet. Until they have, a browser lets the page
  * make no sound, and complains of one that asks to. A browser that will not say is taken to have no objection.
  */
-const pressed = () => (navigator as { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
+const pressed = () =>
+  (navigator as { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ??
+  true;
 
 /**
  * Has the browser get ready to make a sound. One that has made none since it was opened takes a while over it,
@@ -133,7 +154,11 @@ export class Sound {
   private papered = false;
   private leafing: Struck | null = null;
   private rubs: { pencil: Round | null; eraser: Round | null } = { pencil: null, eraser: null };
-  private rubbing: { what: "pencil" | "eraser"; source: AudioBufferSourceNode; level: GainNode } | null = null;
+  private rubbing: {
+    what: "pencil" | "eraser";
+    source: AudioBufferSourceNode;
+    level: GainNode;
+  } | null = null;
   /** Whether the speakers are switched on, once anyone has asked; the room is being listened to; and the browser is still waiting for a press. */
   private on: boolean | null = null;
   private open = false;
@@ -151,23 +176,31 @@ export class Sound {
   constructor() {
     // A tab that cannot be seen should not be heard either.
     document.addEventListener("visibilitychange", () => {
-      if (!this.context || !this.open) return;
+      if (!this.context || !this.open) {
+        return;
+      }
       // A tape goes on turning whether it is heard or not, unless it is stopped.
       if (document.hidden) {
         this.tape?.stop();
         void this.context.suspend();
       } else {
         this.resume();
-        if (this.rolling) this.tape?.start();
+        if (this.rolling) {
+          this.tape?.start();
+        }
       }
     });
   }
 
   /** Whether the speakers are switched on. They are off until someone switches them on, and which way they were left is remembered. */
-  get speakers(): boolean { return this.on ??= recall(); }
+  get speakers(): boolean {
+    return (this.on ??= recall());
+  }
 
   /** True while the speakers can be heard to play, or are about to, or are dying away. */
-  get sounding(): boolean { return this.heard > 0 || (this.open && this.speakers && this.context?.state === "running"); }
+  get sounding(): boolean {
+    return this.heard > 0 || (this.open && this.speakers && this.context?.state === "running");
+  }
 
   /**
    * Says how far into the room the listener is: 0 on the page, 1 once the computer's screen fills the view, or
@@ -176,41 +209,65 @@ export class Sound {
   attend(near: number) {
     const level = smooth(0.2, 1, near);
     if (level <= 0) {
-      if (this.open) this.close();
+      if (this.open) {
+        this.close();
+      }
       return;
     }
-    if (this.open && Math.abs(level - this.near) < 0.004) return;
+    if (this.open && Math.abs(level - this.near) < 0.004) {
+      return;
+    }
     this.near = level;
-    if (this.open) this.follow();
-    else this.begin();
+    if (this.open) {
+      this.follow();
+    } else {
+      this.begin();
+    }
   }
 
   /** Switches the speakers on if they are off and off if they are on, with the click of the switch either way, and remembers it. */
   toggle() {
     // A press that has only just let the room be heard, or that finds it not to be heard yet, found the speakers
     // silent though they were switched on. It is taken for what it looked like: switching them on.
-    const now = performance.now(), silent = this.speakers && (now - this.freed < 1000 || (this.open && this.context?.state !== "running"));
+    const now = performance.now();
+    const silent =
+      this.speakers &&
+      (now - this.freed < 1000 || (this.open && this.context?.state !== "running"));
     this.freed = -Infinity;
     this.switched = now;
     if (!silent) {
       this.on = !this.speakers;
-      try { localStorage.setItem(KEPT, this.on ? "on" : "off"); } catch { /* Then it is remembered until the page is left. */ }
+      try {
+        localStorage.setItem(KEPT, this.on ? "on" : "off");
+      } catch {
+        /* Then it is remembered until the page is left. */
+      }
     }
-    if (!this.open) return;
+    if (!this.open) {
+      return;
+    }
     // Whatever that press set going is put back, to come in after the click as it does whenever they are switched on.
-    if (silent && this.context) this.stop();
+    if (silent && this.context) {
+      this.stop();
+    }
     // A press on the switch is a press: the browser is waiting for nothing now. Going on, the music waits for the
     // click to have died away, and a moment more. Going off, it waits for nothing.
     this.raise(true, this.on && this.snap ? this.snap.lasts / DEEP + LULL : 0);
     this.click();
-    if (!this.on) this.stop();
+    if (!this.on) {
+      this.stop();
+    }
   }
 
   /** Whether the player on the shelf has a tape in it to play. */
-  get taped(): boolean { return TAPED !== null; }
+  get taped(): boolean {
+    return TAPED !== null;
+  }
 
   /** True while the player's key is down: its tape is playing, or is about to. */
-  get taping(): boolean { return this.rolling; }
+  get taping(): boolean {
+    return this.rolling;
+  }
 
   /**
    * Presses the key of the player on the shelf: down if it is up, which plays its tape from where it was stopped,
@@ -218,15 +275,22 @@ export class Sound {
    * the desk, which go on with whatever they were doing.
    */
   cassette() {
-    if (TAPED === null) return;
+    if (TAPED === null) {
+      return;
+    }
     this.rolling = !this.rolling;
     this.switched = performance.now();
-    if (!this.open) return;
+    if (!this.open) {
+      return;
+    }
     // A press on the key is a press: the browser is waiting for nothing now.
     this.raise(true);
     this.click(KEY);
-    if (this.rolling) this.tape?.start();
-    else this.tape?.stop();
+    if (this.rolling) {
+      this.tape?.start();
+    } else {
+      this.tape?.stop();
+    }
   }
 
   /**
@@ -236,14 +300,21 @@ export class Sound {
    * on the glass lets go, with a crackle that thins out. Where there is no such recording, the button clicks.
    */
   power(on: boolean) {
-    if (!this.open) return;
+    if (!this.open) {
+      return;
+    }
     // A press on the button is a press: the browser is waiting for nothing now.
     this.raise(true);
     // Whatever the tube was still saying of the last press it stops saying: it has been told otherwise.
     this.still();
     const tube = this.tubes[on ? "on" : "off"];
-    if (!tube) { this.click(BUTTON); return; }
-    const context = this.context!, source = context.createBufferSource(), level = context.createGain();
+    if (!tube) {
+      this.click(BUTTON);
+      return;
+    }
+    const context = this.context!;
+    const source = context.createBufferSource();
+    const level = context.createGain();
     source.buffer = tube.buffer;
     level.gain.value = TUBE;
     source.connect(level).connect(this.master);
@@ -251,7 +322,9 @@ export class Sound {
     this.tubing = { source, level };
     source.addEventListener("ended", () => {
       level.disconnect();
-      if (this.tubing?.source === source) this.tubing = null;
+      if (this.tubing?.source === source) {
+        this.tubing = null;
+      }
     });
   }
 
@@ -260,13 +333,23 @@ export class Sound {
    * leaf is turned or a line drawn: which is a moment later at the soonest.
    */
   paper() {
-    if (this.papered) return;
+    if (this.papered) {
+      return;
+    }
     this.papered = true;
     const unpacked = (url: string) => recording(new OfflineAudioContext(2, 1, 48000), url);
-    if (PAPER.page) void unpacked(PAPER.page).then((buffer) => { this.leafing = buffer && struck(buffer); });
+    if (PAPER.page) {
+      void unpacked(PAPER.page).then((buffer) => {
+        this.leafing = buffer && struck(buffer);
+      });
+    }
     for (const which of ["pencil", "eraser"] as const) {
       const url = PAPER[which];
-      if (url) void unpacked(url).then((buffer) => { this.rubs[which] = buffer && round(buffer); });
+      if (url) {
+        void unpacked(url).then((buffer) => {
+          this.rubs[which] = buffer && round(buffer);
+        });
+      }
     }
   }
 
@@ -275,12 +358,17 @@ export class Sound {
    * and one that is let go near where it lands is heard less. No two are quite alike.
    */
   leaf(far = 1) {
-    const context = this.context, leaf = this.leafing;
-    if (!context || !leaf || !this.open || context.state !== "running") return;
-    const source = context.createBufferSource(), level = context.createGain();
+    const context = this.context;
+    const leaf = this.leafing;
+    if (!context || !leaf || !this.open || context.state !== "running") {
+      return;
+    }
+    const source = context.createBufferSource();
+    const level = context.createGain();
     source.buffer = leaf.buffer;
     source.playbackRate.value = 0.93 + Math.random() * 0.14;
-    level.gain.value = LEAF * (0.35 + 0.65 * Math.min(1, Math.max(0, far))) * (0.85 + Math.random() * 0.3);
+    level.gain.value =
+      LEAF * (0.35 + 0.65 * Math.min(1, Math.max(0, far))) * (0.85 + Math.random() * 0.3);
     source.connect(level).connect(this.master);
     source.start(0, leaf.from);
     source.addEventListener("ended", () => level.disconnect());
@@ -292,7 +380,9 @@ export class Sound {
    */
   scrawl(what: "pencil" | "eraser" | null, fast = 0) {
     const context = this.context;
-    if (!context || !this.open || context.state !== "running") return;
+    if (!context || !this.open || context.state !== "running") {
+      return;
+    }
     const now = context.currentTime;
     if (this.rubbing && this.rubbing.what !== what) {
       const { source, level } = this.rubbing;
@@ -303,10 +393,13 @@ export class Sound {
       source.addEventListener("ended", () => level.disconnect());
     }
     const round = what && this.rubs[what];
-    if (!what || !round) return;
+    if (!what || !round) {
+      return;
+    }
     if (!this.rubbing) {
       // It is come in on at any point of itself, so that no two lines begin with the same scratch.
-      const source = context.createBufferSource(), level = context.createGain();
+      const source = context.createBufferSource();
+      const level = context.createGain();
       source.buffer = round.buffer;
       source.loop = true;
       source.loopStart = round.from;
@@ -324,7 +417,9 @@ export class Sound {
   /** Cuts short what the picture tube is saying, if it is saying anything: at once, to the ear, and with no bump. */
   private still() {
     const tubing = this.tubing;
-    if (!tubing || !this.context) return;
+    if (!tubing || !this.context) {
+      return;
+    }
     this.tubing = null;
     const now = this.context.currentTime;
     tubing.level.gain.setValueAtTime(tubing.level.gain.value, now);
@@ -333,7 +428,11 @@ export class Sound {
   }
 
   /** How loud the tape is at this moment, from 0 to 1: what the cones of its player move to. */
-  spool(): number { return this.tape && this.context?.state === "running" ? this.tape.loud(this.rolling && this.open) : 0; }
+  spool(): number {
+    return this.tape && this.context?.state === "running"
+      ? this.tape.loud(this.rolling && this.open)
+      : 0;
+  }
 
   /**
    * The ball landing: a thump, as deep as a ball of its size makes on a floor of boards, with the slap of its skin
@@ -343,15 +442,24 @@ export class Sound {
    */
   thump(speed: number, ceiling = false) {
     const context = this.context;
-    if (!context || !this.open || context.state !== "running" || speed < 0.12) return;
-    const now = context.currentTime, hard = Math.min(1, speed / 7), wobble = 1 + (Math.random() - 0.5) * 0.06;
+    if (!context || !this.open || context.state !== "running" || speed < 0.12) {
+      return;
+    }
+    const now = context.currentTime;
+    const hard = Math.min(1, speed / 7);
+    const wobble = 1 + (Math.random() - 0.5) * 0.06;
     const level = context.createGain();
     level.gain.value = THUMP * (0.04 + 0.96 * hard ** 1.3);
     level.connect(this.master);
     // The body of it: a low note and the one above it, both falling as they die, as a floor sounds when it is struck.
-    const pitch = (ceiling ? 132 : 104 - 22 * hard) * wobble, lasts = (ceiling ? 0.022 : 0.03) + 0.035 * hard;
-    for (const [above, loud, rings] of [[1, 1, 1], [2.02, 0.32, 0.5]] as const) {
-      const body = context.createOscillator(), swell = context.createGain();
+    const pitch = (ceiling ? 132 : 104 - 22 * hard) * wobble;
+    const lasts = (ceiling ? 0.022 : 0.03) + 0.035 * hard;
+    for (const [above, loud, rings] of [
+      [1, 1, 1],
+      [2.02, 0.32, 0.5],
+    ] as const) {
+      const body = context.createOscillator();
+      const swell = context.createGain();
       body.frequency.setValueAtTime(pitch * above * 1.7, now);
       body.frequency.exponentialRampToValueAtTime(pitch * above, now + 0.03);
       body.frequency.exponentialRampToValueAtTime(pitch * above * 0.82, now + 0.03 + lasts * 6);
@@ -364,7 +472,9 @@ export class Sound {
     }
     // And the slap of the skin: a breath of noise, the brighter the harder it lands.
     this.hiss ??= hissOf(context);
-    const slap = context.createBufferSource(), dull = context.createBiquadFilter(), brief = context.createGain();
+    const slap = context.createBufferSource();
+    const dull = context.createBiquadFilter();
+    const brief = context.createGain();
     slap.buffer = this.hiss;
     dull.type = "lowpass";
     dull.frequency.value = (ceiling ? 500 : 700) + 1900 * hard;
@@ -381,10 +491,18 @@ export class Sound {
    * less for it, and the duller, as it is through a wall.
    */
   absorb(amount: number) {
-    if (Math.abs(amount - this.rapt) < 0.01 && (amount > 0) === (this.rapt > 0)) return;
+    if (Math.abs(amount - this.rapt) < 0.01 && amount > 0 === this.rapt > 0) {
+      return;
+    }
     this.rapt = amount;
-    if (!this.context) return;
-    this.dull.frequency.setTargetAtTime(20000 * (DULL / 20000) ** amount, this.context.currentTime, 0.08);
+    if (!this.context) {
+      return;
+    }
+    this.dull.frequency.setTargetAtTime(
+      20000 * (DULL / 20000) ** amount,
+      this.context.currentTime,
+      0.08,
+    );
     this.follow();
   }
 
@@ -394,13 +512,19 @@ export class Sound {
    */
   shutter(opening: boolean) {
     const context = this.context;
-    if (!context || !this.open || context.state !== "running") return;
-    const now = context.currentTime, level = context.createGain();
+    if (!context || !this.open || context.state !== "running") {
+      return;
+    }
+    const now = context.currentTime;
+    const level = context.createGain();
     level.gain.value = SHUTTER;
     level.connect(context.destination);
     this.hiss ??= hissOf(context);
     // The slide: a breath of noise through a narrow pitch that rises as they open, and falls as they close.
-    const slide = context.createBufferSource(), band = context.createBiquadFilter(), swell = context.createGain(), long = 0.2;
+    const slide = context.createBufferSource();
+    const band = context.createBiquadFilter();
+    const swell = context.createGain();
+    const long = 0.2;
     slide.buffer = this.hiss;
     slide.loop = true;
     band.type = "bandpass";
@@ -414,8 +538,14 @@ export class Sound {
     slide.start(now);
     slide.stop(now + long + 0.25);
     // The stop: a small hard knock, and the ring of thin metal after it.
-    for (const [pitch, loud, rings] of [[310, 0.9, 0.012], [1900, 0.35, 0.02], [3300, 0.16, 0.03]] as const) {
-      const knock = context.createOscillator(), dies = context.createGain(), at = now + long * 0.92;
+    for (const [pitch, loud, rings] of [
+      [310, 0.9, 0.012],
+      [1900, 0.35, 0.02],
+      [3300, 0.16, 0.03],
+    ] as const) {
+      const knock = context.createOscillator();
+      const dies = context.createGain();
+      const at = now + long * 0.92;
       knock.frequency.value = pitch * (opening ? 1 : 0.93);
       dies.gain.setValueAtTime(0, at);
       dies.gain.linearRampToValueAtTime(loud, at + 0.002);
@@ -429,12 +559,18 @@ export class Sound {
   /** How loud the music is at this moment, from 0 to 1: what the speakers' cones and the air in front of them move to. */
   level(): number {
     const playing = this.open && this.speakers && this.context?.state === "running";
-    if (!this.context || (!playing && this.heard < 0.004)) return (this.heard = 0);
+    if (!this.context || (!playing && this.heard < 0.004)) {
+      return (this.heard = 0);
+    }
     this.meter.getByteTimeDomainData(this.wave);
     let sum = 0;
-    for (const sample of this.wave) sum += (sample - 128) ** 2;
+    for (const sample of this.wave) {
+      sum += (sample - 128) ** 2;
+    }
     // Measured before it is turned down, and then turned down as the switch has it.
-    const loud = Math.min(1, (Math.sqrt(sum / this.wave.length) / 128) * 4.5) * Math.min(1, this.volume.gain.value / MUSIC);
+    const loud =
+      Math.min(1, (Math.sqrt(sum / this.wave.length) / 128) * 4.5) *
+      Math.min(1, this.volume.gain.value / MUSIC);
     // Up at once and down slowly, as a needle falls back.
     this.heard = loud > this.heard ? loud : this.heard + (loud - this.heard) * 0.12;
     return this.heard;
@@ -457,15 +593,35 @@ export class Sound {
     this.volume.gain.value = 0;
     this.meter.connect(this.volume).connect(this.master);
     const piece = TRACK;
-    if (piece) this.music = new Loop(context, this.meter, piece.url, (buffer) => whole(buffer, piece.lead, piece.round), { lost: () => this.makeDo() });
+    if (piece) {
+      this.music = new Loop(
+        context,
+        this.meter,
+        piece.url,
+        (buffer) => whole(buffer, piece.lead, piece.round),
+        { lost: () => this.makeDo() },
+      );
+    }
     // The rain is walked in on at any point of it, so that it is not the same rain every time, and it comes up gently.
-    if (RAINFALL !== null) this.rain = new Loop(context, this.master, RAINFALL, round, { level: RAIN, swell: 0.35, anywhere: true });
+    if (RAINFALL !== null) {
+      this.rain = new Loop(context, this.master, RAINFALL, round, {
+        level: RAIN,
+        swell: 0.35,
+        anywhere: true,
+      });
+    }
     // The tape runs out, or cannot be had: either way its key comes up, and is heard to if anyone is there to hear it.
-    if (TAPED !== null) this.tape = new Tape(context, this.master, TAPED, () => {
-      if (!this.rolling) return;
-      this.rolling = false;
-      if (this.open) this.click(KEY);
-    });
+    if (TAPED !== null) {
+      this.tape = new Tape(context, this.master, TAPED, () => {
+        if (!this.rolling) {
+          return;
+        }
+        this.rolling = false;
+        if (this.open) {
+          this.click(KEY);
+        }
+      });
+    }
     return context;
   }
 
@@ -483,13 +639,26 @@ export class Sound {
    * the monitor's picture tube says, which is a few seconds of sound, for the same reason.
    */
   private learn() {
-    if (this.learnt) return;
+    if (this.learnt) {
+      return;
+    }
     this.learnt = true;
-    const unpacked = (url: string) => recording(new OfflineAudioContext(2, 1, 48000), url).then((buffer) => buffer && struck(buffer));
-    if (SWITCH !== null) void unpacked(SWITCH).then((snap) => { this.snap = snap; });
+    const unpacked = (url: string) =>
+      recording(new OfflineAudioContext(2, 1, 48000), url).then(
+        (buffer) => buffer && struck(buffer),
+      );
+    if (SWITCH !== null) {
+      void unpacked(SWITCH).then((snap) => {
+        this.snap = snap;
+      });
+    }
     for (const which of ["on", "off"] as const) {
       const url = TUBES[which];
-      if (url) void unpacked(url).then((tube) => { this.tubes[which] = tube; });
+      if (url) {
+        void unpacked(url).then((tube) => {
+          this.tubes[which] = tube;
+        });
+      }
     }
   }
 
@@ -505,15 +674,25 @@ export class Sound {
     }
     this.context ??= this.wire();
     this.rain?.start();
-    if (this.speakers) this.play(after);
-    if (this.rolling) this.tape?.start();
+    if (this.speakers) {
+      this.play(after);
+    }
+    if (this.rolling) {
+      this.tape?.start();
+    }
     this.resume();
     this.follow();
   }
 
   /** Has the room as loud as it is near. */
   private follow() {
-    if (this.context) this.master.gain.setTargetAtTime(this.near * (1 - (1 - ABSORBED) * this.rapt), this.context.currentTime, 0.05);
+    if (this.context) {
+      this.master.gain.setTargetAtTime(
+        this.near * (1 - (1 - ABSORBED) * this.rapt),
+        this.context.currentTime,
+        0.05,
+      );
+    }
   }
 
   /** And has been left. Everything dies away, and then stops being made at all, and what was unpacked to be played is let go of. */
@@ -522,7 +701,9 @@ export class Sound {
     this.heard = this.near = 0;
     // Unless nothing had been heard yet.
     const context = this.context;
-    if (!context) return;
+    if (!context) {
+      return;
+    }
     const now = context.currentTime;
     this.master.gain.cancelScheduledValues(now);
     this.master.gain.setTargetAtTime(0, now, 0.06);
@@ -545,45 +726,69 @@ export class Sound {
   /** Has the browser carry on with what it has been given to play. If it will not yet, whatever it has said, the next press is waited for. */
   private resume() {
     const context = this.context!;
-    if (document.hidden) return;
+    if (document.hidden) {
+      return;
+    }
     void context.resume();
-    if (context.state !== "running") this.wait();
+    if (context.state !== "running") {
+      this.wait();
+    }
   }
 
   /** Waits for the next press of a key or a button, and has the room heard then, if it is still there to be. */
   private wait() {
-    if (this.waiting) return;
+    if (this.waiting) {
+      return;
+    }
     this.waiting = true;
     const press = () => {
       // A finger going down is not yet a press: the browser would refuse, and say so where it can be read.
-      if (!pressed()) return;
+      if (!pressed()) {
+        return;
+      }
       this.waiting = false;
-      for (const kind of PRESSES) removeEventListener(kind, press, true);
+      for (const kind of PRESSES) {
+        removeEventListener(kind, press, true);
+      }
       // By now it may be heard after all: a browser takes a moment over starting.
-      if (!this.open || this.context?.state === "running") return;
+      if (!this.open || this.context?.state === "running") {
+        return;
+      }
       // This is the press that lets it be, unless it is the tail of one that has just been taken for the switch.
       const now = performance.now();
-      if (now - this.switched > 300) this.freed = now;
+      if (now - this.switched > 300) {
+        this.freed = now;
+      }
       // What it has been given to play it still has, and need only be asked again to play it.
-      if (this.context) this.resume();
-      else this.raise(true);
+      if (this.context) {
+        this.resume();
+      } else {
+        this.raise(true);
+      }
     };
-    for (const kind of PRESSES) addEventListener(kind, press, true);
+    for (const kind of PRESSES) {
+      addEventListener(kind, press, true);
+    }
   }
 
   /** Has the speakers play, `after` so many seconds: the music, if there is any to be had, and the room's own tune if not. */
   private play(after = 0) {
-    const context = this.context!, now = context.currentTime;
+    const context = this.context!;
+    const now = context.currentTime;
     this.volume.gain.cancelScheduledValues(now);
     this.volume.gain.setValueAtTime(this.volume.gain.value, now);
     this.volume.gain.setTargetAtTime(MUSIC, now + after, RISE);
-    if (this.music) this.music.start(after);
-    else (this.tune ??= new Tune(context, this.meter)).start(after);
+    if (this.music) {
+      this.music.start(after);
+    } else {
+      (this.tune ??= new Tune(context, this.meter)).start(after);
+    }
   }
 
   /** Has them fall silent, at once. The music stays where it is until they are switched on again. */
   private stop() {
-    const context = this.context!, now = context.currentTime;
+    const context = this.context!;
+    const now = context.currentTime;
     this.volume.gain.cancelScheduledValues(now);
     this.volume.gain.setValueAtTime(this.volume.gain.value, now);
     this.volume.gain.linearRampToValueAtTime(0, now + CUT);
@@ -594,13 +799,19 @@ export class Sound {
   /** There is no music to be had, so the room's own tune is played from now on. */
   private makeDo() {
     this.music = null;
-    if (this.open && this.speakers) (this.tune ??= new Tune(this.context!, this.meter)).start();
+    if (this.open && this.speakers) {
+      (this.tune ??= new Tune(this.context!, this.meter)).start();
+    }
   }
 
   /** The switch, which sounds the same going on as coming off: played as fast as it is, beside how it was recorded. */
   private click(fast = DEEP) {
-    if (!this.snap) return;
-    const context = this.context!, source = context.createBufferSource(), level = context.createGain();
+    if (!this.snap) {
+      return;
+    }
+    const context = this.context!;
+    const source = context.createBufferSource();
+    const level = context.createGain();
     source.buffer = this.snap.buffer;
     source.playbackRate.value = fast;
     level.gain.value = CLICK;
@@ -617,15 +828,21 @@ export class Sound {
  */
 class Tape {
   private player: HTMLAudioElement | null = null;
-  private into: AudioNode;
-  private level: GainNode;
-  private meter: AnalyserNode;
-  private wave: Uint8Array<ArrayBuffer>;
+  private readonly into: AudioNode;
+  private readonly level: GainNode;
+  private readonly meter: AnalyserNode;
+  private readonly wave: Uint8Array<ArrayBuffer>;
   private heard = 0;
   private halt = 0;
 
-  constructor(private context: AudioContext, out: AudioNode, private url: string, private over: () => void) {
-    const thin = context.createBiquadFilter(), soft = context.createBiquadFilter();
+  constructor(
+    private readonly context: AudioContext,
+    out: AudioNode,
+    private readonly url: string,
+    private readonly over: () => void,
+  ) {
+    const thin = context.createBiquadFilter();
+    const soft = context.createBiquadFilter();
     thin.type = "highpass";
     thin.frequency.value = 105;
     thin.Q.value = 0.7;
@@ -646,7 +863,7 @@ class Tape {
     clearTimeout(this.halt);
     if (!this.player) {
       // It is sent for now, and not before: few who come to the room will play it.
-      const player = this.player = new Audio(this.url);
+      const player = (this.player = new Audio(this.url));
       player.preload = "auto";
       this.context.createMediaElementSource(player).connect(this.into);
       player.addEventListener("ended", () => this.over());
@@ -657,13 +874,19 @@ class Tape {
     this.level.gain.setValueAtTime(this.level.gain.value, now);
     this.level.gain.setTargetAtTime(TAPE, now, RISE);
     // A browser that will not play it says so; one that is stopped again before it has begun says that too, and is not minded.
-    this.player.play().catch((refused: unknown) => { if ((refused as { name?: string })?.name !== "AbortError") this.over(); });
+    this.player.play().catch((refused: unknown) => {
+      if ((refused as { name?: string })?.name !== "AbortError") {
+        this.over();
+      }
+    });
   }
 
   /** Stops it where it is: silent at once, and with no bump. */
   stop() {
     const player = this.player;
-    if (!player || player.paused) return;
+    if (!player || player.paused) {
+      return;
+    }
     const now = this.context.currentTime;
     this.level.gain.cancelScheduledValues(now);
     this.level.gain.setValueAtTime(this.level.gain.value, now);
@@ -674,11 +897,17 @@ class Tape {
 
   /** How loud it is at this moment, from 0 to 1. `playing` says whether it is meant to be heard: if not, what was last heard dies away. */
   loud(playing: boolean): number {
-    if (!playing && this.heard < 0.004) return (this.heard = 0);
+    if (!playing && this.heard < 0.004) {
+      return (this.heard = 0);
+    }
     this.meter.getByteTimeDomainData(this.wave);
     let sum = 0;
-    for (const sample of this.wave) sum += (sample - 128) ** 2;
-    const loud = Math.min(1, (Math.sqrt(sum / this.wave.length) / 128) * 4.5) * Math.min(1, this.level.gain.value / TAPE);
+    for (const sample of this.wave) {
+      sum += (sample - 128) ** 2;
+    }
+    const loud =
+      Math.min(1, (Math.sqrt(sum / this.wave.length) / 128) * 4.5) *
+      Math.min(1, this.level.gain.value / TAPE);
     // Up at once and down slowly, as a needle falls back.
     this.heard = loud > this.heard ? loud : this.heard + (loud - this.heard) * 0.12;
     return this.heard;
@@ -687,8 +916,11 @@ class Tape {
 
 /** A seventh of a second of hiss: what the slap of the ball is cut from, and the slide of the telescope's shutter. */
 function hissOf(context: BaseAudioContext): AudioBuffer {
-  const hiss = context.createBuffer(1, Math.floor(context.sampleRate * 0.14), context.sampleRate), grains = hiss.getChannelData(0);
-  for (let i = 0; i < grains.length; i++) grains[i] = Math.random() * 2 - 1;
+  const hiss = context.createBuffer(1, Math.floor(context.sampleRate * 0.14), context.sampleRate);
+  const grains = hiss.getChannelData(0);
+  for (let i = 0; i < grains.length; i++) {
+    grains[i] = Math.random() * 2 - 1;
+  }
   return hiss;
 }
 
@@ -703,19 +935,30 @@ async function recording(context: BaseAudioContext, url: string): Promise<AudioB
 }
 
 /** Each side of a recording, to be read a sample at a time. */
-const sidesOf = (buffer: AudioBuffer) => Array.from({ length: buffer.numberOfChannels }, (_, side) => buffer.getChannelData(side));
+const sidesOf = (buffer: AudioBuffer) =>
+  Array.from({ length: buffer.numberOfChannels }, (_, side) => buffer.getChannelData(side));
 
 /** Where in a recording the sound begins and where it ends, in samples. What lies outside them is the silence it was packed with. */
 export function sounds(buffer: AudioBuffer): [first: number, last: number] {
-  const sides = sidesOf(buffer), heard = (i: number) => sides.some((data) => Math.abs(data[i]!) > 0.001);
-  let first = 0, last = buffer.length - 1;
-  while (first < last && !heard(first)) first++;
-  while (last > first && !heard(last)) last--;
+  const sides = sidesOf(buffer);
+  const heard = (i: number) => sides.some((data) => Math.abs(data[i]!) > 0.001);
+  let first = 0;
+  let last = buffer.length - 1;
+  while (first < last && !heard(first)) {
+    first++;
+  }
+  while (last > first && !heard(last)) {
+    last--;
+  }
   return [first, last];
 }
 
 /** A click as it is to be played: from where in its recording, in seconds, and how long it is heard for from there. */
-export interface Struck { buffer: AudioBuffer; from: number; lasts: number }
+export interface Struck {
+  buffer: AudioBuffer;
+  from: number;
+  lasts: number;
+}
 
 /**
  * Finds the click in a recording of one. What comes before it would make it late: the silence the recording was
@@ -723,11 +966,17 @@ export interface Struck { buffer: AudioBuffer; from: number; lasts: number }
  * first sound in it that is a tenth as loud as its loudest, and is heard until its last sound.
  */
 export function struck(buffer: AudioBuffer): Struck {
-  const rate = buffer.sampleRate, sides = sidesOf(buffer);
+  const rate = buffer.sampleRate;
+  const sides = sidesOf(buffer);
   const loud = (i: number) => sides.reduce((most, data) => Math.max(most, Math.abs(data[i]!)), 0);
-  let most = 0, first = 0;
-  for (let i = 0; i < buffer.length; i++) most = Math.max(most, loud(i));
-  while (first < buffer.length - 1 && loud(first) < most * 0.1) first++;
+  let most = 0;
+  let first = 0;
+  for (let i = 0; i < buffer.length; i++) {
+    most = Math.max(most, loud(i));
+  }
+  while (first < buffer.length - 1 && loud(first) < most * 0.1) {
+    first++;
+  }
   const from = Math.max(0, first / rate - 0.001);
   return { buffer, from, lasts: (sounds(buffer)[1] + 1) / rate - from };
 }
@@ -736,7 +985,12 @@ export function struck(buffer: AudioBuffer): Struck {
  * How a recording goes round: where in it it is begun the first time it is played, and the part of it that is
  * then played round and round, all in seconds from its start.
  */
-export interface Round { buffer: AudioBuffer; begin: number; from: number; to: number }
+export interface Round {
+  buffer: AudioBuffer;
+  begin: number;
+  from: number;
+  to: number;
+}
 
 /**
  * How a piece of music goes round. It is begun at its first sound. A piece that is one round and no more goes
@@ -745,8 +999,15 @@ export interface Round { buffer: AudioBuffer; begin: number; from: number; to: n
  * not be where the sound stops, since a round may end on a rest, and the recording may go on past it.
  */
 export function whole(buffer: AudioBuffer, lead = 0, length?: number): Round {
-  const [first, last] = sounds(buffer), begin = first / buffer.sampleRate, from = begin + lead;
-  return { buffer, begin, from, to: length ? Math.min(buffer.duration, from + length) : (last + 1) / buffer.sampleRate };
+  const [first, last] = sounds(buffer);
+  const begin = first / buffer.sampleRate;
+  const from = begin + lead;
+  return {
+    buffer,
+    begin,
+    from,
+    to: length ? Math.min(buffer.duration, from + length) : (last + 1) / buffer.sampleRate,
+  };
 }
 
 /** How much of the end of the rain is laid over its beginning, in seconds, for it to go round without a join. */
@@ -760,14 +1021,22 @@ const FOLD = 2;
  * to hear.
  */
 export function round(buffer: AudioBuffer): Round {
-  const rate = buffer.sampleRate, sides = sidesOf(buffer);
+  const rate = buffer.sampleRate;
+  const sides = sidesOf(buffer);
   const [first, last] = sounds(buffer);
-  const all = last + 1 - first, lap = Math.min(Math.floor(rate * FOLD), all >> 2), kept = all - lap;
+  const all = last + 1 - first;
+  const lap = Math.min(Math.floor(rate * FOLD), all >> 2);
+  const kept = all - lap;
   // The one comes as the other goes, by a quarter turn in all, so that together they are as loud all the way through.
-  const step = Math.PI / 2 / Math.max(1, lap), turn = Math.cos(step), lean = Math.sin(step);
-  let coming = 0, going = 1;
+  const step = Math.PI / 2 / Math.max(1, lap);
+  const turn = Math.cos(step);
+  const lean = Math.sin(step);
+  let coming = 0;
+  let going = 1;
   for (let i = 0; i < lap; i++) {
-    for (const data of sides) data[first + i] = data[first + i]! * coming + data[first + kept + i]! * going;
+    for (const data of sides) {
+      data[first + i] = data[first + i]! * coming + data[first + kept + i]! * going;
+    }
     const next = coming * turn + going * lean;
     going = going * turn - coming * lean;
     coming = next;
@@ -776,7 +1045,12 @@ export function round(buffer: AudioBuffer): Round {
 }
 
 /** How a recording that goes round is played: how loud, how gently it comes up, where it is begun, and who is told if it cannot be had. */
-interface Manner { level?: number; swell?: number; anywhere?: boolean; lost?: () => void }
+interface Manner {
+  level?: number;
+  swell?: number;
+  anywhere?: boolean;
+  lost?: () => void;
+}
 
 /**
  * A recording played round and round, with no gap where its end meets its beginning: which is more than a
@@ -786,7 +1060,7 @@ interface Manner { level?: number; swell?: number; anywhere?: boolean; lost?: ()
  * of when the room is left, and unpacked afresh the next time. Where it had got to is remembered all the while.
  */
 class Loop {
-  private level: GainNode;
+  private readonly level: GainNode;
   private coming: Promise<Round | null> | null = null;
   private playing: AudioBufferSourceNode | null = null;
   private wanted = false;
@@ -796,7 +1070,13 @@ class Loop {
   private since = 0;
   private span: [from: number, to: number] = [0, 0];
 
-  constructor(private context: AudioContext, out: AudioNode, private url: string, private shape: (buffer: AudioBuffer) => Round, private manner: Manner = {}) {
+  constructor(
+    private readonly context: AudioContext,
+    out: AudioNode,
+    private readonly url: string,
+    private readonly shape: (buffer: AudioBuffer) => Round,
+    private readonly manner: Manner = {},
+  ) {
     this.level = context.createGain();
     this.level.gain.value = manner.level ?? 1;
     this.level.connect(out);
@@ -804,15 +1084,24 @@ class Loop {
 
   /** Starts it `after` so many seconds, or as soon after that as it has arrived: from where it left off, if it has played before. */
   start(after = 0) {
-    if (this.wanted) return;
+    if (this.wanted) {
+      return;
+    }
     this.wanted = true;
     this.due = this.context.currentTime + after;
-    const coming = (this.coming ??= recording(this.context, this.url).then((buffer) => buffer && this.shape(buffer)));
+    const coming = (this.coming ??= recording(this.context, this.url).then(
+      (buffer) => buffer && this.shape(buffer),
+    ));
     void coming.then((round) => {
       // Unless it has been let go of in the meantime, or stopped, or is playing already.
-      if (this.coming !== coming) return;
-      if (!round) this.manner.lost?.();
-      else if (this.wanted && !this.playing) this.begin(round);
+      if (this.coming !== coming) {
+        return;
+      }
+      if (!round) {
+        this.manner.lost?.();
+      } else if (this.wanted && !this.playing) {
+        this.begin(round);
+      }
     });
   }
 
@@ -820,10 +1109,14 @@ class Loop {
   stop(after = 0) {
     this.wanted = false;
     const source = this.playing;
-    if (!source) return;
+    if (!source) {
+      return;
+    }
     this.playing = null;
     // Where it will have got to by then: on through the recording, and round and round the part of it that goes round.
-    const when = this.context.currentTime + after, [from, to] = this.span, reached = this.at! + Math.max(0, when - this.since);
+    const when = this.context.currentTime + after;
+    const [from, to] = this.span;
+    const reached = this.at! + Math.max(0, when - this.since);
     this.at = reached < to ? reached : from + ((reached - from) % (to - from));
     source.stop(when);
     source.addEventListener("ended", () => source.disconnect());
@@ -836,13 +1129,17 @@ class Loop {
   }
 
   private begin(round: Round) {
-    const { context, manner } = this, source = context.createBufferSource(), when = Math.max(this.due, context.currentTime);
+    const { context, manner } = this;
+    const source = context.createBufferSource();
+    const when = Math.max(this.due, context.currentTime);
     source.buffer = round.buffer;
     source.loop = true;
     source.loopStart = round.from;
     source.loopEnd = round.to;
     source.connect(this.level);
-    this.at ??= manner.anywhere ? round.from + Math.random() * (round.to - round.from) : round.begin;
+    this.at ??= manner.anywhere
+      ? round.from + Math.random() * (round.to - round.from)
+      : round.begin;
     source.start(when, this.at);
     if (manner.swell) {
       this.level.gain.cancelScheduledValues(0);
@@ -860,10 +1157,70 @@ const STEP = 60 / 126 / 2;
 const HOLD = 99;
 /** The tune, a half-beat at a time, in semitones above the A that orchestras tune to. Eight bars. */
 const LEAD = [
-  -2, HOLD, 3, HOLD, 7, HOLD, 5, 3, 5, HOLD, 2, HOLD, -2, HOLD, HOLD, HOLD,
-  0, HOLD, 3, HOLD, 7, HOLD, 5, 3, 0, HOLD, -4, HOLD, 0, HOLD, 3, HOLD,
-  -2, HOLD, 3, HOLD, 7, HOLD, 10, 7, 5, HOLD, 10, HOLD, 8, 7, 5, HOLD,
-  3, HOLD, 0, HOLD, -4, HOLD, 0, HOLD, 2, HOLD, 5, HOLD, 3, HOLD, HOLD, HOLD,
+  -2,
+  HOLD,
+  3,
+  HOLD,
+  7,
+  HOLD,
+  5,
+  3,
+  5,
+  HOLD,
+  2,
+  HOLD,
+  -2,
+  HOLD,
+  HOLD,
+  HOLD,
+  0,
+  HOLD,
+  3,
+  HOLD,
+  7,
+  HOLD,
+  5,
+  3,
+  0,
+  HOLD,
+  -4,
+  HOLD,
+  0,
+  HOLD,
+  3,
+  HOLD,
+  -2,
+  HOLD,
+  3,
+  HOLD,
+  7,
+  HOLD,
+  10,
+  7,
+  5,
+  HOLD,
+  10,
+  HOLD,
+  8,
+  7,
+  5,
+  HOLD,
+  3,
+  HOLD,
+  0,
+  HOLD,
+  -4,
+  HOLD,
+  0,
+  HOLD,
+  2,
+  HOLD,
+  5,
+  HOLD,
+  3,
+  HOLD,
+  HOLD,
+  HOLD,
 ];
 /** What is played under it, two notes to the bar. */
 const BASS = [-21, -14, -26, -19, -24, -17, -28, -21, -21, -14, -26, -19, -28, -21, -26, -19];
@@ -877,11 +1234,16 @@ class Tune {
   private next = 0;
   private step = 0;
 
-  constructor(private context: AudioContext, private out: AudioNode) {}
+  constructor(
+    private readonly context: AudioContext,
+    private readonly out: AudioNode,
+  ) {}
 
   /** Starts it, `after` so many seconds. */
   start(after = 0) {
-    if (this.timer) return;
+    if (this.timer) {
+      return;
+    }
     this.next = this.context.currentTime + 0.06 + after;
     // Notes are asked for a little ahead of when they sound, since a timer cannot be trusted to the moment.
     this.timer = window.setInterval(() => this.ahead(), 80);
@@ -895,22 +1257,31 @@ class Tune {
 
   private ahead() {
     // A clock that has been stopped, as it is until the browser lets the room be heard, has nothing to be ahead of.
-    if (this.context.state !== "running") { this.next = Math.max(this.next, this.context.currentTime + 0.06); return; }
+    if (this.context.state !== "running") {
+      this.next = Math.max(this.next, this.context.currentTime + 0.06);
+      return;
+    }
     while (this.next < this.context.currentTime + 0.3) {
-      const at = this.step % LEAD.length, pitch = LEAD[at]!;
+      const at = this.step % LEAD.length;
+      const pitch = LEAD[at]!;
       if (pitch !== HOLD) {
         let length = 1;
-        while (length < 8 && LEAD[(at + length) % LEAD.length] === HOLD) length++;
+        while (length < 8 && LEAD[(at + length) % LEAD.length] === HOLD) {
+          length++;
+        }
         this.note("square", pitch, length * STEP, 0.4);
       }
-      if (this.step % 4 === 0) this.note("triangle", BASS[(this.step / 4) % BASS.length]!, STEP * 3.6, 0.9);
+      if (this.step % 4 === 0) {
+        this.note("triangle", BASS[(this.step / 4) % BASS.length]!, STEP * 3.6, 0.9);
+      }
       this.next += STEP;
       this.step++;
     }
   }
 
   private note(shape: OscillatorType, pitch: number, length: number, loud: number) {
-    const voice = this.context.createOscillator(), level = this.context.createGain();
+    const voice = this.context.createOscillator();
+    const level = this.context.createGain();
     voice.type = shape;
     voice.frequency.value = 440 * 2 ** (pitch / 12);
     level.gain.setValueAtTime(0, this.next);

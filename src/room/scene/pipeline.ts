@@ -8,10 +8,33 @@
  * Every pass after the room is one triangle over the view.
  */
 import {
-  AdditiveBlending, BufferGeometry, DepthTexture, Float32BufferAttribute, GLSL3, HalfFloatType, LinearMipmapLinearFilter, Matrix4,
-  Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, RawShaderMaterial, RedFormat, Scene, ShaderChunk, UnsignedByteType,
-  UnsignedIntType, Vector2, Vector3, Vector4, WebGLRenderTarget,
-  type IUniform, type Object3D, type SpotLight, type Texture, type WebGLRenderer,
+  AdditiveBlending,
+  BufferGeometry,
+  DepthTexture,
+  Float32BufferAttribute,
+  GLSL3,
+  HalfFloatType,
+  LinearMipmapLinearFilter,
+  Matrix4,
+  Mesh,
+  NoBlending,
+  OrthographicCamera,
+  PerspectiveCamera,
+  RawShaderMaterial,
+  RedFormat,
+  Scene,
+  ShaderChunk,
+  UnsignedByteType,
+  UnsignedIntType,
+  Vector2,
+  Vector3,
+  Vector4,
+  WebGLRenderTarget,
+  type IUniform,
+  type Object3D,
+  type SpotLight,
+  type Texture,
+  type WebGLRenderer,
 } from "three";
 
 /** What the floor's material needs in order to show the room upside down in its varnish. */
@@ -332,11 +355,23 @@ void main() {
 
 class Pass<U extends Record<string, IUniform>> {
   readonly mesh: Mesh;
-  constructor(fragment: string, readonly uniforms: U, additive = false) {
-    this.mesh = new Mesh(triangle, new RawShaderMaterial({
-      glslVersion: GLSL3, vertexShader: VERTEX, fragmentShader: fragment, uniforms,
-      depthTest: false, depthWrite: false, blending: additive ? AdditiveBlending : NoBlending,
-    }));
+  constructor(
+    fragment: string,
+    readonly uniforms: U,
+    additive = false,
+  ) {
+    this.mesh = new Mesh(
+      triangle,
+      new RawShaderMaterial({
+        glslVersion: GLSL3,
+        vertexShader: VERTEX,
+        fragmentShader: fragment,
+        uniforms,
+        depthTest: false,
+        depthWrite: false,
+        blending: additive ? AdditiveBlending : NoBlending,
+      }),
+    );
     this.mesh.frustumCulled = false;
   }
   render(renderer: WebGLRenderer, target: WebGLRenderTarget | null) {
@@ -356,8 +391,13 @@ let samples = 4;
  * It has to be asked before any picture is made to draw the room into. A `light` machine is asked for no more than two.
  */
 export function sampling(gl: WebGL2RenderingContext, light = false) {
-  const offered = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) as Int32Array | null;
-  const most = offered?.length ? Math.max(...offered) : 0, wanted = light ? 2 : 4;
+  const offered = gl.getInternalformatParameter(
+    gl.RENDERBUFFER,
+    gl.RGBA16F,
+    gl.SAMPLES,
+  ) as Int32Array | null;
+  const most = offered?.length ? Math.max(...offered) : 0;
+  const wanted = light ? 2 : 4;
   samples = most >= wanted ? wanted : most >= 2 ? 2 : 0;
   return samples;
 }
@@ -368,7 +408,12 @@ export function sampling(gl: WebGL2RenderingContext, light = false) {
  * each shader afresh for each kind of picture it is asked to draw into, and makes the page wait while it does.
  */
 export const canvasFor = (size: number, extra: object = {}) =>
-  new WebGLRenderTarget(size, size, { type: HalfFloatType, samples, depthTexture: new DepthTexture(size, size, UnsignedIntType), ...extra });
+  new WebGLRenderTarget(size, size, {
+    type: HalfFloatType,
+    samples,
+    depthTexture: new DepthTexture(size, size, UnsignedIntType),
+    ...extra,
+  });
 
 /** How many times the glow is halved. Each halving reaches twice as far. */
 const GLOW_LEVELS = 6;
@@ -386,34 +431,104 @@ export interface Detail {
 
 export class Pipeline {
   readonly camera = new PerspectiveCamera(46, 1.6, 0.03, 40);
-  private under = new PerspectiveCamera();
+  private readonly under = new PerspectiveCamera();
   /** The room: drawn with four samples to the pixel, bright values kept, and its depth kept for the passes that follow. */
-  private drawn = canvasFor(8);
-  private mirror = canvasFor(8, { generateMipmaps: true, minFilter: LinearMipmapLinearFilter });
-  private composed = bright();
-  private focused = bright();
-  private shade = [0, 1].map(() => new WebGLRenderTarget(8, 8, { format: RedFormat, type: UnsignedByteType, depthBuffer: false }));
-  private air = [bright(), bright()];
-  private glow = Array.from({ length: GLOW_LEVELS }, () => bright());
-
-  private occlusion = new Pass(OCCLUSION, { tDepth: value<Texture | null>(null), uClip: value(new Vector2()), uSize: value(new Vector2()), uTan: value(new Vector2()), uRadius: value(SHADE_RADIUS) });
-  private smooth = new Pass(SMOOTH, { tDepth: value<Texture | null>(null), uClip: value(new Vector2()), tSource: value<Texture | null>(null), uStep: value(new Vector2()) });
-  private shafts = new Pass(SHAFTS, {
-    tDepth: value<Texture | null>(null), uClip: value(new Vector2()),
-    uEye: value(new Vector3()), uAhead: value(new Vector3()), uRight: value(new Vector3()), uUp: value(new Vector3()), uTime: value(0), uWall: value(0),
-    tMoon: value<Texture | null>(null), tSky: value<Texture | null>(null), tLamp: value<Texture | null>(null), tCookie: value<Texture | null>(null),
-    uMoonMatrix: value(new Matrix4()), uSkyMatrix: value(new Matrix4()), uLampMatrix: value(new Matrix4()),
-    uMoonAt: value(new Vector3()), uMoonAim: value(new Vector3()), uMoonColour: value(new Vector3()), uMoonCone: value(new Vector2()),
-    uSkyAt: value(new Vector3()), uSkyAim: value(new Vector3()), uSkyColour: value(new Vector3()), uSkyCone: value(new Vector2()), uSkyFall: value(new Vector2()),
-    uLampAt: value(new Vector3()), uLampAim: value(new Vector3()), uLampColour: value(new Vector3()), uLampCone: value(new Vector2()),
+  private readonly drawn = canvasFor(8);
+  private readonly mirror = canvasFor(8, {
+    generateMipmaps: true,
+    minFilter: LinearMipmapLinearFilter,
   });
-  private compose = new Pass(COMPOSE, { tScene: value<Texture | null>(null), tShade: value<Texture | null>(null), tShafts: value<Texture | null>(null), uShade: value(0.75), uAir: value(1) });
-  private lens = new Pass(FOCUS, { tDepth: value<Texture | null>(null), uClip: value(new Vector2()), tColour: value<Texture | null>(null), uTexel: value(new Vector2()), uFocus: value(1), uReach: value(4) });
-  private shrink = new Pass(SHRINK, { tSource: value<Texture | null>(null), uTexel: value(new Vector2()), uOver: value(0) });
-  private grow = new Pass(GROW, { tSource: value<Texture | null>(null), uTexel: value(new Vector2()) }, true);
-  private develop = new Pass(DEVELOP, {
-    tColour: value<Texture | null>(null), tGlow: value<Texture | null>(null), uTexel: value(new Vector2()),
-    uGlow: value(0.05), uSharpen: value(0), uTime: value(0), toneMappingExposure: value(1.5), uAspect: value(1), uVeil: value(new Vector4()),
+  private readonly composed = bright();
+  private readonly focused = bright();
+  private readonly shade = [0, 1].map(
+    () =>
+      new WebGLRenderTarget(8, 8, {
+        format: RedFormat,
+        type: UnsignedByteType,
+        depthBuffer: false,
+      }),
+  );
+  private readonly air = [bright(), bright()];
+  private readonly glow = Array.from({ length: GLOW_LEVELS }, () => bright());
+
+  private readonly occlusion = new Pass(OCCLUSION, {
+    tDepth: value<Texture | null>(null),
+    uClip: value(new Vector2()),
+    uSize: value(new Vector2()),
+    uTan: value(new Vector2()),
+    uRadius: value(SHADE_RADIUS),
+  });
+  private readonly smooth = new Pass(SMOOTH, {
+    tDepth: value<Texture | null>(null),
+    uClip: value(new Vector2()),
+    tSource: value<Texture | null>(null),
+    uStep: value(new Vector2()),
+  });
+  private readonly shafts = new Pass(SHAFTS, {
+    tDepth: value<Texture | null>(null),
+    uClip: value(new Vector2()),
+    uEye: value(new Vector3()),
+    uAhead: value(new Vector3()),
+    uRight: value(new Vector3()),
+    uUp: value(new Vector3()),
+    uTime: value(0),
+    uWall: value(0),
+    tMoon: value<Texture | null>(null),
+    tSky: value<Texture | null>(null),
+    tLamp: value<Texture | null>(null),
+    tCookie: value<Texture | null>(null),
+    uMoonMatrix: value(new Matrix4()),
+    uSkyMatrix: value(new Matrix4()),
+    uLampMatrix: value(new Matrix4()),
+    uMoonAt: value(new Vector3()),
+    uMoonAim: value(new Vector3()),
+    uMoonColour: value(new Vector3()),
+    uMoonCone: value(new Vector2()),
+    uSkyAt: value(new Vector3()),
+    uSkyAim: value(new Vector3()),
+    uSkyColour: value(new Vector3()),
+    uSkyCone: value(new Vector2()),
+    uSkyFall: value(new Vector2()),
+    uLampAt: value(new Vector3()),
+    uLampAim: value(new Vector3()),
+    uLampColour: value(new Vector3()),
+    uLampCone: value(new Vector2()),
+  });
+  private readonly compose = new Pass(COMPOSE, {
+    tScene: value<Texture | null>(null),
+    tShade: value<Texture | null>(null),
+    tShafts: value<Texture | null>(null),
+    uShade: value(0.75),
+    uAir: value(1),
+  });
+  private readonly lens = new Pass(FOCUS, {
+    tDepth: value<Texture | null>(null),
+    uClip: value(new Vector2()),
+    tColour: value<Texture | null>(null),
+    uTexel: value(new Vector2()),
+    uFocus: value(1),
+    uReach: value(4),
+  });
+  private readonly shrink = new Pass(SHRINK, {
+    tSource: value<Texture | null>(null),
+    uTexel: value(new Vector2()),
+    uOver: value(0),
+  });
+  private readonly grow = new Pass(
+    GROW,
+    { tSource: value<Texture | null>(null), uTexel: value(new Vector2()) },
+    true,
+  );
+  private readonly develop = new Pass(DEVELOP, {
+    tColour: value<Texture | null>(null),
+    tGlow: value<Texture | null>(null),
+    uTexel: value(new Vector2()),
+    uGlow: value(0.05),
+    uSharpen: value(0),
+    uTime: value(0),
+    toneMappingExposure: value(1.5),
+    uAspect: value(1),
+    uVeil: value(new Vector4()),
     uBalance: value(new Vector3(1, 1, 1)),
   });
 
@@ -424,18 +539,30 @@ export class Pipeline {
    * given as shares of its width and height from its bottom left; to a circle of this radius, as a share of its
    * height; and how far gone, from 0, which is not at all, to 1, which is dark.
    */
-  get veil() { return this.develop.uniforms.uVeil.value; }
+  get veil() {
+    return this.develop.uniforms.uVeil.value;
+  }
   /** How much light the picture is developed for: 1 is the room as it is, and more is brighter. */
-  set exposure(value: number) { this.develop.uniforms.toneMappingExposure.value = 1.5 * value; }
+  set exposure(value: number) {
+    this.develop.uniforms.toneMappingExposure.value = 1.5 * value;
+  }
   /**
    * How far the picture is developed for the desk lamp's light, and not for daylight: from 0, which is not at
    * all, and leaves what the lamp lights as orange as the lamp is, to 1.
    */
-  set cool(amount: number) { this.develop.uniforms.uBalance.value.set(1 + (LAMPLIT[0] - 1) * amount, 1 + (LAMPLIT[1] - 1) * amount, 1 + (LAMPLIT[2] - 1) * amount); }
+  set cool(amount: number) {
+    this.develop.uniforms.uBalance.value.set(
+      1 + (LAMPLIT[0] - 1) * amount,
+      1 + (LAMPLIT[1] - 1) * amount,
+      1 + (LAMPLIT[2] - 1) * amount,
+    );
+  }
   /** How much of the light that hangs in the air is left out of the picture, from 0, which is none of it, to 1. */
   clear = 0;
   /** How far surfaces shade one another, in metres: as far as they do in a room, unless the camera is close over something small. */
-  set shading(metres: number | undefined) { this.occlusion.uniforms.uRadius.value = metres ?? SHADE_RADIUS; }
+  set shading(metres: number | undefined) {
+    this.occlusion.uniforms.uRadius.value = metres ?? SHADE_RADIUS;
+  }
   /**
    * Whether the monitor's glass is to be seen for what it is: as it is whenever the picture that is drawn over
    * the room does not cover all of it, because the display is off, or going out, or coming on.
@@ -444,11 +571,31 @@ export class Pipeline {
   private width = 0;
   private height = 0;
   private detail: Detail = { scale: 1, mirror: true, atmosphere: true };
-  private bias = new Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
-  private clip = new Vector2();
-  private ahead = new Vector3();
+  private readonly bias = new Matrix4().set(
+    0.5,
+    0,
+    0,
+    0.5,
+    0,
+    0.5,
+    0,
+    0.5,
+    0,
+    0,
+    0.5,
+    0.5,
+    0,
+    0,
+    0,
+    1,
+  );
+  private readonly clip = new Vector2();
+  private readonly ahead = new Vector3();
 
-  constructor(private renderer: WebGLRenderer, private subject: Subject) {
+  constructor(
+    private readonly renderer: WebGLRenderer,
+    private readonly subject: Subject,
+  ) {
     // Nothing is cleared unless asked: most passes cover every pixel, and the glow adds to what is there.
     renderer.autoClear = false;
     this.under.up.set(0, -1, 0);
@@ -465,10 +612,23 @@ export class Pipeline {
   async compile(others: Object3D[] = []) {
     const { renderer } = this;
     const passes = new Scene();
-    for (const pass of [this.occlusion, this.smooth, this.shafts, this.compose, this.lens, this.shrink, this.grow]) passes.add(pass.mesh);
+    for (const pass of [
+      this.occlusion,
+      this.smooth,
+      this.shafts,
+      this.compose,
+      this.lens,
+      this.shrink,
+      this.grow,
+    ]) {
+      passes.add(pass.mesh);
+    }
     passes.add(...others);
     renderer.setRenderTarget(this.composed);
-    const pending = [renderer.compileAsync(this.subject.scene, this.camera), renderer.compileAsync(passes, flat)];
+    const pending = [
+      renderer.compileAsync(this.subject.scene, this.camera),
+      renderer.compileAsync(passes, flat),
+    ];
     renderer.setRenderTarget(null);
     pending.push(renderer.compileAsync(this.develop.mesh, flat));
     await Promise.all(pending);
@@ -486,9 +646,18 @@ export class Pipeline {
     // A disc of the same share of the picture, however many pixels the picture has.
     this.lens.uniforms.uReach.value = 4 * (height / 1275);
     this.mirror.setSize(detail.mirror ? half(width, 2) : 4, detail.mirror ? half(height, 2) : 4);
-    for (const target of this.shade) target.setSize(width, height);
-    for (const target of this.air) target.setSize(detail.atmosphere ? half(width, 2) : 4, detail.atmosphere ? half(height, 2) : 4);
-    this.glow.forEach((target, level) => target.setSize(half(width, 2 << level), half(height, 2 << level)));
+    for (const target of this.shade) {
+      target.setSize(width, height);
+    }
+    for (const target of this.air) {
+      target.setSize(
+        detail.atmosphere ? half(width, 2) : 4,
+        detail.atmosphere ? half(height, 2) : 4,
+      );
+    }
+    this.glow.forEach((target, level) =>
+      target.setSize(half(width, 2 << level), half(height, 2 << level)),
+    );
     // Sharpened in proportion to how much the picture is being enlarged.
     this.develop.uniforms.uSharpen.value = Math.min(0.5, Math.max(0, (canvasW / width - 1) * 0.6));
     this.develop.uniforms.uTexel.value.set(1 / width, 1 / height);
@@ -497,7 +666,17 @@ export class Pipeline {
   /** Gives back the memory the pictures take, until the next `resize`. */
   rest() {
     this.width = this.height = 0;
-    for (const target of [this.drawn, this.composed, this.focused, this.mirror, ...this.shade, ...this.air, ...this.glow]) target.setSize(4, 4);
+    for (const target of [
+      this.drawn,
+      this.composed,
+      this.focused,
+      this.mirror,
+      ...this.shade,
+      ...this.air,
+      ...this.glow,
+    ]) {
+      target.setSize(4, 4);
+    }
   }
 
   /** Draws the room and nothing more: no reflection, no film. For drawing it a part at a time before it is first shown. */
@@ -535,9 +714,16 @@ export class Pipeline {
     under.up.set(upward.x, -upward.y, upward.z);
     const ahead = this.ahead.set(0, 0, -1).transformDirection(camera.matrixWorld);
     under.position.set(camera.position.x, -camera.position.y, camera.position.z);
-    under.lookAt(under.position.x + ahead.x, under.position.y - ahead.y, under.position.z + ahead.z);
+    under.lookAt(
+      under.position.x + ahead.x,
+      under.position.y - ahead.y,
+      under.position.z + ahead.z,
+    );
     under.updateMatrixWorld();
-    subject.planar.matrix.value.copy(this.bias).multiply(under.projectionMatrix).multiply(under.matrixWorldInverse);
+    subject.planar.matrix.value
+      .copy(this.bias)
+      .multiply(under.projectionMatrix)
+      .multiply(under.matrixWorldInverse);
 
     subject.floor.visible = false;
     subject.planar.amount.value = 0;
@@ -552,12 +738,17 @@ export class Pipeline {
   /** Draws a frame. `present` is false to do all the work but leave the canvas alone. */
   render(time: number, present: boolean) {
     const { camera, renderer, subject, detail } = this;
-    if (!this.width) return;
+    if (!this.width) {
+      return;
+    }
     const clip = this.clip.set(camera.near, camera.far);
     const depth = this.drawn.depthTexture;
 
-    if (detail.mirror) this.reflect();
-    else subject.planar.amount.value = 0;
+    if (detail.mirror) {
+      this.reflect();
+    } else {
+      subject.planar.amount.value = 0;
+    }
 
     renderer.setRenderTarget(this.drawn);
     renderer.clear();
@@ -586,28 +777,67 @@ export class Pipeline {
 
     // Light in the air.
     if (detail.atmosphere) {
-      const shafts = this.shafts.uniforms, world = camera.matrixWorld.elements;
+      const shafts = this.shafts.uniforms;
+      const world = camera.matrixWorld.elements;
       shafts.tDepth.value = depth;
       shafts.uClip.value = clip;
       shafts.uEye.value.copy(camera.position);
-      shafts.uRight.value.set(world[0]!, world[1]!, world[2]!).multiplyScalar(tan * camera.aspect);
-      shafts.uUp.value.set(world[4]!, world[5]!, world[6]!).multiplyScalar(tan);
-      shafts.uAhead.value.set(-world[8]!, -world[9]!, -world[10]!);
+      shafts.uRight.value.set(world[0], world[1], world[2]).multiplyScalar(tan * camera.aspect);
+      shafts.uUp.value.set(world[4], world[5], world[6]).multiplyScalar(tan);
+      shafts.uAhead.value.set(-world[8], -world[9], -world[10]);
       shafts.uTime.value = time;
       shafts.tCookie.value = subject.cookie;
       shafts.uWall.value = subject.wall;
-      const describe = (light: SpotLight, map: IUniform<Texture | null>, matrix: IUniform<Matrix4>, at: IUniform<Vector3>, aim: IUniform<Vector3>, colour: IUniform<Vector3>, cone: IUniform<Vector2>, strength: number) => {
+      const describe = (
+        light: SpotLight,
+        map: IUniform<Texture | null>,
+        matrix: IUniform<Matrix4>,
+        at: IUniform<Vector3>,
+        aim: IUniform<Vector3>,
+        colour: IUniform<Vector3>,
+        cone: IUniform<Vector2>,
+        strength: number,
+      ) => {
         map.value = light.shadow.map?.depthTexture ?? null;
         matrix.value = light.shadow.matrix;
         at.value.copy(light.position);
         aim.value.copy(light.target.position).sub(light.position).normalize();
-        colour.value.set(light.color.r, light.color.g, light.color.b).multiplyScalar(light.intensity * strength);
+        colour.value
+          .set(light.color.r, light.color.g, light.color.b)
+          .multiplyScalar(light.intensity * strength);
         cone.value.set(Math.cos(light.angle), Math.cos(light.angle * (1 - light.penumbra)));
       };
-      describe(subject.moon, shafts.tMoon, shafts.uMoonMatrix, shafts.uMoonAt, shafts.uMoonAim, shafts.uMoonColour, shafts.uMoonCone, 0.04);
-      describe(subject.sky, shafts.tSky, shafts.uSkyMatrix, shafts.uSkyAt, shafts.uSkyAim, shafts.uSkyColour, shafts.uSkyCone, 0.03);
+      describe(
+        subject.moon,
+        shafts.tMoon,
+        shafts.uMoonMatrix,
+        shafts.uMoonAt,
+        shafts.uMoonAim,
+        shafts.uMoonColour,
+        shafts.uMoonCone,
+        0.04,
+      );
+      describe(
+        subject.sky,
+        shafts.tSky,
+        shafts.uSkyMatrix,
+        shafts.uSkyAt,
+        shafts.uSkyAim,
+        shafts.uSkyColour,
+        shafts.uSkyCone,
+        0.03,
+      );
       shafts.uSkyFall.value.set(subject.sky.distance, subject.sky.decay);
-      describe(subject.lamp, shafts.tLamp, shafts.uLampMatrix, shafts.uLampAt, shafts.uLampAim, shafts.uLampColour, shafts.uLampCone, 0.005);
+      describe(
+        subject.lamp,
+        shafts.tLamp,
+        shafts.uLampMatrix,
+        shafts.uLampAt,
+        shafts.uLampAim,
+        shafts.uLampColour,
+        shafts.uLampCone,
+        0.005,
+      );
       this.shafts.render(renderer, this.air[0]!);
       soften(this.air[0]!, this.air[1]!, 1.5, 0);
       soften(this.air[1]!, this.air[0]!, 0, 1.5);
@@ -633,7 +863,8 @@ export class Pipeline {
     }
 
     // The glow: down through the sizes, and back up, each added to the one above.
-    const shrink = this.shrink.uniforms, grow = this.grow.uniforms;
+    const shrink = this.shrink.uniforms;
+    const grow = this.grow.uniforms;
     let from = picture;
     this.glow.forEach((target, level) => {
       shrink.tSource.value = from.texture;
@@ -649,7 +880,9 @@ export class Pipeline {
       this.grow.render(renderer, this.glow[level - 1]!);
     }
 
-    if (!present) return;
+    if (!present) {
+      return;
+    }
     const develop = this.develop.uniforms;
     develop.tColour.value = picture.texture;
     develop.tGlow.value = this.glow[0]!.texture;

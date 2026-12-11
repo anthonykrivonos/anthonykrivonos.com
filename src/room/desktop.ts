@@ -17,7 +17,8 @@ const tool = (name: IconName, label: string, dim = false) =>
   `<div class="rm-tool${dim ? " rm-tool-dim" : ""}" data-tool="${name}" role="button">${icon(name)}<span>${label}</span></div>`;
 const shortcut = (open: string, name: IconName, label: string) =>
   `<div class="rm-shortcut" data-open="${open}">${icon(name)}<span>${label}</span></div>`;
-const menu = (label: string) => `<span data-menu="${label.toLowerCase()}"><u>${label[0]}</u>${label.slice(1)}</span>`;
+const menu = (label: string) =>
+  `<span data-menu="${label.toLowerCase()}"><u>${label[0]}</u>${label.slice(1)}</span>`;
 
 /** The three buttons at the right of a title bar. `maximise` is the action its middle button performs. */
 export const titleButtons = (maximise = "max") => `
@@ -79,8 +80,8 @@ export class Desktop {
   readonly site: HTMLElement;
   /** Holds the page's own elements, standing in for `<body>`. */
   readonly body: HTMLElement;
-  private address: HTMLInputElement;
-  private clock: HTMLElement;
+  private readonly address: HTMLInputElement;
+  private readonly clock: HTMLElement;
   private timer = 0;
 
   /** `ownScrollbar` gives the browser window a scrollbar beside the page, for where the visitor's own take no room. */
@@ -88,14 +89,17 @@ export class Desktop {
     this.root.className = "rm-desk";
     this.root.setAttribute("drawable", "");
     this.root.innerHTML = MARKUP;
-    const find = <T extends HTMLElement = HTMLElement>(selector: string) => this.root.querySelector<T>(selector)!;
+    const find = <T extends HTMLElement = HTMLElement>(selector: string) =>
+      this.root.querySelector<T>(selector)!;
     this.site = find(".rm-site");
     this.body = find(".rm-site-body");
     this.window = find(".rm-window");
     this.address = find<HTMLInputElement>(".rm-address-url");
     this.clock = find(".rm-clock");
     // Where the visitor's scrollbars do take room, the page keeps the one it has, at the width it has.
-    for (const name of ["rm-own-scrollbar", "rm-bars"]) this.site.classList.toggle(name, ownScrollbar);
+    for (const name of ["rm-own-scrollbar", "rm-bars"]) {
+      this.site.classList.toggle(name, ownScrollbar);
+    }
     this.site.tabIndex = -1;
     // Until the software has loaded, the address can be read and copied but not changed.
     this.address.readOnly = true;
@@ -104,10 +108,14 @@ export class Desktop {
   /** Called when the browser window asks to fill the screen: its maximise button, or a double-click on its title bar. */
   onMaximise(handler: () => void) {
     this.window.addEventListener("click", (event) => {
-      if ((event.target as Element).closest('[data-win="page"]')) handler();
+      if ((event.target as Element).closest('[data-win="page"]')) {
+        handler();
+      }
     });
     this.window.querySelector(".rm-title")!.addEventListener("dblclick", (event) => {
-      if (!(event.target as Element).closest(".rm-title-button")) handler();
+      if (!(event.target as Element).closest(".rm-title-button")) {
+        handler();
+      }
     });
   }
 
@@ -116,7 +124,12 @@ export class Desktop {
     this.root.style.setProperty("--r", px(layout.unit));
     this.root.style.width = px(layout.desk.w);
     this.root.style.height = px(layout.desk.h);
-    Object.assign(this.window.style, { left: px(layout.window.x), top: px(layout.window.y), width: px(layout.window.w), height: px(layout.window.h) });
+    Object.assign(this.window.style, {
+      left: px(layout.window.x),
+      top: px(layout.window.y),
+      width: px(layout.window.w),
+      height: px(layout.window.h),
+    });
     // The scrollbar is outside the page's own width, so the page is laid out exactly as it is in the viewport.
     this.site.style.width = px(layout.site.w + layout.scrollbar);
     this.site.style.height = px(layout.site.h);
@@ -130,7 +143,9 @@ export class Desktop {
     const title = `${document.title} - ${BROWSER_NAME}`;
     this.root.querySelector(".rm-title-text")!.textContent = title;
     const task = this.root.querySelector(".rm-task-text");
-    if (task) task.textContent = title;
+    if (task) {
+      task.textContent = title;
+    }
     this.address.value = location.href;
     const style = getComputedStyle(document.body);
     this.site.style.background = style.backgroundColor;
@@ -143,10 +158,14 @@ export class Desktop {
   startClock() {
     const tick = () => {
       const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-      if (this.clock.textContent !== time) this.clock.textContent = time;
+      if (this.clock.textContent !== time) {
+        this.clock.textContent = time;
+      }
     };
     tick();
     this.timer = window.setInterval(tick, 1000);
   }
-  stopClock() { clearInterval(this.timer); }
+  stopClock() {
+    clearInterval(this.timer);
+  }
 }

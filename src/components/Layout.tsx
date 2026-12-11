@@ -66,7 +66,11 @@ export function Layout({ title, description, path, css, article, noindex, childr
           image,
           inLanguage: "en",
         },
-        crumbs([[siteData.name, "/"], ["Blog", "/blog"], [title, path]]),
+        crumbs([
+          [siteData.name, "/"],
+          ["Blog", "/blog"],
+          [title, path],
+        ]),
       ]
     : isHome
       ? [
@@ -94,7 +98,10 @@ export function Layout({ title, description, path, css, article, noindex, childr
               isPartOf: website,
               inLanguage: "en",
             },
-            crumbs([[siteData.name, "/"], ["Blog", "/blog"]]),
+            crumbs([
+              [siteData.name, "/"],
+              ["Blog", "/blog"],
+            ]),
           ]
         : path === "/cv"
           ? [
@@ -108,34 +115,45 @@ export function Layout({ title, description, path, css, article, noindex, childr
                 isPartOf: website,
                 inLanguage: "en",
               },
-              crumbs([[siteData.name, "/"], ["CV", "/cv"]]),
+              crumbs([
+                [siteData.name, "/"],
+                ["CV", "/cv"],
+              ]),
             ]
           : [];
 
-  const jsonLd = noindex ? null : {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        ...website,
-        name: siteData.name,
-        url: home,
-        publisher: person,
-        inLanguage: "en",
-      },
-      {
-        "@type": "Person",
-        ...person,
-        name: siteData.name,
-        url: home,
-        image: { "@type": "ImageObject", url: image, width: 600, height: 600, caption: imageAlt },
-        jobTitle: siteData.jobTitle,
-        worksFor: { "@type": "Organization", ...siteData.worksFor },
-        sameAs: [...siteData.links.map((l) => l.url), ...siteData.profiles],
-      },
-      ...pageNodes,
-    ],
-  };
+  const jsonLd = noindex
+    ? null
+    : {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            ...website,
+            name: siteData.name,
+            url: home,
+            publisher: person,
+            inLanguage: "en",
+          },
+          {
+            "@type": "Person",
+            ...person,
+            name: siteData.name,
+            url: home,
+            image: {
+              "@type": "ImageObject",
+              url: image,
+              width: 600,
+              height: 600,
+              caption: imageAlt,
+            },
+            jobTitle: siteData.jobTitle,
+            worksFor: { "@type": "Organization", ...siteData.worksFor },
+            sameAs: [...siteData.links.map((l) => l.url), ...siteData.profiles],
+          },
+          ...pageNodes,
+        ],
+      };
 
   return (
     <html lang="en">
@@ -150,8 +168,17 @@ export function Layout({ title, description, path, css, article, noindex, childr
           content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"}
         />
         <link rel="alternate" type="application/atom+xml" href="/feed.xml" title={siteData.name} />
-        {!noindex && <link rel="describedby" type="text/plain" href="/llms.txt" title="Site index for automated readers" />}
-        {isHome && <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Full site text" />}
+        {!noindex && (
+          <link
+            rel="describedby"
+            type="text/plain"
+            href="/llms.txt"
+            title="Site index for automated readers"
+          />
+        )}
+        {isHome && (
+          <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Full site text" />
+        )}
 
         <meta property="og:type" content={article ? "article" : "website"} />
         <meta property="og:site_name" content={siteData.name} />
@@ -165,7 +192,9 @@ export function Layout({ title, description, path, css, article, noindex, childr
         <meta property="og:image:height" content="600" />
         <meta property="og:image:alt" content={imageAlt} />
         {article && <meta property="article:published_time" content={article.published} />}
-        {article && <meta property="article:modified_time" content={article.modified ?? article.published} />}
+        {article && (
+          <meta property="article:modified_time" content={article.modified ?? article.published} />
+        )}
         {article && <meta property="article:author" content={siteData.name} />}
 
         <meta name="twitter:card" content="summary" />
@@ -188,8 +217,12 @@ export function Layout({ title, description, path, css, article, noindex, childr
         {!isHome && (
           <nav aria-label="Main navigation">
             <a href="/">{siteData.name}</a>
-            <a href="/blog" aria-current={path === "/blog" ? "page" : undefined}>Blog</a>
-            <a href="/cv" aria-current={path === "/cv" ? "page" : undefined}>CV</a>
+            <a href="/blog" aria-current={path === "/blog" ? "page" : undefined}>
+              Blog
+            </a>
+            <a href="/cv" aria-current={path === "/cv" ? "page" : undefined}>
+              CV
+            </a>
           </nav>
         )}
         {/* The CV already owns a main landmark with its page-specific styling. */}
@@ -198,14 +231,18 @@ export function Layout({ title, description, path, css, article, noindex, childr
           {isHome && <a href="/cv">CV</a>}
           {siteData.links.map((l) => (
             // rel="me" ties these profiles to this site as the same person.
-            <Link key={l.url} href={l.url} rel="me noopener noreferrer">{l.title}</Link>
+            <Link key={l.url} href={l.url} rel="me noopener noreferrer">
+              {l.title}
+            </Link>
           ))}
           <Link href="https://paraworks.co">Hire My Firm</Link>
           {/* The one sign of the zoom-out room (src/room). It stays hidden until the room has been built and
               shows it, so it is never offered where it would do nothing: pressed, it begins what scrolling
               on down from the end of the page does. */}
           {siteData.room !== false && (
-            <button type="button" data-room-out="" hidden><span>Scroll Down</span> <span aria-hidden="true">↓</span></button>
+            <button type="button" data-room-out="" hidden>
+              <span>Scroll Down</span> <span aria-hidden="true">↓</span>
+            </button>
           )}
         </footer>
       </body>

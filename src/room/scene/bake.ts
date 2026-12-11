@@ -9,8 +9,20 @@
  * function below takes the number of cells after which it comes round again.
  */
 import {
-  BufferGeometry, Float32BufferAttribute, GLSL3, LinearMipmapLinearFilter, Mesh, NoBlending, OrthographicCamera, RawShaderMaterial,
-  RepeatWrapping, SRGBColorSpace, Scene, WebGLRenderTarget, type Texture, type WebGLRenderer,
+  BufferGeometry,
+  Float32BufferAttribute,
+  GLSL3,
+  LinearMipmapLinearFilter,
+  Mesh,
+  NoBlending,
+  OrthographicCamera,
+  RawShaderMaterial,
+  RepeatWrapping,
+  SRGBColorSpace,
+  Scene,
+  WebGLRenderTarget,
+  type Texture,
+  type WebGLRenderer,
 } from "three";
 
 export interface Recipe {
@@ -144,7 +156,18 @@ triangle.setAttribute("position", new Float32BufferAttribute([-1, 3, 0, -1, -1, 
 const flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
 const program = (fragmentShader: string, uniforms: Record<string, { value: unknown }>) => {
-  const mesh = new Mesh(triangle, new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: VERTEX, fragmentShader, uniforms, depthTest: false, depthWrite: false, blending: NoBlending }));
+  const mesh = new Mesh(
+    triangle,
+    new RawShaderMaterial({
+      glslVersion: GLSL3,
+      vertexShader: VERTEX,
+      fragmentShader,
+      uniforms,
+      depthTest: false,
+      depthWrite: false,
+      blending: NoBlending,
+    }),
+  );
   mesh.frustumCulled = false;
   return mesh;
 };
@@ -159,10 +182,14 @@ function finished(texture: Texture, tile: number, anisotropy: number) {
 }
 
 export class Baker {
-  private embosser = program(EMBOSS, { tHeight: { value: null }, uTexel: { value: null }, uSlope: { value: 1 } });
-  private anisotropy: number;
+  private readonly embosser = program(EMBOSS, {
+    tHeight: { value: null },
+    uTexel: { value: null },
+    uSlope: { value: 1 },
+  });
+  private readonly anisotropy: number;
 
-  constructor(private renderer: WebGLRenderer) {
+  constructor(private readonly renderer: WebGLRenderer) {
     this.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   }
 
@@ -170,14 +197,20 @@ export class Baker {
    * Works out every surface in `recipes`. Their programs are compiled together first, without holding the page
    * up, and `pause` is waited for between one surface and the next.
    */
-  async bake<Name extends string>(recipes: Record<Name, Recipe>, pause: () => Promise<void> = async () => {}): Promise<Record<Name, Surface>> {
+  async bake<Name extends string>(
+    recipes: Record<Name, Recipe>,
+    pause: () => Promise<void> = async () => {},
+  ): Promise<Record<Name, Surface>> {
     const { renderer } = this;
     const names = Object.keys(recipes) as Name[];
     const meshes = names.map((name) => {
       const recipe = recipes[name];
       // Height is a share of the relief; one pixel is this many millimetres. Their ratio is the slope a step makes.
       const texel = (recipe.tile * 1000) / recipe.size;
-      return program(fragment(recipe), { uSize: { value: recipe.size }, uSlope: { value: recipe.relief / (texel * 0.5) } });
+      return program(fragment(recipe), {
+        uSize: { value: recipe.size },
+        uSlope: { value: recipe.relief / (texel * 0.5) },
+      });
     });
     const all = new Scene();
     all.add(...meshes, this.embosser);
@@ -193,14 +226,26 @@ export class Baker {
     for (const [i, name] of names.entries()) {
       const recipe = recipes[name];
       renderer.resetState();
-      const target = new WebGLRenderTarget(recipe.size, recipe.size, { count: recipe.colour ? 3 : 2, depthBuffer: false });
-      const textures = target.textures.map((texture) => finished(texture, recipe.tile, this.anisotropy));
-      if (recipe.colour) textures[0]!.colorSpace = SRGBColorSpace;
+      const target = new WebGLRenderTarget(recipe.size, recipe.size, {
+        count: recipe.colour ? 3 : 2,
+        depthBuffer: false,
+      });
+      const textures = target.textures.map((texture) =>
+        finished(texture, recipe.tile, this.anisotropy),
+      );
+      if (recipe.colour) {
+        textures[0]!.colorSpace = SRGBColorSpace;
+      }
       renderer.setRenderTarget(target);
       renderer.render(meshes[i]!, flat);
-      (meshes[i]!.material as RawShaderMaterial).dispose();
+      meshes[i]!.material.dispose();
       const [map, finish, normalMap] = recipe.colour ? textures : [null, ...textures];
-      surfaces[name] = { map: map ?? null, finish: finish!, normalMap: normalMap!, tile: recipe.tile };
+      surfaces[name] = {
+        map: map ?? null,
+        finish: finish!,
+        normalMap: normalMap!,
+        tile: recipe.tile,
+      };
       renderer.setRenderTarget(null);
       renderer.resetState();
       await pause();
@@ -214,8 +259,13 @@ export class Baker {
    */
   emboss(height: Texture, width: number, heightPx: number, slope: number): Texture {
     const { renderer } = this;
-    const target = new WebGLRenderTarget(width, heightPx, { depthBuffer: false, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, anisotropy: this.anisotropy });
-    const material = this.embosser.material as RawShaderMaterial;
+    const target = new WebGLRenderTarget(width, heightPx, {
+      depthBuffer: false,
+      generateMipmaps: true,
+      minFilter: LinearMipmapLinearFilter,
+      anisotropy: this.anisotropy,
+    });
+    const material = this.embosser.material;
     material.uniforms.tHeight!.value = height;
     material.uniforms.uTexel!.value = [1 / width, 1 / heightPx];
     material.uniforms.uSlope!.value = slope;

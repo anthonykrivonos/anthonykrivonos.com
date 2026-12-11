@@ -12,8 +12,12 @@ const siteHost = new URL(siteData.url).hostname.replace(/^www\./, "");
  * and mailto:/tel: links are left alone.
  */
 export function opensInNewTab(href: string): boolean {
-  if (!href || href.startsWith("#")) return false;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(href) && !/^https?:/i.test(href)) return false;
+  if (!href || href.startsWith("#")) {
+    return false;
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href) && !/^https?:/i.test(href)) {
+    return false;
+  }
 
   let url: URL;
   try {
@@ -22,7 +26,9 @@ export function opensInNewTab(href: string): boolean {
     return false;
   }
 
-  if (url.hostname.replace(/^www\./, "") !== siteHost) return true;
+  if (url.hostname.replace(/^www\./, "") !== siteHost) {
+    return true;
+  }
 
   const last = url.pathname.split("/").pop() ?? "";
   return last.includes(".");
@@ -31,7 +37,13 @@ export function opensInNewTab(href: string): boolean {
 /** An <a> that adds target/rel when the destination leaves the site. */
 export function Link({ href = "", ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) {
   const newTab = opensInNewTab(href);
-  return <a href={href} {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest} />;
+  return (
+    <a
+      href={href}
+      {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      {...rest}
+    />
+  );
 }
 
 /** Passed to every rendered markdown body so links in prose follow the same rule. */

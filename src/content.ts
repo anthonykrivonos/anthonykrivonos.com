@@ -49,7 +49,9 @@ export const siteData: Site = site;
 async function rawFrontmatter(path: string): Promise<Record<string, unknown>> {
   const raw = await Bun.file(path).text();
   const m = raw.match(/^---\n([\s\S]*?)\n---/);
-  if (!m) throw new Error(`${path}: missing frontmatter block`);
+  if (!m) {
+    throw new Error(`${path}: missing frontmatter block`);
+  }
   return (parseYaml(m[1]!) ?? {}) as Record<string, unknown>;
 }
 
@@ -68,7 +70,9 @@ function dateField(
   optional = false,
 ): Date | undefined {
   const raw = fm[field];
-  if (raw === undefined && optional) return undefined;
+  if (raw === undefined && optional) {
+    return undefined;
+  }
   // YAML parses an unquoted ISO date into a Date already; a quoted one stays a string.
   const d = raw instanceof Date ? raw : new Date(String(raw));
   if (Number.isNaN(d.getTime())) {
@@ -79,7 +83,9 @@ function dateField(
 
 export async function loadPosts(): Promise<Post[]> {
   const paths = [...new Bun.Glob("content/blog/*.md").scanSync()].sort();
-  if (paths.length === 0) throw new Error("no posts found in content/blog");
+  if (paths.length === 0) {
+    throw new Error("no posts found in content/blog");
+  }
 
   const posts = await Promise.all(
     paths.map(async (path) => {
@@ -126,8 +132,12 @@ export interface HomeSection {
 
 /** Optional structured entries alongside the existing freeform Markdown body. */
 export function parseProjects(value: unknown, path: string): Project[] {
-  if (value === undefined) return [];
-  if (!Array.isArray(value)) throw new Error(`${path}: projects must be a list`);
+  if (value === undefined) {
+    return [];
+  }
+  if (!Array.isArray(value)) {
+    throw new Error(`${path}: projects must be a list`);
+  }
   return value.map((entry, index) => {
     const at = `${path}: projects[${index}]`;
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
@@ -138,14 +148,24 @@ export function parseProjects(value: unknown, path: string): Project[] {
     const description = require_(fm, at, "description").trim();
     const date = require_(fm, at, "date").trim();
     const parsed = new Date(date);
-    if (!/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(date) || Number.isNaN(parsed.getTime()) || isoDate(parsed).slice(0, date.length) !== date) {
+    if (
+      !/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(date) ||
+      Number.isNaN(parsed.getTime()) ||
+      isoDate(parsed).slice(0, date.length) !== date
+    ) {
       throw new Error(`${at}: date must be a real date in YYYY, YYYY-MM, or YYYY-MM-DD format`);
     }
     let url: string | undefined;
     if (fm.url !== undefined) {
       url = projectUrl(require_(fm, at, "url"), at);
     }
-    return { date, title, description, descriptionParts: projectDescription(description, at), ...(url ? { url } : {}) };
+    return {
+      date,
+      title,
+      description,
+      descriptionParts: projectDescription(description, at),
+      ...(url ? { url } : {}),
+    };
   });
 }
 
@@ -189,8 +209,14 @@ export function isoDate(d: Date): string {
 
 /** Project dates show month/year; keep a year alone when no month is known. */
 export function formatProjectDate(date: string): string {
-  if (date.length === 4) return date;
-  return new Date(date).toLocaleDateString("en-US", { month: "numeric", year: "2-digit", timeZone: "UTC" });
+  if (date.length === 4) {
+    return date;
+  }
+  return new Date(date).toLocaleDateString("en-US", {
+    month: "numeric",
+    year: "2-digit",
+    timeZone: "UTC",
+  });
 }
 
 /** "12/30/18" -- the compact form the writing list uses. */

@@ -16,14 +16,31 @@ import config from "../vercel.json";
 Bun.plugin(mdx);
 const normalize = (text: string) => text.replace(/\s+/g, " ").trim();
 const render = (path: string, title: string, node: ReactNode, noindex = false) =>
-  renderToStaticMarkup(<Layout title={title} description="Test description." path={path} css="" noindex={noindex}>{node}</Layout>);
+  renderToStaticMarkup(
+    <Layout title={title} description="Test description." path={path} css="" noindex={noindex}>
+      {node}
+    </Layout>,
+  );
 
 async function fixtures() {
-  const [home, sections, posts, cv] = await Promise.all([loadHome(), loadHomeSections(), loadPosts(), loadCv()]);
+  const [home, sections, posts, cv] = await Promise.all([
+    loadHome(),
+    loadHomeSections(),
+    loadPosts(),
+    loadCv(),
+  ]);
   const pages = [
-    { path: "/", title: siteData.name, node: <Home Body={home.Body} sections={sections} posts={posts} /> },
+    {
+      path: "/",
+      title: siteData.name,
+      node: <Home Body={home.Body} sections={sections} posts={posts} />,
+    },
     { path: "/blog", title: "Blog", node: <BlogIndex posts={posts} /> },
-    ...posts.map((post) => ({ path: `/blog/${post.slug}`, title: post.title, node: <Post post={post} /> })),
+    ...posts.map((post) => ({
+      path: `/blog/${post.slug}`,
+      title: post.title,
+      node: <Post post={post} />,
+    })),
     { path: "/cv", title: "CV", node: <Cv cv={cv} /> },
   ];
   return { pages, sections, posts };
@@ -42,7 +59,9 @@ describe("whole-site machine readability", () => {
       expect(html).toContain('href="/llms.txt"');
       expect(html).not.toMatch(/<script(?! type="application\/ld\+json")|<canvas|<iframe/);
       const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
-      expect(JSON.parse(json!)["@graph"].some((item: { "@type": string }) => item["@type"] === "Person")).toBe(true);
+      expect(
+        JSON.parse(json!)["@graph"].some((item: { "@type": string }) => item["@type"] === "Person"),
+      ).toBe(true);
       const text = await pageText(html, new URL(page.path, siteData.url).href);
       expect(text.length).toBeGreaterThan(100);
       expect(text).not.toContain("@context");
@@ -63,10 +82,16 @@ describe("whole-site machine readability", () => {
         expect(text.indexOf(project.title)).toBeGreaterThan(previous);
         previous = text.indexOf(project.title);
         expect(groups[i]![2]).toContain(`dateTime="${project.date}"`);
-        if (project.url) expect(text).toContain(project.url);
+        if (project.url) {
+          expect(text).toContain(project.url);
+        }
         for (const part of project.descriptionParts) {
-          if (part.text.trim()) expect(normalize(text)).toContain(normalize(part.text));
-          if (part.url) expect(text).toContain(part.url);
+          if (part.text.trim()) {
+            expect(normalize(text)).toContain(normalize(part.text));
+          }
+          if (part.url) {
+            expect(text).toContain(part.url);
+          }
         }
       }
     }
@@ -79,32 +104,76 @@ describe("whole-site machine readability", () => {
     const { posts } = await fixtures();
     for (const post of posts) {
       const html = renderToStaticMarkup(<post.Body />);
-      const text = await pageText(render(`/blog/${post.slug}`, post.title, <Post post={post} />), siteData.url);
+      const text = await pageText(
+        render(`/blog/${post.slug}`, post.title, <Post post={post} />),
+        siteData.url,
+      );
       const escapedText = normalize(renderToStaticMarkup(<>{text}</>));
       let current = "";
       const nodes: string[] = [];
-      await new HTMLRewriter().onDocument({ text(chunk) {
-        current += chunk.text;
-        if (chunk.lastInTextNode) { if (current.trim()) nodes.push(normalize(current)); current = ""; }
-      } }).transform(new Response(html)).text();
+      await new HTMLRewriter()
+        .onDocument({
+          text(chunk) {
+            current += chunk.text;
+            if (chunk.lastInTextNode) {
+              if (current.trim()) {
+                nodes.push(normalize(current));
+              }
+              current = "";
+            }
+          },
+        })
+        .transform(new Response(html))
+        .text();
       expect(nodes.length).toBeGreaterThan(1);
-      for (const node of nodes) expect(escapedText).toContain(node);
+      for (const node of nodes) {
+        expect(escapedText).toContain(node);
+      }
       expect(text).toContain(post.title);
-      const articleHtml = renderToStaticMarkup(<Layout title={post.title} description={post.summary} path={`/blog/${post.slug}`} css="" article={{ published: isoDate(post.date) }}><Post post={post} /></Layout>);
+      const articleHtml = renderToStaticMarkup(
+        <Layout
+          title={post.title}
+          description={post.summary}
+          path={`/blog/${post.slug}`}
+          css=""
+          article={{ published: isoDate(post.date) }}
+        >
+          <Post post={post} />
+        </Layout>,
+      );
       expect(articleHtml).toContain('"@type":"BlogPosting"');
       expect(articleHtml).toContain(`"datePublished":"${isoDate(post.date)}"`);
     }
   });
 
   test("text extraction preserves characters, links, lists, and closed content without leaking comments or UI", async () => {
-    const html = render("/", "Example", <>
-      <h1>A &amp; B</h1><p>Unicode: café, Pokémon, дача. Literal &amp;lt;tag&amp;gt;.</p>
-      <details><summary><h2>Projects</h2><span className="project-count">99</span></summary>
-        <ul><li><h3>Sample</h3><time dateTime="2026-12">12/26</time><p>Read <a href="/blog?a=1&b=2">notes</a> &amp; <a href="https://example.com">source</a>.</p></li></ul>
-      </details>
-      <div className="cv-actions">UI ONLY</div><script>{"PRIVATE SCRIPT"}</script>
-      <div dangerouslySetInnerHTML={{ __html: "<!-- PRIVATE COMMENT -->" }} />
-    </>);
+    const html = render(
+      "/",
+      "Example",
+      <>
+        <h1>A &amp; B</h1>
+        <p>Unicode: café, Pokémon, дача. Literal &amp;lt;tag&amp;gt;.</p>
+        <details>
+          <summary>
+            <h2>Projects</h2>
+            <span className="project-count">99</span>
+          </summary>
+          <ul>
+            <li>
+              <h3>Sample</h3>
+              <time dateTime="2026-12">12/26</time>
+              <p>
+                Read <a href="/blog?a=1&b=2">notes</a> &amp;{" "}
+                <a href="https://example.com">source</a>.
+              </p>
+            </li>
+          </ul>
+        </details>
+        <div className="cv-actions">UI ONLY</div>
+        <script>{"PRIVATE SCRIPT"}</script>
+        <div dangerouslySetInnerHTML={{ __html: "<!-- PRIVATE COMMENT -->" }} />
+      </>,
+    );
     const text = await pageText(html, "https://example.com/");
     expect(text).toContain("# A & B");
     expect(text).toContain("Unicode: café, Pokémon, дача. Literal &lt;tag&gt;.");
@@ -116,10 +185,13 @@ describe("whole-site machine readability", () => {
 
   test("generated indexes include every public page and full content with source URLs", async () => {
     const { pages } = await fixtures();
-    const textPages: TextPage[] = await Promise.all(pages.map(async (page) => ({
-      title: page.title, url: new URL(page.path, siteData.url).href,
-      text: await pageText(render(page.path, page.title, page.node), siteData.url),
-    })));
+    const textPages: TextPage[] = await Promise.all(
+      pages.map(async (page) => ({
+        title: page.title,
+        url: new URL(page.path, siteData.url).href,
+        text: await pageText(render(page.path, page.title, page.node), siteData.url),
+      })),
+    );
     const index = siteTextIndex(siteData.name, siteData.url, textPages);
     const full = fullSiteText(textPages);
     for (const page of textPages) {
@@ -132,7 +204,9 @@ describe("whole-site machine readability", () => {
     const notFound = render("/404", "Not found", <NotFound />, true);
     expect(notFound).toContain("noindex, nofollow");
     expect(notFound).not.toContain('href="/llms.txt"');
-    const headers = config.headers.find((item) => item.source === "/(llms.txt|llms-full.txt)")?.headers;
+    const headers = config.headers.find(
+      (item) => item.source === "/(llms.txt|llms-full.txt)",
+    )?.headers;
     expect(headers).toContainEqual({ key: "Content-Type", value: "text/plain; charset=utf-8" });
   });
 
@@ -140,7 +214,11 @@ describe("whole-site machine readability", () => {
     const title = 'Example </script><script>alert("x")</script>';
     const html = render("/", title, <h1>{title}</h1>);
     expect(html.match(/<script\b/g)).toHaveLength(1);
-    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]!);
-    expect(graph["@graph"].find((node: { "@type": string }) => node["@type"] === "ProfilePage").name).toContain(title);
+    const graph = JSON.parse(
+      html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]!,
+    );
+    expect(
+      graph["@graph"].find((node: { "@type": string }) => node["@type"] === "ProfilePage").name,
+    ).toContain(title);
   });
 });

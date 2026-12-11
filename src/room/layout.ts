@@ -63,7 +63,10 @@ export interface DeskLayout {
 export function solveLayout(viewW: number, viewH: number, dpr: number, scrollbar = 0): DeskLayout {
   const kx = 2 * INSET.side + scrollbar + CHROME.shortcuts + CHROME.margin;
   const ky = INSET.top + INSET.bottom + CHROME.taskbar + 2 * CHROME.margin;
-  const nominal = Math.max(viewW / (1 - kx / NOMINAL_WIDTH), viewH / (1 / ASPECT - ky / NOMINAL_WIDTH));
+  const nominal = Math.max(
+    viewW / (1 - kx / NOMINAL_WIDTH),
+    viewH / (1 / ASPECT - ky / NOMINAL_WIDTH),
+  );
   const unit = Math.max(1, Math.round((nominal / NOMINAL_WIDTH) * dpr)) / dpr;
   const up = (value: number) => Math.ceil(value * dpr - 1e-6) / dpr;
   const down = (value: number) => Math.floor(value * dpr + 1e-6) / dpr;
@@ -72,12 +75,19 @@ export function solveLayout(viewW: number, viewH: number, dpr: number, scrollbar
   const deskH = up(deskW / ASPECT);
   const winW = viewW + (2 * INSET.side + scrollbar) * unit;
   const winH = viewH + (INSET.top + INSET.bottom) * unit;
-  const winX = down(CHROME.shortcuts * unit + (deskW - winW - (CHROME.shortcuts + CHROME.margin) * unit) / 2);
+  const winX = down(
+    CHROME.shortcuts * unit + (deskW - winW - (CHROME.shortcuts + CHROME.margin) * unit) / 2,
+  );
   const winY = down((deskH - CHROME.taskbar * unit - winH) / 2);
 
   const perMetre = deskW / MONITOR.pictureW;
   const edge = BEZEL.edge * perMetre;
-  const monitor = { x: -edge, y: -edge, w: deskW + 2 * edge, h: deskH + edge + BEZEL.chin * perMetre };
+  const monitor = {
+    x: -edge,
+    y: -edge,
+    w: deskW + 2 * edge,
+    h: deskH + edge + BEZEL.chin * perMetre,
+  };
   const fit = Math.min((viewW * 0.94) / monitor.w, (viewH * 0.94) / monitor.h);
 
   return {
@@ -98,18 +108,27 @@ export function solveLayout(viewW: number, viewH: number, dpr: number, scrollbar
  * page inside it can still be handed back exactly.
  */
 export function placeWindow(layout: DeskLayout, x: number, y: number, dpr: number): DeskLayout {
-  const snap = (value: number, most: number) => Math.round(Math.min(Math.max(value, 0), Math.max(0, most)) * dpr) / dpr;
+  const snap = (value: number, most: number) =>
+    Math.round(Math.min(Math.max(value, 0), Math.max(0, most)) * dpr) / dpr;
   const left = snap(x, layout.desk.w - layout.window.w);
   const top = snap(y, layout.desk.h - CHROME.taskbar * layout.unit - layout.window.h);
   return {
     ...layout,
     window: { ...layout.window, x: left, y: top },
-    site: { ...layout.site, x: left + (layout.site.x - layout.window.x), y: top + (layout.site.y - layout.window.y) },
+    site: {
+      ...layout.site,
+      x: left + (layout.site.x - layout.window.x),
+      y: top + (layout.site.y - layout.window.y),
+    },
   };
 }
 
 /** Where the desktop is drawn: canvas px = scale * desktop px + (x, y), in CSS pixels. */
-export interface View { scale: number; x: number; y: number }
+export interface View {
+  scale: number;
+  x: number;
+  y: number;
+}
 
 const smoothstep = (edge0: number, edge1: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - edge0) / (edge1 - edge0)));
@@ -125,8 +144,11 @@ const smoothstep = (edge0: number, edge1: number, value: number) => {
 export function viewAt(layout: DeskLayout, u: number, viewW: number, viewH: number): View {
   const scale = Math.exp(-u);
   const middle = (rect: Rect) => ({ x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 });
-  const page = middle(layout.site), screen = { x: layout.desk.w / 2, y: layout.desk.h / 2 }, monitor = middle(layout.monitor);
-  const first = smoothstep(0, layout.screen, u), second = smoothstep(layout.screen, layout.far, u);
+  const page = middle(layout.site);
+  const screen = { x: layout.desk.w / 2, y: layout.desk.h / 2 };
+  const monitor = middle(layout.monitor);
+  const first = smoothstep(0, layout.screen, u);
+  const second = smoothstep(layout.screen, layout.far, u);
   const cx = page.x + (screen.x - page.x) * first + (monitor.x - screen.x) * second;
   const cy = page.y + (screen.y - page.y) * first + (monitor.y - screen.y) * second;
   return { scale, x: viewW / 2 - scale * cx, y: viewH / 2 - scale * cy };
@@ -134,7 +156,11 @@ export function viewAt(layout: DeskLayout, u: number, viewW: number, viewH: numb
 
 /** Rounds a resting view to whole device pixels, so text is drawn as sharply as the page itself. */
 export function snapView(view: View, dpr: number): View {
-  return { scale: view.scale, x: Math.round(view.x * dpr) / dpr, y: Math.round(view.y * dpr) / dpr };
+  return {
+    scale: view.scale,
+    x: Math.round(view.x * dpr) / dpr,
+    y: Math.round(view.y * dpr) / dpr,
+  };
 }
 
 /** How strongly the CRT treatment shows: none on the page, full once the monitor is in frame. */

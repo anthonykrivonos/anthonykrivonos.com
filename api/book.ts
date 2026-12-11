@@ -25,15 +25,28 @@ const vault: Vault = {
   async read(page) {
     // As it is this moment, and not as some copy of it was a moment ago: it is about to be changed and put back.
     const found = await get(kept(page), { access: "private", useCache: false });
-    return found?.statusCode === 200 ? { body: await new Response(found.stream).text(), tag: found.blob.etag } : null;
+    return found?.statusCode === 200
+      ? { body: await new Response(found.stream).text(), tag: found.blob.etag }
+      : null;
   },
   async write(page, body, tag) {
     try {
       // Put back only if it is still what was read: or, if there was nothing to read, only if there is still nothing.
-      await put(kept(page), body, { access: "private", addRandomSuffix: false, contentType: "application/json", cacheControlMaxAge: 60, ...(tag ? { ifMatch: tag } : { allowOverwrite: false }) });
+      await put(kept(page), body, {
+        access: "private",
+        addRandomSuffix: false,
+        contentType: "application/json",
+        cacheControlMaxAge: 60,
+        ...(tag ? { ifMatch: tag } : { allowOverwrite: false }),
+      });
       return true;
     } catch (error) {
-      if (error instanceof BlobPreconditionFailedError || (!tag && error instanceof Error && /already exists/i.test(error.message))) return false;
+      if (
+        error instanceof BlobPreconditionFailedError ||
+        (!tag && error instanceof Error && /already exists/i.test(error.message))
+      ) {
+        return false;
+      }
       throw error;
     }
   },

@@ -14,20 +14,36 @@ try {
     localStorage.setItem("site.seen", "1");
     navigator.sendBeacon("/api/note");
   }
-} catch { /* Then they are not counted. */ }
+} catch {
+  /* Then they are not counted. */
+}
 
 function supported(): boolean {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  const told = navigator as { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return false;
+  }
+  const told = navigator as {
+    connection?: { saveData?: boolean; effectiveType?: string };
+    deviceMemory?: number;
+  };
   // Nor where it would be a long time coming: it is a few hundred kilobytes, and the slowest connections are slower than that is worth.
-  if (told.connection?.saveData || /2g$/.test(told.connection?.effectiveType ?? "")) return false;
+  if (told.connection?.saveData || /2g$/.test(told.connection?.effectiveType ?? "")) {
+    return false;
+  }
   // Nor on a machine with too little to draw a room with: a single core, or under two gigabytes (see `means` in stage.ts).
-  if ((navigator.hardwareConcurrency ?? 8) < 2 || (told.deviceMemory ?? 8) < 2) return false;
+  if ((navigator.hardwareConcurrency ?? 8) < 2 || (told.deviceMemory ?? 8) < 2) {
+    return false;
+  }
   return typeof WebGL2RenderingContext === "function";
 }
 
 if (entry && supported()) {
-  const load = () => { import(entry).catch(() => {}); };
-  if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 4000 });
-  else setTimeout(load, 500);
+  const load = () => {
+    import(entry).catch(() => {});
+  };
+  if ("requestIdleCallback" in window) {
+    requestIdleCallback(load, { timeout: 4000 });
+  } else {
+    setTimeout(load, 500);
+  }
 }

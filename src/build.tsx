@@ -44,7 +44,17 @@ const cvPdf = await renderCvPdf(cv);
 // tape the player is one that does not play, and without the tube's the monitor's button only clicks. And what
 // the visitors' book on the desk is heard by: a leaf of it going over, a pencil going over its paper, and an
 // eraser. Without those it is a quiet book.
-const ROOM_AUDIO = { music: "music", rain: "rain", switch: "switch", tape: "tape", on: "monitor-on", off: "monitor-off", page: "page", pencil: "pencil", eraser: "eraser" } as const;
+const ROOM_AUDIO = {
+  music: "music",
+  rain: "rain",
+  switch: "switch",
+  tape: "tape",
+  on: "monitor-on",
+  off: "monitor-off",
+  page: "page",
+  pencil: "pencil",
+  eraser: "eraser",
+} as const;
 // How the music goes round. It is played from its first sound, and what it plays in its first `lead` seconds is
 // its way in. From there it is `round` seconds to where it goes back to the end of them: the recording runs a
 // little past that, and what it plays there is the same as what it goes back to. Both go with the recording, and
@@ -54,19 +64,40 @@ const ROOM_MUSIC: { lead?: number; round?: number } = { lead: 6, round: 53.83176
 /** Where a recording is, to be asked for under an address that changes when it does: it is served to be kept. */
 async function kept(name: string): Promise<string | null> {
   for (const kind of ["mp3", "m4a", "ogg", "opus", "wav", "flac", "webm"]) {
-    const path = `/audio/${name}.${kind}`, file = Bun.file(`public${path}`);
-    if (await file.exists()) return `${path}?v=${Bun.hash(await file.arrayBuffer()).toString(36).slice(0, 8)}`;
+    const path = `/audio/${name}.${kind}`;
+    const file = Bun.file(`public${path}`);
+    if (await file.exists()) {
+      return `${path}?v=${Bun.hash(await file.arrayBuffer())
+        .toString(36)
+        .slice(0, 8)}`;
+    }
   }
   return null;
 }
 const music = await kept(ROOM_AUDIO.music);
-const roomAudio = { music: music === null ? null : { url: music, ...ROOM_MUSIC }, rain: await kept(ROOM_AUDIO.rain), switch: await kept(ROOM_AUDIO.switch), tape: await kept(ROOM_AUDIO.tape), tube: { on: await kept(ROOM_AUDIO.on), off: await kept(ROOM_AUDIO.off) }, paper: { page: await kept(ROOM_AUDIO.page), pencil: await kept(ROOM_AUDIO.pencil), eraser: await kept(ROOM_AUDIO.eraser) } };
+const roomAudio = {
+  music: music === null ? null : { url: music, ...ROOM_MUSIC },
+  rain: await kept(ROOM_AUDIO.rain),
+  switch: await kept(ROOM_AUDIO.switch),
+  tape: await kept(ROOM_AUDIO.tape),
+  tube: { on: await kept(ROOM_AUDIO.on), off: await kept(ROOM_AUDIO.off) },
+  paper: {
+    page: await kept(ROOM_AUDIO.page),
+    pencil: await kept(ROOM_AUDIO.pencil),
+    eraser: await kept(ROOM_AUDIO.eraser),
+  },
+};
 
 // The hand the sticky note on the room's monitor is written in: a font, kept in public/fonts, and asked for under
 // an address that changes when it does. Without it the note is written in whatever hand the visitor's machine has.
 async function hand(): Promise<string | null> {
-  const path = "/fonts/note.woff2", file = Bun.file(`public${path}`);
-  return (await file.exists()) ? `${path}?v=${Bun.hash(await file.arrayBuffer()).toString(36).slice(0, 8)}` : null;
+  const path = "/fonts/note.woff2";
+  const file = Bun.file(`public${path}`);
+  return (await file.exists())
+    ? `${path}?v=${Bun.hash(await file.arrayBuffer())
+        .toString(36)
+        .slice(0, 8)}`
+    : null;
 }
 
 // What the room's telescope shows is made beforehand from public data (`bun run sky:catalog`), and described in
@@ -74,9 +105,22 @@ async function hand(): Promise<string | null> {
 // changes when the file does. Built without it, the telescope is a telescope and nothing more.
 async function roomSky(): Promise<object | null> {
   const described = Bun.file("public/sky/sky.json");
-  if (!(await described.exists())) return null;
-  const sky = await described.json() as { files: Record<string, [name: string, bytes: number, version: string]> };
-  return { ...sky, files: Object.fromEntries(Object.entries(sky.files).map(([key, [name, , version]]) => [key, `/sky/${name}?v=${version}`])), home: siteData.sky?.home ?? "America/New_York" };
+  if (!(await described.exists())) {
+    return null;
+  }
+  const sky = (await described.json()) as {
+    files: Record<string, [name: string, bytes: number, version: string]>;
+  };
+  return {
+    ...sky,
+    files: Object.fromEntries(
+      Object.entries(sky.files).map(([key, [name, , version]]) => [
+        key,
+        `/sky/${name}?v=${version}`,
+      ]),
+    ),
+    home: siteData.sky?.home ?? "America/New_York",
+  };
 }
 
 // What the whiteboard on the room's shelf keeps count of is a log that is kept by hand, in content/elo.md: what
@@ -84,15 +128,34 @@ async function roomSky(): Promise<object | null> {
 const elo = await loadElo();
 
 // The computer in the room keeps the site's writing, links and CV in its folders, so it is built from them.
-const room = siteData.room === false ? null : await buildRoom(DIST, {
-  name: siteData.name,
-  posts: posts.map((post) => ({ title: post.title, path: `/blog/${post.slug}`, date: isoDate(post.date) })),
-  pages: [{ title: "Blog", path: "/blog" }, { title: "CV", path: "/cv" }],
-  cv: { pdf: CV_PDF_PATH, text: CV_TEXT_PATH },
-  links: siteData.links,
-  news: siteData.news.map(({ title, outlet, url }) => ({ title, outlet, url })),
-  projects: [...homeSections.postAgi.projects, ...homeSections.preAgi.projects].flatMap(({ title, url }) => (url ? [{ title, url }] : [])),
-}, roomAudio, await roomSky(), { font: await hand() }, elo?.readings.length ? elo : null);
+const room =
+  siteData.room === false
+    ? null
+    : await buildRoom(
+        DIST,
+        {
+          name: siteData.name,
+          posts: posts.map((post) => ({
+            title: post.title,
+            path: `/blog/${post.slug}`,
+            date: isoDate(post.date),
+          })),
+          pages: [
+            { title: "Blog", path: "/blog" },
+            { title: "CV", path: "/cv" },
+          ],
+          cv: { pdf: CV_PDF_PATH, text: CV_TEXT_PATH },
+          links: siteData.links,
+          news: siteData.news.map(({ title, outlet, url }) => ({ title, outlet, url })),
+          projects: [...homeSections.postAgi.projects, ...homeSections.preAgi.projects].flatMap(
+            ({ title, url }) => (url ? [{ title, url }] : []),
+          ),
+        },
+        roomAudio,
+        await roomSky(),
+        { font: await hand() },
+        elo?.readings.length ? elo : null,
+      );
 
 const written: string[] = [];
 const textPages: TextPage[] = [];
@@ -126,14 +189,19 @@ async function writePage(
     </Layout>,
   );
   // "/" -> dist/index.html, "/blog" -> dist/blog/index.html
-  const file = path === "/404" ? `${DIST}/404.html`
-    : path === "/" ? `${DIST}/index.html`
-    : `${DIST}${path}/index.html`;
+  const file =
+    path === "/404"
+      ? `${DIST}/404.html`
+      : path === "/"
+        ? `${DIST}/index.html`
+        : `${DIST}${path}/index.html`;
   // Text exports below read the page as rendered, before the gate is added.
   await Bun.write(file, `<!doctype html>\n${room ? withGate(html, room.gate) : html}\n`);
   written.push(file);
   if (!opts.noindex) {
-    if (!opts.lastmod) throw new Error(`${path}: indexable page needs a lastmod`);
+    if (!opts.lastmod) {
+      throw new Error(`${path}: indexable page needs a lastmod`);
+    }
     const url = new URL(path, siteData.url).href;
     sitemap.push({ loc: url, lastmod: opts.lastmod });
     textPages.push({ title, url, text: await pageText(html, url) });
@@ -146,9 +214,19 @@ const postModified = (p: (typeof posts)[number]) => p.updated ?? p.date;
 // The home page and the index list every post, so a new or edited post changes them too.
 const latestPost = newest(...posts.map(postModified));
 
-await writePage("/", siteData.name, siteData.description, <Home Body={home.Body} posts={posts} sections={homeSections} />, {
-  lastmod: newest(home.updated, latestPost, ...Object.values(homeSections).map((section) => section.updated)),
-});
+await writePage(
+  "/",
+  siteData.name,
+  siteData.description,
+  <Home Body={home.Body} posts={posts} sections={homeSections} />,
+  {
+    lastmod: newest(
+      home.updated,
+      latestPost,
+      ...Object.values(homeSections).map((section) => section.updated),
+    ),
+  },
+);
 await writePage("/blog", "Blog", `Writing by ${siteData.name}.`, <BlogIndex posts={posts} />, {
   lastmod: latestPost,
 });
@@ -173,32 +251,42 @@ await Bun.write(`${DIST}/llms-full.txt`, fullSiteText(textPages));
 
 // robots.txt + sitemap.xml + Atom feed
 
-await Bun.write(`${DIST}/robots.txt`,
-  `User-agent: *\nAllow: /\n\nSitemap: ${new URL("/sitemap.xml", siteData.url).href}\n`);
+await Bun.write(
+  `${DIST}/robots.txt`,
+  `User-agent: *\nAllow: /\n\nSitemap: ${new URL("/sitemap.xml", siteData.url).href}\n`,
+);
 
-await Bun.write(`${DIST}/sitemap.xml`,
+await Bun.write(
+  `${DIST}/sitemap.xml`,
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  sitemap
-    .map((u) => `  <url><loc>${u.loc}</loc><lastmod>${isoDate(u.lastmod)}</lastmod></url>`)
-    .join("\n") +
-  `\n</urlset>\n`);
+    sitemap
+      .map((u) => `  <url><loc>${u.loc}</loc><lastmod>${isoDate(u.lastmod)}</lastmod></url>`)
+      .join("\n") +
+    `\n</urlset>\n`,
+);
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-await Bun.write(`${DIST}/feed.xml`,
+await Bun.write(
+  `${DIST}/feed.xml`,
   `<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n` +
-  `  <title>${esc(siteData.name)}</title>\n` +
-  `  <link href="${siteData.url}"/>\n` +
-  `  <link rel="self" href="${new URL("/feed.xml", siteData.url).href}"/>\n` +
-  `  <id>${siteData.url}/</id>\n` +
-  `  <updated>${latestPost.toISOString()}</updated>\n` +
-  `  <author><name>${esc(siteData.name)}</name></author>\n` +
-  posts.map((p) => {
-    const href = new URL(`/blog/${p.slug}`, siteData.url).href;
-    return `  <entry>\n    <title>${esc(p.title)}</title>\n    <link href="${href}"/>\n` +
-      `    <id>${href}</id>\n    <updated>${postModified(p).toISOString()}</updated>\n` +
-      `    <summary>${esc(p.summary)}</summary>\n  </entry>`;
-  }).join("\n") +
-  `\n</feed>\n`);
+    `  <title>${esc(siteData.name)}</title>\n` +
+    `  <link href="${siteData.url}"/>\n` +
+    `  <link rel="self" href="${new URL("/feed.xml", siteData.url).href}"/>\n` +
+    `  <id>${siteData.url}/</id>\n` +
+    `  <updated>${latestPost.toISOString()}</updated>\n` +
+    `  <author><name>${esc(siteData.name)}</name></author>\n` +
+    posts
+      .map((p) => {
+        const href = new URL(`/blog/${p.slug}`, siteData.url).href;
+        return (
+          `  <entry>\n    <title>${esc(p.title)}</title>\n    <link href="${href}"/>\n` +
+          `    <id>${href}</id>\n    <updated>${postModified(p).toISOString()}</updated>\n` +
+          `    <summary>${esc(p.summary)}</summary>\n  </entry>`
+        );
+      })
+      .join("\n") +
+    `\n</feed>\n`,
+);
 
 for (const f of written) {
   console.log(`  ${f}  ${((await Bun.file(f).size) / 1024).toFixed(1)} KB`);
@@ -206,13 +294,37 @@ for (const f of written) {
 for (const f of room?.files ?? []) {
   console.log(`  ${f.path}  ${(f.size / 1024).toFixed(1)} KB`);
 }
-if (room && !roomAudio.music) console.log(`  (no public/audio/${ROOM_AUDIO.music}.*: the room's speakers will play a tune of their own)`);
-if (room && !roomAudio.rain) console.log(`  (no public/audio/${ROOM_AUDIO.rain}.*: there will be no rain to hear in the room)`);
-if (room && !roomAudio.switch) console.log(`  (no public/audio/${ROOM_AUDIO.switch}.*: the switch on the room's speakers will make no sound)`);
-if (room && !roomAudio.tape) console.log(`  (no public/audio/${ROOM_AUDIO.tape}.*: the radio-cassette player on the room's shelf will not play)`);
-for (const which of ["on", "off"] as const) {
-  if (room && !roomAudio.tube[which]) console.log(`  (no public/audio/${ROOM_AUDIO[which]}.*: the room's monitor will be switched ${which} with a click and nothing more)`);
+if (room && !roomAudio.music) {
+  console.log(
+    `  (no public/audio/${ROOM_AUDIO.music}.*: the room's speakers will play a tune of their own)`,
+  );
 }
-if (room && !elo?.readings.length) console.log("  (no readings in content/elo.md: there will be no whiteboard on the room's shelf)");
+if (room && !roomAudio.rain) {
+  console.log(
+    `  (no public/audio/${ROOM_AUDIO.rain}.*: there will be no rain to hear in the room)`,
+  );
+}
+if (room && !roomAudio.switch) {
+  console.log(
+    `  (no public/audio/${ROOM_AUDIO.switch}.*: the switch on the room's speakers will make no sound)`,
+  );
+}
+if (room && !roomAudio.tape) {
+  console.log(
+    `  (no public/audio/${ROOM_AUDIO.tape}.*: the radio-cassette player on the room's shelf will not play)`,
+  );
+}
+for (const which of ["on", "off"] as const) {
+  if (room && !roomAudio.tube[which]) {
+    console.log(
+      `  (no public/audio/${ROOM_AUDIO[which]}.*: the room's monitor will be switched ${which} with a click and nothing more)`,
+    );
+  }
+}
+if (room && !elo?.readings.length) {
+  console.log("  (no readings in content/elo.md: there will be no whiteboard on the room's shelf)");
+}
 const n = posts.length;
-console.log(`\n${written.length} pages, ${n} post${n === 1 ? "" : "s"}, latest ${isoDate(posts[0]!.date)}`);
+console.log(
+  `\n${written.length} pages, ${n} post${n === 1 ? "" : "s"}, latest ${isoDate(posts[0]!.date)}`,
+);

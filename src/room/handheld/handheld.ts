@@ -20,14 +20,20 @@ import { BUTTONS, buttonFor, bytesFor, fitted, plain, read, type Struck } from "
 const ACROSS = 1024;
 
 export function createHandheld(host: HandheldHost): Handheld {
-  const face = document.createElement("canvas"), picture = document.createElement("canvas");
+  const face = document.createElement("canvas");
+  const picture = document.createElement("canvas");
   face.setAttribute("role", "img");
   face.setAttribute("aria-label", "Slay the CLI");
-  const pen = face.getContext("2d", { alpha: false })!, copy = picture.getContext("2d", { alpha: false })!;
+  const pen = face.getContext("2d", { alpha: false })!;
+  const copy = picture.getContext("2d", { alpha: false })!;
   const saves = savesOn(shelf());
-  let size = fitted(640, 1), type: Type | null = null, printed = "", running = false;
+  let size = fitted(640, 1);
+  let type: Type | null = null;
+  let printed = "";
+  let running = false;
   // What the game has asked to be told: of keys, and of a change in how much room it has.
-  let typed: ((chunk: Uint8Array) => void) | null = null, resized: (() => void)[] = [];
+  let typed: ((chunk: Uint8Array) => void) | null = null;
+  let resized: (() => void)[] = [];
 
   const lay = () => {
     face.width = size.width;
@@ -39,7 +45,14 @@ export function createHandheld(host: HandheldHost): Handheld {
   /** Draws what the game last printed: sharp, and then smaller for the room. */
   const paint = () => {
     // A frame that is a few rows short of the screen, as the largest is, stands in the middle of it.
-    draw(pen, read(printed), size.cell, (type ??= typeFor(pen, size.cell)), 0, Math.floor((size.height - size.rows * size.cell * 2) / 2));
+    draw(
+      pen,
+      read(printed),
+      size.cell,
+      (type ??= typeFor(pen, size.cell)),
+      0,
+      Math.floor((size.height - size.rows * size.cell * 2) / 2),
+    );
     copy.imageSmoothingQuality = "high";
     copy.drawImage(face, 0, 0, picture.width, picture.height);
     face.textContent = plain(printed);
@@ -51,24 +64,38 @@ export function createHandheld(host: HandheldHost): Handheld {
     isTTY: () => true,
     cols: () => size.cols,
     rows: () => size.rows,
-    write(frame) { printed = frame; paint(); },
-    onData(heard) { typed = heard; },
-    onResize(heard) { resized.push(heard); },
+    write(frame) {
+      printed = frame;
+      paint();
+    },
+    onData(heard) {
+      typed = heard;
+    },
+    onResize(heard) {
+      resized.push(heard);
+    },
     setup() {},
     restore() {},
   };
   const send = (struck: Struck): boolean => {
     const bytes = running ? bytesFor(struck) : null;
-    if (!bytes || !typed) return false;
+    if (!bytes || !typed) {
+      return false;
+    }
     typed(bytes);
     return true;
   };
 
   return {
-    face, picture,
-    get running() { return running; },
+    face,
+    picture,
+    get running() {
+      return running;
+    },
     start() {
-      if (running) return;
+      if (running) {
+        return;
+      }
       running = true;
       typed = null;
       resized = [];
@@ -79,24 +106,39 @@ export function createHandheld(host: HandheldHost): Handheld {
       });
     },
     fit(wide, dpr) {
-      const next = fitted(wide, dpr), same = next.cols === size.cols && next.rows === size.rows;
+      const next = fitted(wide, dpr);
+      const same = next.cols === size.cols && next.rows === size.rows;
       if (next.width !== size.width || next.height !== size.height || !same) {
         size = next;
         lay();
         // Given more room or less, the game prints itself afresh to fit. Given the same room in more pixels, what
         // it last printed is drawn again.
-        if (same || !running) { if (printed) paint(); } else for (const heard of resized) heard();
+        if (same || !running) {
+          if (printed) {
+            paint();
+          }
+        } else {
+          for (const heard of resized) {
+            heard();
+          }
+        }
       }
       return { wide: size.width / dpr, tall: size.height / dpr };
     },
     key(event) {
-      if (!send(event)) return false;
+      if (!send(event)) {
+        return false;
+      }
       const button = buttonFor(event);
-      if (button) host.pressed(button);
+      if (button) {
+        host.pressed(button);
+      }
       return true;
     },
     press(button: Button) {
-      if (send(BUTTONS[button])) host.pressed(button);
+      if (send(BUTTONS[button])) {
+        host.pressed(button);
+      }
     },
   };
 }

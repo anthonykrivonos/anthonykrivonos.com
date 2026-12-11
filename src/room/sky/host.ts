@@ -5,24 +5,24 @@ export interface SkyHost {
   canvas: HTMLCanvasElement;
   gl: WebGL2RenderingContext;
   /** How large the view is, in CSS pixels, and how many of the screen's own pixels there are to each. */
-  view(): { width: number; height: number; dpr: number };
+  view: () => { width: number; height: number; dpr: number };
   /** The visitor has asked to take their eye from the telescope. */
-  leave(): void;
+  leave: () => void;
   /** Something that makes a sound has happened: the shutter has begun to open, or to close. */
-  heard(what: "open" | "close"): void;
+  heard: (what: "open" | "close") => void;
 }
 
 export interface Sky {
   /** Opens the shutter on the sky, and shows what goes with it. */
-  open(): void;
+  open: () => void;
   /** Closes it again, and says when it is shut. */
-  close(): Promise<void>;
+  close: () => Promise<void>;
   /** Draws the sky as it is at this moment of the page's clock, over the whole of the canvas. */
-  render(now: number): void;
+  render: (now: number) => void;
   /** The view has changed size. */
-  resize(): void;
+  resize: () => void;
   /** Magnifies the view, or with less than nothing draws back from it: by so many times e. Asked to draw back from as far back as it goes, it asks to leave. */
-  magnify(by: number): void;
+  magnify: (by: number) => void;
   /** Puts away whatever it has on the page. The room has been left. */
-  rest(): void;
+  rest: () => void;
 }

@@ -24,9 +24,31 @@
  * that the same shadow reaches them further on.
  */
 import {
-  AddEquation, AdditiveBlending, BufferAttribute, BufferGeometry, Color, CustomBlending, DoubleSide, LinearFilter, Matrix4, Mesh, OneFactor, OrthographicCamera, Scene,
-  ShaderMaterial, SrcColorFactor, Vector2, Vector3, Vector4, WebGLRenderTarget, ZeroFactor,
-  type Object3D, type PointLight, type SpotLight, type Texture, type WebGLRenderer,
+  AddEquation,
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  CustomBlending,
+  DoubleSide,
+  LinearFilter,
+  Matrix4,
+  Mesh,
+  OneFactor,
+  OrthographicCamera,
+  Scene,
+  ShaderMaterial,
+  SrcColorFactor,
+  Vector2,
+  Vector3,
+  Vector4,
+  WebGLRenderTarget,
+  ZeroFactor,
+  type Object3D,
+  type PointLight,
+  type SpotLight,
+  type Texture,
+  type WebGLRenderer,
 } from "three";
 import { LAMP, NOTEBOOK } from "./plan.ts";
 
@@ -51,8 +73,14 @@ const REST = [0.09, 0.1, 0.13] as const;
  * to the right, and how far down the page, for every metre its caster stands above the paper.
  */
 export const SLANT = ((): [number, number] => {
-  const middle = NOTEBOOK.onDesk(W / 2, 0), cos = Math.cos(NOTEBOOK.turn), sin = Math.sin(NOTEBOOK.turn);
-  const [dx, dy, dz] = [middle[0] - LAMP.head[0], middle[1] - LAMP.head[1], middle[2] - LAMP.head[2]];
+  const middle = NOTEBOOK.onDesk(W / 2, 0);
+  const cos = Math.cos(NOTEBOOK.turn);
+  const sin = Math.sin(NOTEBOOK.turn);
+  const [dx, dy, dz] = [
+    middle[0] - LAMP.head[0],
+    middle[1] - LAMP.head[1],
+    middle[2] - LAMP.head[2],
+  ];
   return [(dx * cos - dz * sin) / -dy, (dx * sin + dz * cos) / -dy];
 })();
 
@@ -148,14 +176,19 @@ export interface Thrown {
 }
 
 export interface Cast {
-  set(thrown: Thrown): void;
+  set: (thrown: Thrown) => void;
   /** Draws the picture of the shadow afresh, if anything that throws one has moved since it was drawn. `lamp` is what throws it, and `lava` the other light there is to see by. */
-  flush(renderer: WebGLRenderer, lamp: SpotLight, lava: PointLight): void;
+  flush: (renderer: WebGLRenderer, lamp: SpotLight, lava: PointLight) => void;
 }
 
 /** `sheets` are the shapes of the cover and of the leaves, which are bent elsewhere: here they are only looked at. */
 export function cast(group: Object3D, sheets: readonly BufferGeometry[]): Cast {
-  const mask = new WebGLRenderTarget(128, 168, { depthBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false });
+  const mask = new WebGLRenderTarget(128, 168, {
+    depthBuffer: false,
+    minFilter: LinearFilter,
+    magFilter: LinearFilter,
+    generateMipmaps: false,
+  });
   // Looked down on from above, with the top of the page at the top of the picture.
   const eye = new OrthographicCamera(REGION.left, REGION.right, -REGION.top, -REGION.bottom, 0, 2);
   eye.position.set(0, 1, 0);
@@ -163,11 +196,19 @@ export function cast(group: Object3D, sheets: readonly BufferGeometry[]): Cast {
   eye.updateMatrixWorld();
   const slant = { value: new Vector3(SLANT[0], 0, SLANT[1]) };
   // The shadow of the leaf that the others' fall on is kept apart from theirs, in a colour of its own: it does not fall on itself.
-  const flattened = (ink: [number, number, number]) => new ShaderMaterial({
-    uniforms: { uCast: slant, uInk: { value: new Vector3(...ink) } }, vertexShader: FLATTEN, fragmentShader: SOLID,
-    side: DoubleSide, depthTest: false, depthWrite: false, transparent: true, blending: AdditiveBlending,
-  });
-  const theirs = flattened([1, 0, 0]), own = flattened([0, 1, 0]);
+  const flattened = (ink: [number, number, number]) =>
+    new ShaderMaterial({
+      uniforms: { uCast: slant, uInk: { value: new Vector3(...ink) } },
+      vertexShader: FLATTEN,
+      fragmentShader: SOLID,
+      side: DoubleSide,
+      depthTest: false,
+      depthWrite: false,
+      transparent: true,
+      blending: AdditiveBlending,
+    });
+  const theirs = flattened([1, 0, 0]);
+  const own = flattened([0, 1, 0]);
   const thrown = new Scene();
   const casters = sheets.map((geometry) => {
     const mesh = new Mesh(geometry, theirs);
@@ -177,23 +218,55 @@ export function cast(group: Object3D, sheets: readonly BufferGeometry[]): Cast {
     return mesh;
   });
 
-  const across = REGION.right - REGION.left, down = REGION.bottom - REGION.top;
+  const across = REGION.right - REGION.left;
+  const down = REGION.bottom - REGION.top;
   const shared = {
-    tMask: { value: mask.texture as Texture }, tLamp: { value: null as Texture | null }, uLamp: { value: new Matrix4() },
-    uTexel: { value: new Vector2(1.6 / mask.width, 1.6 / mask.height) }, uOn: { value: 0 }, uBias: { value: new Vector2() }, uSoft: { value: 1 },
+    tMask: { value: mask.texture },
+    tLamp: { value: null as Texture | null },
+    uLamp: { value: new Matrix4() },
+    uTexel: { value: new Vector2(1.6 / mask.width, 1.6 / mask.height) },
+    uOn: { value: 0 },
+    uBias: { value: new Vector2() },
+    uSoft: { value: 1 },
     uRegion: { value: new Vector4(REGION.left, REGION.bottom, 1 / across, 1 / down) },
-    uLampAt: { value: new Vector3() }, uLampAim: { value: new Vector3() }, uLampColour: { value: new Vector3() }, uLampFall: { value: new Vector4() },
-    uLavaAt: { value: new Vector3() }, uLavaColour: { value: new Vector3() }, uLavaFall: { value: new Vector2() },
+    uLampAt: { value: new Vector3() },
+    uLampAim: { value: new Vector3() },
+    uLampColour: { value: new Vector3() },
+    uLampFall: { value: new Vector4() },
+    uLavaAt: { value: new Vector3() },
+    uLavaColour: { value: new Vector3() },
+    uLavaFall: { value: new Vector2() },
     uRest: { value: new Vector3(...REST) },
   };
   /** Something the shadow is laid on: of a shape, raised so far off it, and darkening what lies so far under it. */
   const lay = (shape: BufferGeometry, raise: number, drop: number) => {
-    const slip = new Vector2(), fill = { value: 0 }, ownToo = { value: 0 };
-    const lying = new Mesh(shape, new ShaderMaterial({
-      uniforms: { ...shared, uSlip: { value: slip }, uFill: fill, uOwn: ownToo, uDrop: { value: drop }, uRaise: { value: raise } }, vertexShader: LAID, fragmentShader: SHADOW,
-      // What it is drawn over is multiplied by it.
-      transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: ZeroFactor, blendDst: SrcColorFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
-    }));
+    const slip = new Vector2();
+    const fill = { value: 0 };
+    const ownToo = { value: 0 };
+    const lying = new Mesh(
+      shape,
+      new ShaderMaterial({
+        uniforms: {
+          ...shared,
+          uSlip: { value: slip },
+          uFill: fill,
+          uOwn: ownToo,
+          uDrop: { value: drop },
+          uRaise: { value: raise },
+        },
+        vertexShader: LAID,
+        fragmentShader: SHADOW,
+        // What it is drawn over is multiplied by it.
+        transparent: true,
+        depthWrite: false,
+        blending: CustomBlending,
+        blendEquation: AddEquation,
+        blendSrc: ZeroFactor,
+        blendDst: SrcColorFactor,
+        blendSrcAlpha: ZeroFactor,
+        blendDstAlpha: OneFactor,
+      }),
+    );
     lying.frustumCulled = false;
     lying.raycast = () => {};
     group.add(lying);
@@ -202,19 +275,44 @@ export function cast(group: Object3D, sheets: readonly BufferGeometry[]): Cast {
   /** A piece of the desk, or of paper that lies flat: from so far across the book to so far, and as long as the picture is. */
   const flat = (from: number, to: number) => {
     const shape = new BufferGeometry();
-    shape.setAttribute("position", new BufferAttribute(new Float32Array([from, 0, REGION.top, to, 0, REGION.top, from, 0, REGION.bottom, to, 0, REGION.bottom]), 3));
-    shape.setAttribute("normal", new BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+    shape.setAttribute(
+      "position",
+      new BufferAttribute(
+        new Float32Array([
+          from,
+          0,
+          REGION.top,
+          to,
+          0,
+          REGION.top,
+          from,
+          0,
+          REGION.bottom,
+          to,
+          0,
+          REGION.bottom,
+        ]),
+        3,
+      ),
+    );
+    shape.setAttribute(
+      "normal",
+      new BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3),
+    );
     shape.setIndex([0, 2, 1, 1, 2, 3]);
     return shape;
   };
   // A second skin for each leaf; the paper under them all, where it shows; and the desk beside the book, which
   // is darkened from clear of whatever is kept there.
   const skins = sheets.map((shape) => lay(shape, SKIN, 0));
-  const paper = lay(flat(0.0002, W - 0.0006), 0, 0), beside = lay(flat(W + 0.0012, REGION.right), 0, BESIDE);
+  const paper = lay(flat(0.0002, W - 0.0006), 0, 0);
+  const beside = lay(flat(W + 0.0012, REGION.right), 0, BESIDE);
   beside.lying.position.y = BESIDE;
   beside.ownToo.value = 1;
 
-  let stale = true, any = false, drawn = false;
+  let stale = true;
+  let any = false;
+  let drawn = false;
   const was = new Color();
 
   return {
@@ -253,22 +351,35 @@ export function cast(group: Object3D, sheets: readonly BufferGeometry[]): Cast {
       shared.uSoft.value = lamp.shadow.radius;
       shared.uLampAt.value.copy(lamp.position);
       shared.uLampAim.value.copy(lamp.target.position).sub(lamp.position).normalize();
-      shared.uLampColour.value.set(lamp.color.r, lamp.color.g, lamp.color.b).multiplyScalar(lamp.intensity);
-      shared.uLampFall.value.set(lamp.distance, lamp.decay, Math.cos(lamp.angle), Math.cos(lamp.angle * (1 - lamp.penumbra)));
+      shared.uLampColour.value
+        .set(lamp.color.r, lamp.color.g, lamp.color.b)
+        .multiplyScalar(lamp.intensity);
+      shared.uLampFall.value.set(
+        lamp.distance,
+        lamp.decay,
+        Math.cos(lamp.angle),
+        Math.cos(lamp.angle * (1 - lamp.penumbra)),
+      );
       shared.uLavaAt.value.copy(lava.position);
-      shared.uLavaColour.value.set(lava.color.r, lava.color.g, lava.color.b).multiplyScalar(lava.intensity);
+      shared.uLavaColour.value
+        .set(lava.color.r, lava.color.g, lava.color.b)
+        .multiplyScalar(lava.intensity);
       shared.uLavaFall.value.set(lava.distance, lava.decay);
-      if (!stale && drawn) return;
+      if (!stale && drawn) {
+        return;
+      }
       stale = false;
       shared.uOn.value = any ? 1 : 0;
-      const target = renderer.getRenderTarget(), alpha = renderer.getClearAlpha();
+      const target = renderer.getRenderTarget();
+      const alpha = renderer.getClearAlpha();
       renderer.getClearColor(was);
       renderer.setRenderTarget(mask);
       renderer.setClearColor(0x000000, 0);
       // The first time, something is drawn whether or not there is anything to draw, and then wiped out: what
       // draws it is then ready, and the first leaf to be turned does not wait for it.
       if (!drawn) {
-        const first = casters[0]!, seen = first.visible;
+        const first = casters[0]!;
+        const seen = first.visible;
         first.visible = drawn = true;
         renderer.clear();
         renderer.render(thrown, eye);

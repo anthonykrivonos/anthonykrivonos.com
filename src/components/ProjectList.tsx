@@ -19,15 +19,23 @@ export function ProjectList({ section }: { section: HomeSection }) {
                 </time>
               </div>
               <p className="project-description">
-                {project.descriptionParts.map((part, index) => part.url
-                  ? <Link key={index} href={part.url}>{part.text}</Link>
-                  : part.text)}
+                {project.descriptionParts.map((part, index) =>
+                  part.url ? (
+                    <Link key={index} href={part.url}>
+                      {part.text}
+                    </Link>
+                  ) : (
+                    part.text
+                  ),
+                )}
               </p>
             </li>
           ))}
         </ul>
       )}
-      <div className="project-notes"><Body components={mdxComponents} /></div>
+      <div className="project-notes">
+        <Body components={mdxComponents} />
+      </div>
     </>
   );
 }

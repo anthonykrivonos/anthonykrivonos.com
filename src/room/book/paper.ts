@@ -9,7 +9,7 @@ import { NOTEBOOK } from "../scene/plan.ts";
 /** A stream of numbers that is the same every time, each from 0 up to 1. */
 export function steady(seed: number) {
   let state = seed >>> 0;
-  return () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296);
+  return () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
 
 /**
@@ -17,7 +17,8 @@ export function steady(seed: number) {
  * something made of pulp. `scale` is how many pixels there are to a metre of it.
  */
 export function paper(scale: number): HTMLCanvasElement {
-  const canvas = document.createElement("canvas"), random = steady(71);
+  const canvas = document.createElement("canvas");
+  const random = steady(71);
   canvas.width = Math.round(NOTEBOOK.wide * scale);
   canvas.height = Math.round(NOTEBOOK.long * scale);
   const ctx = canvas.getContext("2d")!;
@@ -28,7 +29,8 @@ export function paper(scale: number): HTMLCanvasElement {
     ctx.fillRect(random() * canvas.width, random() * canvas.height, 1 + random() * 2, 1);
   }
   // The dots: the first of them four millimetres in from the top and from the left.
-  const pitch = 0.005 * scale, dot = Math.max(0.85, 0.00024 * scale);
+  const pitch = 0.005 * scale;
+  const dot = Math.max(0.85, 0.00024 * scale);
   ctx.fillStyle = "rgba(128, 126, 120, 0.78)";
   for (let y = 0.004 * scale; y < canvas.height - 2; y += pitch) {
     for (let x = 0.004 * scale; x < canvas.width - 2; x += pitch) {

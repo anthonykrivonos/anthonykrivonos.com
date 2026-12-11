@@ -5,8 +5,20 @@
  * room, so that the shadows of the drops crawl over the floor.
  */
 import {
-  BufferGeometry, Float32BufferAttribute, GLSL3, LinearMipmapLinearFilter, Mesh, NoBlending, OrthographicCamera, RawShaderMaterial, ShaderMaterial, Vector2,
-  WebGLRenderTarget, type IUniform, type Texture, type WebGLRenderer,
+  BufferGeometry,
+  Float32BufferAttribute,
+  GLSL3,
+  LinearMipmapLinearFilter,
+  Mesh,
+  NoBlending,
+  OrthographicCamera,
+  RawShaderMaterial,
+  ShaderMaterial,
+  Vector2,
+  WebGLRenderTarget,
+  type IUniform,
+  type Texture,
+  type WebGLRenderer,
 } from "three";
 
 /**
@@ -58,12 +70,22 @@ export interface Pane {
  * The glass. It faces +x, into the room; the sky is a picture standing `far` metres behind it, `extent` metres
  * across and up, centred on `centre` (z, y). Seen through the glass it shifts as the viewer moves, as a view does.
  */
-export function pane(view: Texture, size: [number, number], centre: [number, number], extent: [number, number], far: number): Pane {
+export function pane(
+  view: Texture,
+  size: [number, number],
+  centre: [number, number],
+  extent: [number, number],
+  far: number,
+): Pane {
   const time = { value: 0 };
   const material = new ShaderMaterial({
     uniforms: {
-      tView: { value: view }, uTime: time, uSize: { value: new Vector2(...size) },
-      uCentre: { value: new Vector2(...centre) }, uExtent: { value: new Vector2(...extent) }, uFar: { value: far },
+      tView: { value: view },
+      uTime: time,
+      uSize: { value: new Vector2(...size) },
+      uCentre: { value: new Vector2(...centre) },
+      uExtent: { value: new Vector2(...extent) },
+      uFar: { value: far },
     },
     vertexShader: `
 varying vec3 vWorld;
@@ -117,26 +139,44 @@ void main() {
 
 /** What the rain does to the moonlight on its way in: a small picture, redrawn every frame, for the light to carry. */
 export class Rainlight {
-  private target = new WebGLRenderTarget(256, 256, { depthBuffer: false, generateMipmaps: true, minFilter: LinearMipmapLinearFilter });
-  private time = { value: 0 };
-  private mesh: Mesh;
-  private camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  private readonly target = new WebGLRenderTarget(256, 256, {
+    depthBuffer: false,
+    generateMipmaps: true,
+    minFilter: LinearMipmapLinearFilter,
+  });
+  private readonly time = { value: 0 };
+  private readonly mesh: Mesh;
+  private readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
   /** `span` is how many metres of the window's wall the light's whole view covers. */
   constructor(span: number) {
     const triangle = new BufferGeometry();
-    triangle.setAttribute("position", new Float32BufferAttribute([-1, 3, 0, -1, -1, 0, 3, -1, 0], 3));
-    this.mesh = new Mesh(triangle, new RawShaderMaterial({
-      glslVersion: GLSL3, depthTest: false, depthWrite: false, blending: NoBlending,
-      uniforms: { uTime: this.time, uSpan: { value: span } },
-      vertexShader: "in vec3 position;\nout vec2 vUv;\nvoid main() {\n  vUv = position.xy * 0.5 + 0.5;\n  gl_Position = vec4(position.xy, 0.0, 1.0);\n}",
-      fragmentShader: RAINLIGHT,
-    }));
+    triangle.setAttribute(
+      "position",
+      new Float32BufferAttribute([-1, 3, 0, -1, -1, 0, 3, -1, 0], 3),
+    );
+    this.mesh = new Mesh(
+      triangle,
+      new RawShaderMaterial({
+        glslVersion: GLSL3,
+        depthTest: false,
+        depthWrite: false,
+        blending: NoBlending,
+        uniforms: { uTime: this.time, uSpan: { value: span } },
+        vertexShader:
+          "in vec3 position;\nout vec2 vUv;\nvoid main() {\n  vUv = position.xy * 0.5 + 0.5;\n  gl_Position = vec4(position.xy, 0.0, 1.0);\n}",
+        fragmentShader: RAINLIGHT,
+      }),
+    );
     this.mesh.frustumCulled = false;
   }
 
-  get texture(): Texture { return this.target.texture; }
-  get program() { return this.mesh; }
+  get texture(): Texture {
+    return this.target.texture;
+  }
+  get program() {
+    return this.mesh;
+  }
 
   render(renderer: WebGLRenderer, time: number) {
     this.time.value = time;

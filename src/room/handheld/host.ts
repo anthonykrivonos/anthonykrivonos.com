@@ -5,11 +5,11 @@ export type Button = "up" | "down" | "left" | "right" | "a" | "b" | "start" | "s
 
 export interface HandheldHost {
   /** The picture on the screen has changed. */
-  shown(): void;
+  shown: () => void;
   /** A key has been pressed that does what one of the buttons does: the button is to be seen to go down. */
-  pressed(button: Button): void;
+  pressed: (button: Button) => void;
   /** The game has been quit, and there is nothing more on the screen. */
-  quit(): void;
+  quit: () => void;
 }
 
 export interface Handheld {
@@ -24,15 +24,15 @@ export interface Handheld {
   /** Whether the game is running. It is from when it is started until it is quit. */
   readonly running: boolean;
   /** Starts the game: at its menu, with whatever run was being played kept to be gone on with. */
-  start(): void;
+  start: () => void;
   /**
    * Says how wide the screen will be seen from close to, at the most, in CSS pixels, on a display with `dpr` of
    * its own pixels to each. The game is given as many columns and rows as can be read at that size, and says
    * how wide and how tall it would have its screen be seen, which is never more than it was offered.
    */
-  fit(wide: number, dpr: number): { wide: number; tall: number };
+  fit: (wide: number, dpr: number) => { wide: number; tall: number };
   /** Takes a key that has been pressed. False if it is not one the game has any use for. */
-  key(event: KeyboardEvent): boolean;
+  key: (event: KeyboardEvent) => boolean;
   /** Presses one of the handheld's own buttons. */
-  press(button: Button): void;
+  press: (button: Button) => void;
 }

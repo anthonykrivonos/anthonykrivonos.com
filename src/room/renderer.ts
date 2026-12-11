@@ -144,32 +144,64 @@ export class ScreenRenderer {
   readonly gl: ElementGL;
   readonly maxTextureSize: number;
   lost = false;
-  private program: WebGLProgram;
-  private vao: WebGLVertexArrayObject;
-  private texture: WebGLTexture;
-  private uniforms: Record<string, WebGLUniformLocation | null> = {};
+  private readonly program: WebGLProgram;
+  private readonly vao: WebGLVertexArrayObject;
+  private readonly texture: WebGLTexture;
+  private readonly uniforms: Record<string, WebGLUniformLocation | null> = {};
   private width = 0;
   private height = 0;
 
-  constructor(private canvas: HTMLCanvasElement) {
-    const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false }) as ElementGL | null;
-    if (!gl) throw new Error("WebGL 2 is unavailable");
+  constructor(private readonly canvas: HTMLCanvasElement) {
+    const gl = canvas.getContext("webgl2", {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+    }) as ElementGL | null;
+    if (!gl) {
+      throw new Error("WebGL 2 is unavailable");
+    }
     this.gl = gl;
     this.maxTextureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
-    canvas.addEventListener("webglcontextlost", (event) => { event.preventDefault(); this.lost = true; });
+    canvas.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      this.lost = true;
+    });
 
-    const program = gl.createProgram()!;
-    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
+    const program = gl.createProgram();
+    for (const [type, source] of [
+      [gl.VERTEX_SHADER, VERTEX],
+      [gl.FRAGMENT_SHADER, FRAGMENT],
+    ] as const) {
       const shader = gl.createShader(type)!;
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? "Shader failed to compile");
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(shader) ?? "Shader failed to compile");
+      }
       gl.attachShader(program, shader);
     }
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "Program failed to link");
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program) ?? "Program failed to link");
+    }
     this.program = program;
-    for (const name of ["u_tex", "u_inv", "u_invLip", "u_res", "u_desk", "u_rect", "u_origin", "u_exact", "u_fx", "u_glass", "u_open", "u_glow", "u_gone", "u_tube"]) {
+    for (const name of [
+      "u_tex",
+      "u_inv",
+      "u_invLip",
+      "u_res",
+      "u_desk",
+      "u_rect",
+      "u_origin",
+      "u_exact",
+      "u_fx",
+      "u_glass",
+      "u_open",
+      "u_glow",
+      "u_gone",
+      "u_tube",
+    ]) {
       this.uniforms[name] = gl.getUniformLocation(program, name);
     }
     this.vao = gl.createVertexArray()!;
@@ -194,10 +226,25 @@ export class ScreenRenderer {
     if (raster.width !== this.width || raster.height !== this.height) {
       this.width = raster.width;
       this.height = raster.height;
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, raster.width, raster.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA8,
+        raster.width,
+        raster.height,
+        0,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        null,
+      );
     }
     gl.texElementSubImage2D(gl.TEXTURE_2D, 0, 0, 0, element, {
-      sx: raster.x, sy: raster.y, swidth: raster.w, sheight: raster.h, width: raster.width, height: raster.height,
+      sx: raster.x,
+      sy: raster.y,
+      swidth: raster.w,
+      sheight: raster.h,
+      width: raster.width,
+      height: raster.height,
     });
   }
 
@@ -215,7 +262,9 @@ export class ScreenRenderer {
       gl.enable(gl.BLEND);
       gl.blendEquation(gl.FUNC_ADD);
       gl.blendFunc(gl.ONE, gl.SRC_ALPHA);
-    } else gl.disable(gl.BLEND);
+    } else {
+      gl.disable(gl.BLEND);
+    }
     gl.useProgram(this.program);
     gl.bindVertexArray(this.vao);
     gl.activeTexture(gl.TEXTURE0);
@@ -230,7 +279,8 @@ export class ScreenRenderer {
    * sight would be seen to change as the monitor left it.
    */
   dusk(fx: number) {
-    const gl = this.gl, u = this.uniforms;
+    const gl = this.gl;
+    const u = this.uniforms;
     this.begin(true);
     gl.uniform1i(u.u_gone!, 1);
     gl.uniform1f(u.u_fx!, fx);
@@ -240,7 +290,8 @@ export class ScreenRenderer {
   }
 
   draw({ layout, pose, raster, dpr, fx, exact, glow, tube }: Frame) {
-    const gl = this.gl, u = this.uniforms;
+    const gl = this.gl;
+    const u = this.uniforms;
     // Texels are copied one for one only while the picture is all there, as it is.
     const copy = exact && raster.exact && tube.bright === 1 && tube.wide === 1 && tube.tall === 1;
     const perMetre = layout.desk.w / MONITOR.pictureW;
@@ -255,7 +306,11 @@ export class ScreenRenderer {
     gl.uniform1i(u.u_exact!, copy ? 1 : 0);
     gl.uniform1f(u.u_fx!, fx);
     gl.uniform2f(u.u_glass!, MONITOR.margin * perMetre, MONITOR.glassRadius * perMetre);
-    gl.uniform2f(u.u_open!, (MONITOR.margin + MONITOR.flare) * perMetre, MONITOR.openRadius * perMetre);
+    gl.uniform2f(
+      u.u_open!,
+      (MONITOR.margin + MONITOR.flare) * perMetre,
+      MONITOR.openRadius * perMetre,
+    );
     gl.uniform3f(u.u_glow!, glow[0], glow[1], glow[2]);
     gl.uniform4f(u.u_tube!, tube.wide, tube.tall, tube.bright, tube.hot);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

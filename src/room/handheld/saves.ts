@@ -5,7 +5,11 @@
  * the fight where they left it.
  */
 import type { Prefs, SaveIo } from "slay-the-cli/src/cli/io/saves";
-import { clampAscension, isCharacterId, validateSavedRun } from "slay-the-cli/src/cli/text/runlogic";
+import {
+  clampAscension,
+  isCharacterId,
+  validateSavedRun,
+} from "slay-the-cli/src/cli/text/runlogic";
 
 /** What the run and the menu are kept under. */
 export const KEPT = { run: "room.slay.save", menu: "room.slay.prefs" } as const;
@@ -15,7 +19,11 @@ export type Shelf = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 /** The browser's own storage, or null where a visitor has it switched off. */
 export function shelf(): Shelf | null {
-  try { return window.localStorage; } catch { return null; }
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -25,27 +33,52 @@ export function shelf(): Shelf | null {
  */
 export function savesOn(kept: Shelf | null): SaveIo {
   const read = (key: string): unknown => {
-    try { return JSON.parse(kept?.getItem(key) ?? "null") as unknown; } catch { return null; }
+    try {
+      return JSON.parse(kept?.getItem(key) ?? "null") as unknown;
+    } catch {
+      return null;
+    }
   };
   const write = (key: string, value: unknown) => {
-    try { kept?.setItem(key, JSON.stringify(value)); } catch { /* Full, or refused: the game goes on unsaved. */ }
+    try {
+      kept?.setItem(key, JSON.stringify(value));
+    } catch {
+      /* Full, or refused: the game goes on unsaved. */
+    }
   };
   return {
     dir: "",
     readSave: () => validateSavedRun(read(KEPT.run)),
     writeSave: (game) => write(KEPT.run, game),
     deleteSave() {
-      try { kept?.removeItem(KEPT.run); } catch { /* Then it is found again, and discarded then. */ }
+      try {
+        kept?.removeItem(KEPT.run);
+      } catch {
+        /* Then it is found again, and discarded then. */
+      }
     },
     readPrefs() {
-      const raw = read(KEPT.menu), out: Prefs = {};
-      if (typeof raw !== "object" || raw === null) return out;
+      const raw = read(KEPT.menu);
+      const out: Prefs = {};
+      if (typeof raw !== "object" || raw === null) {
+        return out;
+      }
       const { seed, character, ascension, color, vimKeys } = raw as Record<string, unknown>;
-      if (typeof seed === "string" && seed.trim().length > 0) out.seed = seed;
-      if (isCharacterId(character)) out.character = character;
-      if (ascension !== undefined) out.ascension = clampAscension(ascension);
-      if (typeof color === "boolean") out.color = color;
-      if (typeof vimKeys === "boolean") out.vimKeys = vimKeys;
+      if (typeof seed === "string" && seed.trim().length > 0) {
+        out.seed = seed;
+      }
+      if (isCharacterId(character)) {
+        out.character = character;
+      }
+      if (ascension !== undefined) {
+        out.ascension = clampAscension(ascension);
+      }
+      if (typeof color === "boolean") {
+        out.color = color;
+      }
+      if (typeof vimKeys === "boolean") {
+        out.vimKeys = vimKeys;
+      }
       return out;
     },
     writePrefs: (prefs) => write(KEPT.menu, prefs),

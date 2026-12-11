@@ -4,12 +4,18 @@
  * below turn them into materials of a given colour.
  */
 import {
-  Color, MeshPhysicalMaterial, MeshStandardMaterial, Vector2,
-  type MeshPhysicalMaterialParameters, type Texture, type WebGLRenderer,
+  Color,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  Vector2,
+  type MeshPhysicalMaterialParameters,
+  type Texture,
+  type WebGLRenderer,
 } from "three";
 import { Baker, type Recipe, type Surface } from "./bake.ts";
 
-const SURFACE = "void surface(vec2 uv, out vec3 colour, out float height, out float rough, out float shade)";
+const SURFACE =
+  "void surface(vec2 uv, out vec3 colour, out float height, out float rough, out float shade)";
 
 export const RECIPES = {
   /**
@@ -17,7 +23,11 @@ export const RECIPES = {
    * the checkerboard. Sixteen blocks, so that no board is seen twice within arm's reach.
    */
   parquet: {
-    size: 1024, tile: 1.22, relief: 0.5, colour: true, code: `
+    size: 1024,
+    tile: 1.22,
+    relief: 0.5,
+    colour: true,
+    code: `
 const float BLOCKS = 4.0, STRIPS = 5.0, BLOCK = 0.305;
 const vec2 FAR = vec2(4096.0);
 // A strip of oak. \`q\` is in metres, x along the grain. Gives how light the wood is there, and how high it stands.
@@ -56,7 +66,11 @@ ${SURFACE} {
 
   /** Furniture wood, sawn along the grain. Lightness only: the material's colour makes it walnut or pine. */
   wood: {
-    size: 512, tile: 0.8, relief: 0.14, colour: true, code: `
+    size: 512,
+    tile: 0.8,
+    relief: 0.14,
+    colour: true,
+    code: `
 ${SURFACE} {
   // The rings of the tree, cut through at a slant: bands that crowd together, spread, and swing round in arches.
   float bend = fbm(uv * vec2(1.0, 1.0), vec2(1.0, 1.0), 11.0, 2) * 13.0 + fbm(uv * vec2(2.0, 5.0), vec2(2.0, 5.0), 12.0, 3) * 2.2;
@@ -78,7 +92,10 @@ ${SURFACE} {
 
   /** Paint put on with a roller: an orange-peel stipple over a wall that is not quite flat. */
   plaster: {
-    size: 512, tile: 0.4, relief: 0.2, code: `
+    size: 512,
+    tile: 0.4,
+    relief: 0.2,
+    code: `
 ${SURFACE} {
   float stipple = fbm(uv * 90.0, vec2(90.0), 31.0, 3), sweep = fbm(uv * 5.0, vec2(5.0), 32.0, 2);
   height = 0.5 + 0.34 * stipple + 0.16 * sweep;
@@ -90,7 +107,10 @@ ${SURFACE} {
 
   /** Moulded plastic, as the cases of computers were: a fine, even tooth that takes the shine off. */
   plastic: {
-    size: 512, tile: 0.05, relief: 0.022, code: `
+    size: 512,
+    tile: 0.05,
+    relief: 0.022,
+    code: `
 ${SURFACE} {
   float tooth = fbm(uv * 120.0, vec2(120.0), 41.0, 2);
   height = 0.5 + 0.5 * tooth;
@@ -102,7 +122,11 @@ ${SURFACE} {
 
   /** Cloth in a plain weave, a thread to the millimetre: each thread rounded, rising over one and under the next. */
   fabric: {
-    size: 512, tile: 0.032, relief: 0.2, colour: true, code: `
+    size: 512,
+    tile: 0.032,
+    relief: 0.2,
+    colour: true,
+    code: `
 ${SURFACE} {
   const float N = 32.0;
   vec2 g = uv * N, c = floor(g), f = fract(g) - 0.5;
@@ -121,7 +145,10 @@ ${SURFACE} {
 
   /** Laminate: flat and hard, with the smears of hands and cloths on it and a few hairline scratches. */
   laminate: {
-    size: 512, tile: 0.6, relief: 0.03, code: `
+    size: 512,
+    tile: 0.6,
+    relief: 0.03,
+    code: `
 ${SURFACE} {
   float smear = fbm(uv * 3.0, vec2(3.0), 51.0, 4), fine = gnoise(uv * 120.0, vec2(120.0), 52.0);
   float scratch = smoothstep(0.74, 0.92, vnoise(uv * vec2(5.0, 200.0), vec2(5.0, 200.0), 53.0)) * smoothstep(0.35, 0.7, vnoise(uv * vec2(3.0, 5.0), vec2(3.0, 5.0), 54.0));
@@ -134,7 +161,10 @@ ${SURFACE} {
 
   /** Gloss paint, brushed on: the brush's tracks and the slight sag of each coat. */
   enamel: {
-    size: 512, tile: 0.3, relief: 0.07, code: `
+    size: 512,
+    tile: 0.3,
+    relief: 0.07,
+    code: `
 ${SURFACE} {
   float brush = gnoise(uv * vec2(7.0, 150.0), vec2(7.0, 150.0), 61.0) * 0.6 + gnoise(uv * vec2(18.0, 80.0), vec2(18.0, 80.0), 62.0) * 0.4;
   float sag = fbm(uv * 5.0, vec2(5.0), 63.0, 2);
@@ -147,7 +177,10 @@ ${SURFACE} {
 
   /** The pebbled rubber of a ball. */
   rubber: {
-    size: 256, tile: 0.024, relief: 0.3, code: `
+    size: 256,
+    tile: 0.024,
+    relief: 0.3,
+    code: `
 ${SURFACE} {
   // Pebbles packed shoulder to shoulder, with a groove round each.
   vec3 pebble = cells(uv * 13.0, vec2(13.0), 71.0);
@@ -161,7 +194,10 @@ ${SURFACE} {
 
   /** A sheet of printed paper that does not lie quite flat. */
   paper: {
-    size: 512, tile: 0.3, relief: 1.0, code: `
+    size: 512,
+    tile: 0.3,
+    relief: 1.0,
+    code: `
 ${SURFACE} {
   float wave = fbm(uv * 3.0, vec2(3.0), 91.0, 2), fibre = gnoise(uv * 180.0, vec2(180.0), 92.0);
   height = 0.5 + 0.45 * wave + 0.006 * fibre;
@@ -195,44 +231,84 @@ export const emboss = (heights: Texture, slope: number) => {
 /** A material with the surface called `name`. It is the costlier kind only if it asks for a lacquer or a nap. */
 function over(name: Name, options: Options): MeshStandardMaterial {
   const surface = baked[name];
-  const all: Options = { metalness: 0, normalMap: surface.normalMap, roughnessMap: surface.finish, aoMap: surface.finish, ...(surface.map ? { map: surface.map } : {}), ...options };
-  return "clearcoat" in all || "sheen" in all ? new MeshPhysicalMaterial(all) : new MeshStandardMaterial(all);
+  const all: Options = {
+    metalness: 0,
+    normalMap: surface.normalMap,
+    roughnessMap: surface.finish,
+    aoMap: surface.finish,
+    ...(surface.map ? { map: surface.map } : {}),
+    ...options,
+  };
+  return "clearcoat" in all || "sheen" in all
+    ? new MeshPhysicalMaterial(all)
+    : new MeshStandardMaterial(all);
 }
 
 /** One flat colour. For things too small or too hidden for a surface to show. */
-export const plain = (colour: number, roughness = 0.85, extra: Options = {}) => new MeshStandardMaterial({ color: colour, roughness, metalness: 0, ...extra });
+export const plain = (colour: number, roughness = 0.85, extra: Options = {}) =>
+  new MeshStandardMaterial({ color: colour, roughness, metalness: 0, ...extra });
 
 /** A surface that gives off light. `strength` above about 1 is what glows on film. */
-export const glow = (colour: number, strength: number) => new MeshStandardMaterial({ color: 0x000000, emissive: colour, emissiveIntensity: strength, roughness: 1 });
+export const glow = (colour: number, strength: number) =>
+  new MeshStandardMaterial({
+    color: 0x000000,
+    emissive: colour,
+    emissiveIntensity: strength,
+    roughness: 1,
+  });
 
-export const metal = (colour: number, roughness = 0.3, extra: Options = {}) => new MeshStandardMaterial({ color: colour, roughness, metalness: 1, ...extra });
+export const metal = (colour: number, roughness = 0.3, extra: Options = {}) =>
+  new MeshStandardMaterial({ color: colour, roughness, metalness: 1, ...extra });
 
-export const plastic = (colour: number, roughness = 0.6, extra: Options = {}) => over("plastic", { color: colour, roughness, ...extra });
+export const plastic = (colour: number, roughness = 0.6, extra: Options = {}) =>
+  over("plastic", { color: colour, roughness, ...extra });
 
 /** Wood of the colour given, under a satin lacquer. */
-export const wood = (colour: number, extra: Options = {}) => over("wood", { color: colour, roughness: 1, ...extra });
+export const wood = (colour: number, extra: Options = {}) =>
+  over("wood", { color: colour, roughness: 1, ...extra });
 
-export const plaster = (colour: number, extra: Options = {}) => over("plaster", { color: colour, roughness: 0.96, ...extra });
+export const plaster = (colour: number, extra: Options = {}) =>
+  over("plaster", { color: colour, roughness: 0.96, ...extra });
 
-export const enamel = (colour: number, roughness = 0.42, extra: Options = {}) => over("enamel", { color: colour, roughness, ...extra });
+export const enamel = (colour: number, roughness = 0.42, extra: Options = {}) =>
+  over("enamel", { color: colour, roughness, ...extra });
 
-export const laminate = (colour: number, roughness = 0.5, extra: Options = {}) => over("laminate", { color: colour, roughness, ...extra });
+export const laminate = (colour: number, roughness = 0.5, extra: Options = {}) =>
+  over("laminate", { color: colour, roughness, ...extra });
 
 /** Cloth. Its nap catches light at a glancing angle, which is most of what makes cloth look like cloth. */
 export function fabric(colour: number, extra: Options = {}) {
   const nap = new Color(colour).lerp(new Color(0xffffff), 0.35);
-  return over("fabric", { color: colour, roughness: 1, sheen: 0.7, sheenRoughness: 0.55, sheenColor: nap, ...extra });
+  return over("fabric", {
+    color: colour,
+    roughness: 1,
+    sheen: 0.7,
+    sheenRoughness: 0.55,
+    sheenColor: nap,
+    ...extra,
+  });
 }
 
 /** Rubber with a pebbled grip, printed with `picture`. */
-export const rubber = (picture: Texture, extra: Options = {}) => over("rubber", { map: picture, roughness: 0.9, normalScale: new Vector2(1.4, 1.4), ...extra });
+export const rubber = (picture: Texture, extra: Options = {}) =>
+  over("rubber", { map: picture, roughness: 0.9, normalScale: new Vector2(1.4, 1.4), ...extra });
 
 /** A printed sheet: a poster, a photograph, a label. `gloss` is 0 for newsprint and 1 for a magazine cover. */
 export const printed = (picture: Texture | null, gloss = 0.5, extra: Options = {}) =>
-  over("paper", { ...(picture ? { map: picture } : {}), roughness: 0.75 - 0.4 * gloss, aoMap: null, ...extra });
+  over("paper", {
+    ...(picture ? { map: picture } : {}),
+    roughness: 0.75 - 0.4 * gloss,
+    aoMap: null,
+    ...extra,
+  });
 
 /** A varnished floor of parquet. Varnish is a second, glassier surface over the wood. */
-export const parquet = () => over("parquet", {
-  roughness: 1, clearcoat: 0.8, clearcoatRoughness: 0.2, clearcoatRoughnessMap: baked.parquet.finish, clearcoatNormalMap: baked.parquet.normalMap,
-  clearcoatNormalScale: new Vector2(0.5, 0.5),
-}) as MeshPhysicalMaterial;
+export const parquet = () =>
+  over("parquet", {
+    roughness: 1,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.2,
+    clearcoatRoughnessMap: baked.parquet.finish,
+    clearcoatNormalMap: baked.parquet.normalMap,
+    clearcoatNormalScale: new Vector2(0.5, 0.5),
+  }) as MeshPhysicalMaterial;

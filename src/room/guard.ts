@@ -26,13 +26,26 @@ export interface ZoomEnvironment {
  * directly; it shows up as a changed device pixel ratio and a viewport narrower
  * than the window. When those are ambiguous this answers "no".
  */
-export function atDefaultZoom({ mac, brave, dpr, outerWidth, innerWidth, strict }: ZoomEnvironment): boolean {
+export function atDefaultZoom({
+  mac,
+  brave,
+  dpr,
+  outerWidth,
+  innerWidth,
+  strict,
+}: ZoomEnvironment): boolean {
   const ratio = outerWidth > 0 && innerWidth > 0 ? outerWidth / innerWidth : 1;
-  if (strict && (ratio < 0.94 || ratio > 1.06)) return false;
+  if (strict && (ratio < 0.94 || ratio > 1.06)) {
+    return false;
+  }
   // Mac displays are 1x or 2x, so any other ratio means the page is zoomed. A 2x
   // reading with a viewport half the window's width is a 1x display at 200%.
-  if (mac) return (dpr === 1 || dpr === 2) && !(dpr === 2 && ratio > 1.9 && ratio < 2.1);
-  if (brave) return false;
+  if (mac) {
+    return (dpr === 1 || dpr === 2) && !(dpr === 2 && ratio > 1.9 && ratio < 2.1);
+  }
+  if (brave) {
+    return false;
+  }
   // Elsewhere displays scale in quarter steps, and zoom narrows the viewport.
   return Math.abs(dpr * 4 - Math.round(dpr * 4)) < 0.01 && ratio < 1.06;
 }
@@ -45,7 +58,11 @@ export function drawnInSoftware(card: string): boolean {
   return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(card);
 }
 
-export interface WheelLike { ctrlKey: boolean; metaKey: boolean; deltaY: number }
+export interface WheelLike {
+  ctrlKey: boolean;
+  metaKey: boolean;
+  deltaY: number;
+}
 
 /**
  * Trackpad pinches arrive as wheel events with `ctrlKey` set although no Ctrl key
@@ -53,5 +70,10 @@ export interface WheelLike { ctrlKey: boolean; metaKey: boolean; deltaY: number 
  * so taking one over costs the visitor nothing, whatever the browser zoom.
  */
 export function isPinch(event: WheelLike, ctrlKeyDown: boolean): boolean {
-  return event.ctrlKey && !ctrlKeyDown && !event.metaKey && (Math.abs(event.deltaY) < 30 || !Number.isInteger(event.deltaY));
+  return (
+    event.ctrlKey &&
+    !ctrlKeyDown &&
+    !event.metaKey &&
+    (Math.abs(event.deltaY) < 30 || !Number.isInteger(event.deltaY))
+  );
 }

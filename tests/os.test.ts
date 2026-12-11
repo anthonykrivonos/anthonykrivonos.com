@@ -1,12 +1,23 @@
 import { describe, expect, test } from "bun:test";
 import { Command, shortName, wrap, type Launcher, type Terminal } from "../src/room/os/command.ts";
-import { OS_NAME, buildFiles, documentsUnder, fileName, pathName, walk, type Entry } from "../src/room/os/files.ts";
+import {
+  OS_NAME,
+  buildFiles,
+  documentsUnder,
+  fileName,
+  pathName,
+  walk,
+  type Entry,
+} from "../src/room/os/files.ts";
 import type { SiteFiles } from "../src/room/os/host.ts";
 import { Minefield } from "../src/room/os/minefield.ts";
 
 const SITE: SiteFiles = {
   name: "Ada Example",
-  posts: [{ title: "What: a title? With/slashes", path: "/blog/what", date: "2024-03-01" }, { title: "Second Post", path: "/blog/second", date: "2023-01-15" }],
+  posts: [
+    { title: "What: a title? With/slashes", path: "/blog/what", date: "2024-03-01" },
+    { title: "Second Post", path: "/blog/second", date: "2023-01-15" },
+  ],
   pages: [{ title: "Blog", path: "/blog" }],
   cv: { pdf: "/cv/ada.pdf", text: "/cv/ada.txt" },
   links: [{ title: "GitHub", url: "https://github.com/example" }],
@@ -21,17 +32,43 @@ describe("the computer's disks", () => {
   test("My Documents holds the site's writing, links and CV", () => {
     expect(root.children!.map((drive) => drive.name)).toEqual(["A:", "C:", "D:"]);
     const names = (entry?: Entry) => entry?.children?.map((child) => child.name);
-    expect(names(at("C:", "My Documents"))).toEqual(["Writing", "Projects", "In the News", "Links", "CV.htm", "CV.txt", "Me.bmp"]);
+    expect(names(at("C:", "My Documents"))).toEqual([
+      "Writing",
+      "Projects",
+      "In the News",
+      "Links",
+      "CV.htm",
+      "CV.txt",
+      "Me.bmp",
+    ]);
     // A title becomes a name a file could have.
-    expect(names(at("C:", "My Documents", "Writing"))).toEqual(["What a title Withslashes.htm", "Second Post.htm"]);
-    expect(at("C:", "My Documents", "Writing", "Second Post.htm")!.opens).toEqual({ page: "/blog/second" });
-    expect(at("C:", "My Documents", "Projects", "A Project.url")!.opens).toEqual({ url: "https://example.com/project" });
+    expect(names(at("C:", "My Documents", "Writing"))).toEqual([
+      "What a title Withslashes.htm",
+      "Second Post.htm",
+    ]);
+    expect(at("C:", "My Documents", "Writing", "Second Post.htm")!.opens).toEqual({
+      page: "/blog/second",
+    });
+    expect(at("C:", "My Documents", "Projects", "A Project.url")!.opens).toEqual({
+      url: "https://example.com/project",
+    });
     expect(at("C:", "My Documents", "In the News", "The Paper - A headline.url")).toBeDefined();
   });
 
   test("a site without posts, links or a CV still makes a tidy disk", () => {
-    const bare = buildFiles({ name: "Bare", posts: [], pages: [], links: [], news: [], projects: [] });
-    expect(walk(bare, ["C:", "My Documents"])!.at(-1)!.children!.map((child) => child.name)).toEqual(["Writing", "Me.bmp"]);
+    const bare = buildFiles({
+      name: "Bare",
+      posts: [],
+      pages: [],
+      links: [],
+      news: [],
+      projects: [],
+    });
+    expect(
+      walk(bare, ["C:", "My Documents"])!
+        .at(-1)!
+        .children!.map((child) => child.name),
+    ).toEqual(["Writing", "Me.bmp"]);
   });
 
   test("paths are followed without regard to case, and lead nowhere when they are wrong", () => {
@@ -62,14 +99,37 @@ describe("the computer's disks", () => {
 
 describe("the command prompt", () => {
   function prompt() {
-    const lines: string[] = [], ran: [string, string | undefined][] = [], opened: string[] = [];
+    const lines: string[] = [];
+    const ran: [string, string | undefined][] = [];
+    const opened: string[] = [];
     let closed = false;
-    const terminal: Terminal = { print: (text) => lines.push(text), clear: () => { lines.length = 0; }, close: () => { closed = true; } };
-    const launcher: Launcher = {
-      run(program, argument) { if (!["mines", "notepad", "explorer"].includes(program)) return false; ran.push([program, argument]); return true; },
-      open(entry, path) { opened.push(pathName(path)); },
+    const terminal: Terminal = {
+      print: (text) => lines.push(text),
+      clear: () => {
+        lines.length = 0;
+      },
+      close: () => {
+        closed = true;
+      },
     };
-    const command = new Command(buildFiles(SITE), terminal, launcher, () => new Date(2026, 11, 8, 18, 7));
+    const launcher: Launcher = {
+      run(program, argument) {
+        if (!["mines", "notepad", "explorer"].includes(program)) {
+          return false;
+        }
+        ran.push([program, argument]);
+        return true;
+      },
+      open(entry, path) {
+        opened.push(pathName(path));
+      },
+    };
+    const command = new Command(
+      buildFiles(SITE),
+      terminal,
+      launcher,
+      () => new Date(2026, 11, 8, 18, 7),
+    );
     return { command, lines, ran, opened, output: () => lines.join("\n"), isClosed: () => closed };
   }
 
@@ -115,7 +175,14 @@ describe("the command prompt", () => {
     const { command, lines } = prompt();
     await command.execute("type readme.txt");
     expect(lines.join("\n")).toContain("READ ME");
-    expect(Math.max(...lines.join("\n").split("\n").map((line) => line.length))).toBeLessThanOrEqual(78);
+    expect(
+      Math.max(
+        ...lines
+          .join("\n")
+          .split("\n")
+          .map((line) => line.length),
+      ),
+    ).toBeLessThanOrEqual(78);
     lines.length = 0;
     await command.execute("type nothing.txt");
     expect(lines[0]).toBe("File not found - nothing.txt");
@@ -127,7 +194,10 @@ describe("the command prompt", () => {
     const { command, ran, opened, lines, isClosed } = prompt();
     await command.execute("mines");
     await command.execute("NOTEPAD.EXE readme.txt");
-    expect(ran).toEqual([["mines", undefined], ["notepad", "readme.txt"]]);
+    expect(ran).toEqual([
+      ["mines", undefined],
+      ["notepad", "readme.txt"],
+    ]);
     await command.execute("start My Documents");
     await command.execute("readme.txt");
     expect(opened).toEqual(["C:\\My Documents", "C:\\README.TXT"]);
@@ -164,7 +234,12 @@ describe("the command prompt", () => {
 
 describe("mines", () => {
   /** A steady stream of numbers, so a game can be replayed. */
-  const steady = (seed = 1) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const steady =
+    (seed = 1) =>
+    () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
 
   test("the first square opened is never a mine, nor next to one", () => {
     for (let seed = 1; seed <= 40; seed++) {
@@ -184,11 +259,24 @@ describe("mines", () => {
     const field = new Minefield(9, 9, 10, steady(3));
     field.reveal(40);
     field.cells.forEach((cell, index) => {
-      const x = index % 9, y = Math.floor(index / 9);
+      const x = index % 9;
+      const y = Math.floor(index / 9);
       let count = 0;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const nx = x + dx, ny = y + dy;
-        if ((dx || dy) && nx >= 0 && ny >= 0 && nx < 9 && ny < 9 && field.cells[ny * 9 + nx]!.mine) count++;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (
+            (dx || dy) &&
+            nx >= 0 &&
+            ny >= 0 &&
+            nx < 9 &&
+            ny < 9 &&
+            field.cells[ny * 9 + nx]!.mine
+          ) {
+            count++;
+          }
+        }
       }
       expect(cell.around).toBe(count);
     });
@@ -197,7 +285,11 @@ describe("mines", () => {
   test("opening every safe square wins, and marks the mines", () => {
     const field = new Minefield(9, 9, 10, steady(5));
     field.reveal(0);
-    field.cells.forEach((cell, index) => { if (!cell.mine) field.reveal(index); });
+    field.cells.forEach((cell, index) => {
+      if (!cell.mine) {
+        field.reveal(index);
+      }
+    });
     expect(field.state).toBe("won");
     expect(field.flags).toBe(10);
     // Nothing more happens once the game is over.
@@ -226,9 +318,17 @@ describe("mines", () => {
     expect(field.cells[closed]!.open).toBe(false);
     field.flag(closed);
     // Mark every mine, then chord every open number: that finishes the game without a wrong step.
-    field.cells.forEach((cell, index) => { if (cell.mine) field.flag(index); });
+    field.cells.forEach((cell, index) => {
+      if (cell.mine) {
+        field.flag(index);
+      }
+    });
     for (let pass = 0; pass < 20 && field.state === "playing"; pass++) {
-      field.cells.forEach((cell, index) => { if (cell.open && cell.around) field.chord(index); });
+      field.cells.forEach((cell, index) => {
+        if (cell.open && cell.around) {
+          field.chord(index);
+        }
+      });
     }
     expect(field.state).toBe("won");
   });
@@ -250,7 +350,9 @@ describe("icons", () => {
     for (const [, name, rows] of icons) {
       const lines = rows!.split("\n");
       expect(`${name}: ${lines.length} rows`).toBe(`${name}: 16 rows`);
-      for (const line of lines) expect(`${name}: ${line}`).toMatch(/^\w+: [.kwsgbBcCyormGlt]{16}$/);
+      for (const line of lines) {
+        expect(`${name}: ${line}`).toMatch(/^\w+: [.kwsgbBcCyormGlt]{16}$/);
+      }
     }
   });
 });

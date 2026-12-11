@@ -9,7 +9,9 @@ export function BlogIndex({ posts }: { posts: Post[] }) {
         {posts.map((p) => (
           <li key={p.slug}>
             <a href={`/blog/${p.slug}`}>{p.title}</a>
-            <time className="date" dateTime={isoDate(p.date)}>{shortDate(p.date)}</time>
+            <time className="date" dateTime={isoDate(p.date)}>
+              {shortDate(p.date)}
+            </time>
             <span className="summary">{p.summary}</span>
           </li>
         ))}

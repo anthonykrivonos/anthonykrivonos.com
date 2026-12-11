@@ -3,13 +3,27 @@ import { siteData, shortDate, isoDate } from "../content.ts";
 import { Link, mdxComponents } from "../components/Link.tsx";
 import { ProjectList } from "../components/ProjectList.tsx";
 
-export function Home({ Body, posts, sections }: { Body: Body; posts: Post[]; sections: HomeSections }) {
+export function Home({
+  Body,
+  posts,
+  sections,
+}: {
+  Body: Body;
+  posts: Post[];
+  sections: HomeSections;
+}) {
   const news = [...siteData.news].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
     <>
       <figure className="portrait">
-        <img src="/img/me.webp" alt="Anthony Krivonos as a child, at a desktop computer in 2001" width={600} height={600} fetchPriority="high" />
+        <img
+          src="/img/me.webp"
+          alt="Anthony Krivonos as a child, at a desktop computer in 2001"
+          width={600}
+          height={600}
+          fetchPriority="high"
+        />
         <figcaption>Hacking MS-DOS at age 3</figcaption>
       </figure>
       <h1>{siteData.name}</h1>
@@ -20,7 +34,9 @@ export function Home({ Body, posts, sections }: { Body: Body; posts: Post[]; sec
         {posts.map((p) => (
           <li key={p.slug}>
             <a href={`/blog/${p.slug}`}>{p.title}</a>
-            <time className="date" dateTime={isoDate(p.date)}>{shortDate(p.date)}</time>
+            <time className="date" dateTime={isoDate(p.date)}>
+              {shortDate(p.date)}
+            </time>
           </li>
         ))}
       </ul>
@@ -33,7 +49,8 @@ export function Home({ Body, posts, sections }: { Body: Body; posts: Post[]; sec
               <li key={n.url}>
                 <Link href={n.url}>{n.title}</Link>
                 <span className="date">
-                  {n.outlet}, <time dateTime={n.date}>{shortDate(new Date(`${n.date}T00:00:00Z`))}</time>
+                  {n.outlet},{" "}
+                  <time dateTime={n.date}>{shortDate(new Date(`${n.date}T00:00:00Z`))}</time>
                 </span>
               </li>
             ))}

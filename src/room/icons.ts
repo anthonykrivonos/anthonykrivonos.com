@@ -5,10 +5,21 @@
  */
 
 const PALETTE: Record<string, string> = {
-  k: "#000000", w: "#ffffff", s: "#c0c0c0", g: "#808080",
-  b: "#000080", B: "#0000ff", c: "#008080", C: "#00ffff",
-  y: "#ffff00", o: "#808000", r: "#ff0000", m: "#800080",
-  G: "#008000", l: "#00ff00", t: "#ffcc66",
+  k: "#000000",
+  w: "#ffffff",
+  s: "#c0c0c0",
+  g: "#808080",
+  b: "#000080",
+  B: "#0000ff",
+  c: "#008080",
+  C: "#00ffff",
+  y: "#ffff00",
+  o: "#808000",
+  r: "#ff0000",
+  m: "#800080",
+  G: "#008000",
+  l: "#00ff00",
+  t: "#ffcc66",
 };
 
 const ART = {
@@ -616,15 +627,21 @@ const cache = new Map<IconName, string>();
 /** SVG markup for an icon; horizontal runs of one colour become a single rectangle. */
 export function icon(name: IconName): string {
   const cached = cache.get(name);
-  if (cached) return cached;
+  if (cached) {
+    return cached;
+  }
   const rows = ART[name].trim().split("\n");
   let rects = "";
   rows.forEach((row, y) => {
     for (let x = 0; x < row.length;) {
       const colour = PALETTE[row[x]!];
       let end = x + 1;
-      while (end < row.length && row[end] === row[x]) end++;
-      if (colour) rects += `<rect x="${x}" y="${y}" width="${end - x}" height="1" fill="${colour}"/>`;
+      while (end < row.length && row[end] === row[x]) {
+        end++;
+      }
+      if (colour) {
+        rects += `<rect x="${x}" y="${y}" width="${end - x}" height="1" fill="${colour}"/>`;
+      }
       x = end;
     }
   });

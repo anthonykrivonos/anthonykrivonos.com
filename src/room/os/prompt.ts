@@ -7,8 +7,13 @@ export function prompt(os: Os) {
   const win = os.windows.open({ title: "Command Prompt", icon: "prompt", width: 640, height: 392 });
   const screen = el("div", "rm-console rm-bars");
   const output = el("div");
-  const line = el("div", "rm-console-line", `<span></span><input spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command">`);
-  const lead = line.querySelector("span")!, input = line.querySelector("input")!;
+  const line = el(
+    "div",
+    "rm-console-line",
+    `<span></span><input spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command">`,
+  );
+  const lead = line.querySelector("span")!;
+  const input = line.querySelector("input")!;
   screen.append(output, line);
   win.body.append(screen);
 
@@ -16,7 +21,11 @@ export function prompt(os: Os) {
     output.append(document.createTextNode(`${text}\n`));
     screen.scrollTop = screen.scrollHeight;
   };
-  const command = new Command(os.root, { print, clear: () => output.replaceChildren(), close: () => win.close() }, { run: os.run, open: os.open });
+  const command = new Command(
+    os.root,
+    { print, clear: () => output.replaceChildren(), close: () => win.close() },
+    { run: os.run, open: os.open },
+  );
   const typed: string[] = [];
   let recalled = 0;
 
@@ -30,24 +39,34 @@ export function prompt(os: Os) {
       input.value = typed[recalled] ?? "";
       return;
     }
-    if (event.key !== "Enter") return;
+    if (event.key !== "Enter") {
+      return;
+    }
     const entered = input.value;
     input.value = "";
     print(`${command.prompt}${entered}`);
-    if (entered.trim()) typed.push(entered);
+    if (entered.trim()) {
+      typed.push(entered);
+    }
     recalled = typed.length;
     // Nothing more can be typed until the command has finished, as at a real prompt.
     line.hidden = true;
     await command.execute(entered);
-    if (entered.trim()) print("");
+    if (entered.trim()) {
+      print("");
+    }
     lead.textContent = command.prompt;
     line.hidden = false;
-    if (win.el.isConnected && os.windows.active === win) input.focus({ preventScroll: true });
+    if (win.el.isConnected && os.windows.active === win) {
+      input.focus({ preventScroll: true });
+    }
     screen.scrollTop = screen.scrollHeight;
   });
   // A click anywhere puts the keyboard back on the line, unless it was the end of a selection.
   screen.addEventListener("click", () => {
-    if (getSelection()?.isCollapsed !== false) input.focus({ preventScroll: true });
+    if (getSelection()?.isCollapsed !== false) {
+      input.focus({ preventScroll: true });
+    }
   });
   input.focus({ preventScroll: true });
   return win;

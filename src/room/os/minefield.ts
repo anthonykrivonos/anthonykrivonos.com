@@ -17,18 +17,35 @@ export class Minefield {
   struck = -1;
 
   /** `random` returns numbers from 0 up to, but not including, 1. */
-  constructor(readonly width: number, readonly height: number, readonly mines: number, private random: () => number = Math.random) {
-    this.cells = Array.from({ length: width * height }, () => ({ mine: false, open: false, flag: false, around: 0 }));
+  constructor(
+    readonly width: number,
+    readonly height: number,
+    readonly mines: number,
+    private readonly random: () => number = Math.random,
+  ) {
+    this.cells = Array.from({ length: width * height }, () => ({
+      mine: false,
+      open: false,
+      flag: false,
+      around: 0,
+    }));
   }
 
-  get flags() { return this.cells.filter((cell) => cell.flag).length; }
+  get flags() {
+    return this.cells.filter((cell) => cell.flag).length;
+  }
 
   private neighbours(index: number): number[] {
-    const x = index % this.width, y = Math.floor(index / this.width), found: number[] = [];
+    const x = index % this.width;
+    const y = Math.floor(index / this.width);
+    const found: number[] = [];
     for (let dy = -1; dy <= 1; dy++) {
       for (let dx = -1; dx <= 1; dx++) {
-        const nx = x + dx, ny = y + dy;
-        if ((dx || dy) && nx >= 0 && ny >= 0 && nx < this.width && ny < this.height) found.push(ny * this.width + nx);
+        const nx = x + dx;
+        const ny = y + dy;
+        if ((dx || dy) && nx >= 0 && ny >= 0 && nx < this.width && ny < this.height) {
+          found.push(ny * this.width + nx);
+        }
       }
     }
     return found;
@@ -42,59 +59,84 @@ export class Minefield {
       const [index] = free.splice(Math.floor(this.random() * free.length), 1);
       this.cells[index!]!.mine = true;
     }
-    this.cells.forEach((cell, index) => { cell.around = this.neighbours(index).filter((n) => this.cells[n]!.mine).length; });
+    this.cells.forEach((cell, index) => {
+      cell.around = this.neighbours(index).filter((n) => this.cells[n]!.mine).length;
+    });
   }
 
   private finish() {
     if (this.cells.every((cell) => cell.mine || cell.open)) {
       this.state = "won";
-      for (const cell of this.cells) if (cell.mine) cell.flag = true;
+      for (const cell of this.cells) {
+        if (cell.mine) {
+          cell.flag = true;
+        }
+      }
     }
   }
 
   private dig(index: number) {
     const queue = [index];
     while (queue.length) {
-      const at = queue.pop()!, cell = this.cells[at]!;
-      if (cell.open || cell.flag) continue;
+      const at = queue.pop()!;
+      const cell = this.cells[at]!;
+      if (cell.open || cell.flag) {
+        continue;
+      }
       cell.open = true;
       if (cell.mine) {
         this.state = "lost";
         this.struck = at;
         return;
       }
-      if (cell.around === 0) queue.push(...this.neighbours(at));
+      if (cell.around === 0) {
+        queue.push(...this.neighbours(at));
+      }
     }
   }
 
   /** Opens a cell. Opening an empty one opens everything empty around it. */
   reveal(index: number) {
     const cell = this.cells[index];
-    if (!cell || cell.open || cell.flag || this.state === "won" || this.state === "lost") return;
+    if (!cell || cell.open || cell.flag || this.state === "won" || this.state === "lost") {
+      return;
+    }
     if (this.state === "ready") {
       this.lay(index);
       this.state = "playing";
     }
     this.dig(index);
-    if (this.state === "playing") this.finish();
+    if (this.state === "playing") {
+      this.finish();
+    }
   }
 
   /** Marks a closed cell as a mine, or takes the mark off. */
   flag(index: number) {
     const cell = this.cells[index];
-    if (!cell || cell.open || this.state === "won" || this.state === "lost") return;
+    if (!cell || cell.open || this.state === "won" || this.state === "lost") {
+      return;
+    }
     cell.flag = !cell.flag;
   }
 
   /** On an open number with that many flags around it, opens the rest of the cells around it. */
   chord(index: number) {
     const cell = this.cells[index];
-    if (!cell?.open || this.state !== "playing") return;
-    const around = this.neighbours(index);
-    if (around.filter((n) => this.cells[n]!.flag).length !== cell.around) return;
-    for (const n of around) {
-      if (this.state === "playing") this.dig(n);
+    if (!cell?.open || this.state !== "playing") {
+      return;
     }
-    if (this.state === "playing") this.finish();
+    const around = this.neighbours(index);
+    if (around.filter((n) => this.cells[n]!.flag).length !== cell.around) {
+      return;
+    }
+    for (const n of around) {
+      if (this.state === "playing") {
+        this.dig(n);
+      }
+    }
+    if (this.state === "playing") {
+      this.finish();
+    }
   }
 }

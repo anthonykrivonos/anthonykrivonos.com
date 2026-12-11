@@ -25,13 +25,17 @@ export function folder(path: string): Vault {
   const tagOf = (body: string) => Bun.hash(body).toString(36);
   return {
     async read(page) {
-      if (!(await file(page).exists())) return null;
+      if (!(await file(page).exists())) {
+        return null;
+      }
       const body = await file(page).text();
       return { body, tag: tagOf(body) };
     },
     async write(page, body, tag) {
       const now = (await file(page).exists()) ? tagOf(await file(page).text()) : null;
-      if (now !== tag) return false;
+      if (now !== tag) {
+        return false;
+      }
       await mkdir(path, { recursive: true });
       await Bun.write(file(page), body);
       return true;
@@ -41,28 +45,56 @@ export function folder(path: string): Vault {
 
 if (import.meta.main) {
   const [first, ...rest] = process.argv.slice(2);
-  const key = process.env.BOOK_ADMIN_KEY, at = `${(process.env.BOOK_URL ?? site.url).replace(/\/+$/, "")}/api/book`;
+  const key = process.env.BOOK_ADMIN_KEY;
+  const at = `${(process.env.BOOK_URL ?? site.url).replace(/\/+$/, "")}/api/book`;
   if (!key) {
-    console.error("BOOK_ADMIN_KEY is not set: it is the key the site was given, and without it the book says nothing of who wrote in it.");
+    console.error(
+      "BOOK_ADMIN_KEY is not set: it is the key the site was given, and without it the book says nothing of who wrote in it.",
+    );
     process.exit(1);
   }
   const when = (time: number) => new Date(time).toISOString().replace("T", " ").slice(0, 16);
   if (first === "wipe") {
     const [page, mark] = rest;
-    if (page === undefined || !mark) { console.error("Which page, and whose mark?  bun scripts/book.ts wipe <page> <mark>"); process.exit(1); }
-    const response = await fetch(at, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ admin: key, id: mark, page: Number(page), wipe: true }) });
-    console.log(response.ok ? `Wiped ${mark} off page ${page}.` : `It would not: ${response.status} ${await response.text()}`);
+    if (page === undefined || !mark) {
+      console.error("Which page, and whose mark?  bun scripts/book.ts wipe <page> <mark>");
+      process.exit(1);
+    }
+    const response = await fetch(at, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ admin: key, id: mark, page: Number(page), wipe: true }),
+    });
+    console.log(
+      response.ok
+        ? `Wiped ${mark} off page ${page}.`
+        : `It would not: ${response.status} ${await response.text()}`,
+    );
     process.exit(response.ok ? 0 : 1);
   }
-  const pages = first === undefined ? Array.from({ length: PAGES }, (_, page) => page) : [Number(first)];
+  const pages =
+    first === undefined ? Array.from({ length: PAGES }, (_, page) => page) : [Number(first)];
   for (const page of pages) {
-    const response = await fetch(`${at}?page=${page}`, { headers: { authorization: `Bearer ${key}` } });
-    if (!response.ok) { console.error(`Page ${page}: ${response.status} ${await response.text()}`); process.exit(1); }
-    const { entries, full } = (await response.json()) as { entries: Omit<Held, "lock">[]; full: boolean };
-    console.log(`Page ${page}: ${entries.length} hand${entries.length === 1 ? "" : "s"}${full ? ", and full" : ""}`);
+    const response = await fetch(`${at}?page=${page}`, {
+      headers: { authorization: `Bearer ${key}` },
+    });
+    if (!response.ok) {
+      console.error(`Page ${page}: ${response.status} ${await response.text()}`);
+      process.exit(1);
+    }
+    const { entries, full } = (await response.json()) as {
+      entries: Omit<Held, "lock">[];
+      full: boolean;
+    };
+    console.log(
+      `Page ${page}: ${entries.length} hand${entries.length === 1 ? "" : "s"}${full ? ", and full" : ""}`,
+    );
     for (const entry of entries) {
-      const lines = entry.ops.filter((op) => op.t === "p").length, rubbings = entry.ops.length - lines;
-      console.log(`  ${entry.id}  ${when(entry.at)} to ${when(entry.seen)}  ${String(lines).padStart(4)} lines ${String(rubbings).padStart(3)} rubbings  from ${entry.ips.join(", ") || "nowhere"}`);
+      const lines = entry.ops.filter((op) => op.t === "p").length;
+      const rubbings = entry.ops.length - lines;
+      console.log(
+        `  ${entry.id}  ${when(entry.at)} to ${when(entry.seen)}  ${String(lines).padStart(4)} lines ${String(rubbings).padStart(3)} rubbings  from ${entry.ips.join(", ") || "nowhere"}`,
+      );
     }
   }
 }

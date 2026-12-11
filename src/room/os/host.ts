@@ -12,25 +12,25 @@ export interface Host {
   /** How the desktop is laid out for the present viewport. */
   readonly layout: DeskLayout;
   /** Maps points of the viewport to desktop pixels, for as long as the camera stays where it is now. */
-  locator(): (clientX: number, clientY: number) => { x: number; y: number };
+  locator: () => (clientX: number, clientY: number) => { x: number; y: number };
   /** Moves the browser window. It stays on the screen and on whole device pixels. */
-  moveBrowser(x: number, y: number): void;
+  moveBrowser: (x: number, y: number) => void;
   /** Zooms in until the page fills the viewport again. */
-  toPage(): void;
+  toPage: () => void;
   /** Swaps in another page of this site, wherever the page happens to be. */
-  showPage(next: Document): void;
+  showPage: (next: Document) => void;
   /** How brightly the screen shines on the room: 1 when it is on, 0 when the computer is off. */
-  shine(level: number): void;
+  shine: (level: number) => void;
 }
 
 /** What the stage asks of the software. */
 export interface Software {
   /** The desktop has been laid out afresh, or the page in the browser has changed. */
-  refresh(): void;
+  refresh: () => void;
   /** Makes sure the page can be seen: screen on, browser open and in front, nothing over it. */
-  present(): void;
+  present: () => void;
   /** Closes whatever is open on top, such as a menu. False if there was nothing to close. */
-  dismiss(): boolean;
+  dismiss: () => boolean;
 }
 
 /** The site's own content, written into the bundle when the site is built. It fills the computer's folders and menus. */

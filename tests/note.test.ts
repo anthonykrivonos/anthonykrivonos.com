@@ -19,9 +19,20 @@ function store() {
   const kept = new Map<string, string>();
   const said = asked((_url, init) => {
     const [verb, key, ...rest] = JSON.parse(String(init!.body)) as string[];
-    if (verb === "GET") return { result: kept.get(key!) ?? null };
-    if (verb === "INCR") { kept.set(key!, String(Number(kept.get(key!) ?? 0) + 1)); return { result: Number(kept.get(key!)) }; }
-    if (verb === "SET") { if (rest.includes("NX") && kept.has(key!)) return { result: null }; kept.set(key!, String(rest[0])); return { result: "OK" }; }
+    if (verb === "GET") {
+      return { result: kept.get(key!) ?? null };
+    }
+    if (verb === "INCR") {
+      kept.set(key!, String(Number(kept.get(key!) ?? 0) + 1));
+      return { result: Number(kept.get(key!)) };
+    }
+    if (verb === "SET") {
+      if (rest.includes("NX") && kept.has(key!)) {
+        return { result: null };
+      }
+      kept.set(key!, String(rest[0]));
+      return { result: "OK" };
+    }
     return undefined;
   });
   return { ...said, kept };
@@ -39,18 +50,44 @@ describe("what is written on the sticky note", () => {
 
   test("each number that is known has a line, and a smaller one under it that says what it counts", () => {
     const both = jotted(today, { commits: 92, visitors: 12849 });
-    expect(both.map((line) => line.text)).toEqual(["Thu, Dec 10", "92 commits", "this week", "12,849 visitors", "so far"]);
+    expect(both.map((line) => line.text)).toEqual([
+      "Thu, Dec 10",
+      "92 commits",
+      "this week",
+      "12,849 visitors",
+      "so far",
+    ]);
     // They go down the note in the order they are read, none off the bottom of it, and the labels smaller than what they label.
-    for (let i = 1; i < both.length; i++) expect(both[i]!.at).toBeGreaterThan(both[i - 1]!.at);
+    for (let i = 1; i < both.length; i++) {
+      expect(both[i]!.at).toBeGreaterThan(both[i - 1]!.at);
+    }
     expect(both[both.length - 1]!.at).toBeLessThan(0.9);
     expect(both[2]!.size).toBeLessThan(both[1]!.size);
-    expect(jotted(today, { commits: 1, visitors: 1 }).map((line) => line.text)).toEqual(["Thu, Dec 10", "1 commit", "this week", "1 visitor", "so far"]);
+    expect(jotted(today, { commits: 1, visitors: 1 }).map((line) => line.text)).toEqual([
+      "Thu, Dec 10",
+      "1 commit",
+      "this week",
+      "1 visitor",
+      "so far",
+    ]);
   });
 
   test("what is not known is left off, and a week with nothing in it is said to have had nothing", () => {
-    expect(jotted(today, { commits: 7, visitors: null }).map((line) => line.text)).toEqual(["Thu, Dec 10", "7 commits", "this week"]);
-    expect(jotted(today, { commits: null, visitors: 40 }).map((line) => line.text)).toEqual(["Thu, Dec 10", "40 visitors", "so far"]);
-    expect(jotted(today, { commits: 0 }).map((line) => line.text)).toEqual(["Thu, Dec 10", "0 commits", "this week"]);
+    expect(jotted(today, { commits: 7, visitors: null }).map((line) => line.text)).toEqual([
+      "Thu, Dec 10",
+      "7 commits",
+      "this week",
+    ]);
+    expect(jotted(today, { commits: null, visitors: 40 }).map((line) => line.text)).toEqual([
+      "Thu, Dec 10",
+      "40 visitors",
+      "so far",
+    ]);
+    expect(jotted(today, { commits: 0 }).map((line) => line.text)).toEqual([
+      "Thu, Dec 10",
+      "0 commits",
+      "this week",
+    ]);
     // Nobody having come is nothing to write down: it means only that nobody is counting.
     expect(jotted(today, { visitors: 0 }).map((line) => line.text)).toEqual(["Thu, Dec 10"]);
   });
@@ -60,7 +97,9 @@ describe("the numbers on it", () => {
   beforeEach(forget);
 
   test("who to ask GitHub about is read from the site's own link to them there", () => {
-    expect(loginOf([{ url: "https://linkedin.com/in/someone" }, { url: "https://github.com/some-one" }])).toBe("some-one");
+    expect(
+      loginOf([{ url: "https://linkedin.com/in/someone" }, { url: "https://github.com/some-one" }]),
+    ).toBe("some-one");
     expect(loginOf([{ url: "https://github.com/someone/" }])).toBe("someone");
     expect(loginOf([{ url: "https://github.com/someone/a-repository" }])).toBeNull();
     expect(loginOf([])).toBeNull();
@@ -77,16 +116,37 @@ describe("the numbers on it", () => {
   });
 
   test("with one, they are what GitHub counts as contributed, in public and in private", async () => {
-    const { ask, calls } = asked((url) => (url.endsWith("/graphql") ? { data: { user: { contributionsCollection: { totalCommitContributions: 52, restrictedContributionsCount: 38 } } } } : undefined));
+    const { ask, calls } = asked((url) =>
+      url.endsWith("/graphql")
+        ? {
+            data: {
+              user: {
+                contributionsCollection: {
+                  totalCommitContributions: 52,
+                  restrictedContributionsCount: 38,
+                },
+              },
+            },
+          }
+        : undefined,
+    );
     expect(await commits("someone", { GITHUB_TOKEN: "secret" }, ask, NOW)).toBe(90);
     expect(calls).toHaveLength(1);
     expect(new Headers(calls[0]!.init!.headers).get("authorization")).toBe("Bearer secret");
-    const sent = JSON.parse(String(calls[0]!.init!.body)) as { variables: { login: string; from: string; to: string } };
-    expect(sent.variables).toEqual({ login: "someone", from: "2026-12-03T17:30:00.000Z", to: "2026-12-10T17:30:00.000Z" });
+    const sent = JSON.parse(String(calls[0]!.init!.body)) as {
+      variables: { login: string; from: string; to: string };
+    };
+    expect(sent.variables).toEqual({
+      login: "someone",
+      from: "2026-12-03T17:30:00.000Z",
+      to: "2026-12-10T17:30:00.000Z",
+    });
   });
 
   test("a token GitHub will not take falls back on what is public, and an answer is not asked for twice in a quarter of an hour", async () => {
-    const { ask, calls } = asked((url) => (url.endsWith("/graphql") ? undefined : { total_count: 12 }));
+    const { ask, calls } = asked((url) =>
+      url.endsWith("/graphql") ? undefined : { total_count: 12 },
+    );
     expect(await commits("someone", { GITHUB_TOKEN: "stale" }, ask, NOW)).toBe(12);
     expect(calls).toHaveLength(2);
     expect(await commits("someone", { GITHUB_TOKEN: "stale" }, ask, NOW + 60_000)).toBe(12);
@@ -108,7 +168,16 @@ describe("the numbers on it", () => {
     // And when it has never said, nothing is known.
     forget();
     expect(await commits("someone", {}, ask, NOW)).toBeNull();
-    expect(await commits("someone", {}, async () => { throw new Error("no network"); }, NOW + 20 * 60_000)).toBeNull();
+    expect(
+      await commits(
+        "someone",
+        {},
+        async () => {
+          throw new Error("no network");
+        },
+        NOW + 20 * 60_000,
+      ),
+    ).toBeNull();
   });
 
   test("visitors are not counted where there is nowhere to keep count", async () => {
@@ -125,13 +194,22 @@ describe("the numbers on it", () => {
     const { ask, calls, kept } = store();
     expect(await visitors(KEPT, ask)).toBe(0);
     expect(await welcome("203.0.113.7", "Mozilla/5.0 (Macintosh)", KEPT, ask, NOW)).toBe(1);
-    expect(await welcome("203.0.113.7", "Mozilla/5.0 (Macintosh)", KEPT, ask, NOW + 3600_000)).toBe(1);
+    expect(await welcome("203.0.113.7", "Mozilla/5.0 (Macintosh)", KEPT, ask, NOW + 3600_000)).toBe(
+      1,
+    );
     expect(await welcome("198.51.100.2", "Mozilla/5.0 (iPhone)", KEPT, ask, NOW)).toBe(2);
-    for (const machine of ["Googlebot/2.1 (+http://www.google.com/bot.html)", "curl/8.4.0", "Mozilla/5.0 HeadlessChrome/140", ""]) {
+    for (const machine of [
+      "Googlebot/2.1 (+http://www.google.com/bot.html)",
+      "curl/8.4.0",
+      "Mozilla/5.0 HeadlessChrome/140",
+      "",
+    ]) {
       expect(await welcome("192.0.2.9", machine, KEPT, ask, NOW)).toBe(2);
     }
     // The next day the same address is someone again.
-    expect(await welcome("203.0.113.7", "Mozilla/5.0 (Macintosh)", KEPT, ask, NOW + 24 * 3600_000)).toBe(3);
+    expect(
+      await welcome("203.0.113.7", "Mozilla/5.0 (Macintosh)", KEPT, ask, NOW + 24 * 3600_000),
+    ).toBe(3);
     expect(await visitors(KEPT, ask)).toBe(3);
     // The store is spoken to with its key, and is never told an address: only a mark made from one, which says nothing of it.
     for (const { url, init } of calls) {
@@ -139,26 +217,52 @@ describe("the numbers on it", () => {
       expect(new Headers(init!.headers).get("authorization")).toBe("Bearer key");
       expect(String(init!.body)).not.toContain("203.0.113.7");
     }
-    expect([...kept.keys()].filter((key) => key.startsWith("site:seen:")).every((key) => /^site:seen:[0-9a-f]{24}$/.test(key))).toBe(true);
+    expect(
+      [...kept.keys()]
+        .filter((key) => key.startsWith("site:seen:"))
+        .every((key) => /^site:seen:[0-9a-f]{24}$/.test(key)),
+    ).toBe(true);
   });
 
   test("the site's one function says both numbers when asked, and counts a visitor when told of one", async () => {
     const { ask, kept } = store();
     kept.set("site:visitors", "41");
-    const both = asked((url, init) => (url === "https://store.example" ? undefined : { total_count: 9 }));
-    const all = async (url: string, init?: RequestInit) => (url === "https://store.example" ? ask(url, init) : both.ask(url, init));
+    const both = asked((url, init) =>
+      url === "https://store.example" ? undefined : { total_count: 9 },
+    );
+    const all = async (url: string, init?: RequestInit) =>
+      url === "https://store.example" ? ask(url, init) : both.ask(url, init);
     const said = await answer(new Request("https://site.example/api/note"), "someone", KEPT, all);
     expect(said.status).toBe(200);
     expect(await said.json()).toEqual({ commits: 9, visitors: 41 });
     // What is said may be kept a while by whatever is between, since neither number changes fast.
     expect(said.headers.get("cache-control")).toContain("s-maxage=600");
-    const told = await answer(new Request("https://site.example/api/note", { method: "POST", headers: { "user-agent": "Mozilla/5.0", "x-forwarded-for": "203.0.113.7, 10.0.0.1" } }), "someone", KEPT, all);
+    const told = await answer(
+      new Request("https://site.example/api/note", {
+        method: "POST",
+        headers: { "user-agent": "Mozilla/5.0", "x-forwarded-for": "203.0.113.7, 10.0.0.1" },
+      }),
+      "someone",
+      KEPT,
+      all,
+    );
     expect(await told.json()).toEqual({ visitors: 42 });
     expect(told.headers.get("cache-control")).toBe("no-store");
-    expect((await answer(new Request("https://site.example/api/note", { method: "DELETE" }), "someone", KEPT, all)).status).toBe(405);
+    expect(
+      (
+        await answer(
+          new Request("https://site.example/api/note", { method: "DELETE" }),
+          "someone",
+          KEPT,
+          all,
+        )
+      ).status,
+    ).toBe(405);
     // Told nothing, and with nobody to ask about, it still answers.
     forget();
-    expect(await (await answer(new Request("https://site.example/api/note"), null, {}, both.ask)).json()).toEqual({ commits: null, visitors: null });
+    expect(
+      await (await answer(new Request("https://site.example/api/note"), null, {}, both.ask)).json(),
+    ).toEqual({ commits: null, visitors: null });
   });
 });
 

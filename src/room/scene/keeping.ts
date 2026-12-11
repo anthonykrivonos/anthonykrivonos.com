@@ -21,7 +21,9 @@ const PAUSE = 1000;
  * Frames are judged so many at a time: or as many as were drawn in so many milliseconds, if that is fewer, but
  * never fewer than a handful. A machine that is drawing five frames a second is not kept waiting for forty.
  */
-const LOT = 40, WAITED = 1500, HANDFUL = 6;
+const LOT = 40;
+const WAITED = 1500;
+const HANDFUL = 6;
 /**
  * It is failing if more than this share of a lot were slow, which is as many as make a room stutter: and failing
  * badly, and gives up two steps at once, if a frame took it twice as long as a slow one does. It can afford to
@@ -29,14 +31,17 @@ const LOT = 40, WAITED = 1500, HANDFUL = 6;
  */
 const FAILING = 0.3;
 /** It has something to spare if no more than one frame of a lot was slow, for this many lots running. */
-const SPARE = 1, STEADY_FOR = 15;
+const SPARE = 1;
+const STEADY_FOR = 15;
 /**
  * A step that has been given back is on trial for this many lots, and is taken away again if more than this
  * share of one of them is slow: fewer than would be failing, since before it was given back there were none.
  */
-const TRIAL = 6, DOUBTED = 0.2;
+const TRIAL = 6;
+const DOUBTED = 0.2;
 /** A step that did not stand its trial is not offered again for this many seconds: and for this many times as long, each time it happens again. */
-const RUED = 300, LONGER = 4;
+const RUED = 300;
+const LONGER = 4;
 
 export class Keeping {
   /** How much has been given up: nothing at 0, and one thing more at each step after it. */
@@ -51,10 +56,13 @@ export class Keeping {
   /** How many lots of its trial a step that was given back has left; and of each step, when it may next be offered, and how long it is next put off for. */
   private proving = 0;
   private barred: number[];
-  private rued: number[];
+  private readonly rued: number[];
 
   /** There are `steps` steps. `best` is the least that is ever given up: where it starts, and the most it is ever given back. */
-  constructor(private steps: number, private best = 0) {
+  constructor(
+    private readonly steps: number,
+    private readonly best = 0,
+  ) {
     this.step = best;
     this.barred = Array.from({ length: steps }, () => -Infinity);
     this.rued = Array.from({ length: steps }, () => RUED);
@@ -66,7 +74,8 @@ export class Keeping {
    * frame that takes it a thirtieth of a second is then no sign of a machine that cannot keep up.
    */
   cadence(interval: number) {
-    this.slowAt = interval > 0 && interval < 60 ? Math.max(SLOW_FRAME, interval * LATE) : SLOW_FRAME;
+    this.slowAt =
+      interval > 0 && interval < 60 ? Math.max(SLOW_FRAME, interval * LATE) : SLOW_FRAME;
   }
 
   /**
@@ -75,32 +84,52 @@ export class Keeping {
    * Returns true if the step has changed, and the room is to be drawn differently from now on.
    */
   frame(time: number, paced = false): boolean {
-    const took = (time - this.last) * 1000, idle = paced || this.leisure;
+    const took = (time - this.last) * 1000;
+    const idle = paced || this.leisure;
     this.last = time;
     this.leisure = paced;
     // A pause is not counted; nor is a frame drawn at leisure, nor the first after one, which was waited for as long.
-    if (!(took <= PAUSE) || idle) return false;
+    if (!(took <= PAUSE) || idle) {
+      return false;
+    }
     this.frames++;
     this.spent += took;
-    if (took > this.slowAt) this.slow++;
-    if (this.frames < LOT && (this.spent < WAITED || this.frames < HANDFUL)) return false;
-    const { frames, slow, spent } = this, trial = this.proving > 0;
+    if (took > this.slowAt) {
+      this.slow++;
+    }
+    if (this.frames < LOT && (this.spent < WAITED || this.frames < HANDFUL)) {
+      return false;
+    }
+    const { frames, slow, spent } = this;
+    const trial = this.proving > 0;
     this.frames = this.slow = this.spent = 0;
-    if (trial) this.proving--;
+    if (trial) {
+      this.proving--;
+    }
 
     if (slow > (trial ? DOUBTED : FAILING) * frames) {
       this.steady = 0;
-      if (this.step >= this.steps - 1) return false;
+      if (this.step >= this.steps - 1) {
+        return false;
+      }
       if (trial) {
         this.barred[this.step] = time + this.rued[this.step]!;
         this.rued[this.step]! *= LONGER;
         this.proving = 0;
       }
-      this.step = Math.min(this.steps - 1, this.step + (!trial && spent / frames > 2 * this.slowAt ? 2 : 1));
+      this.step = Math.min(
+        this.steps - 1,
+        this.step + (!trial && spent / frames > 2 * this.slowAt ? 2 : 1),
+      );
       return true;
     }
-    if (slow > SPARE) this.steady = 0;
-    else if (this.step > this.best && ++this.steady >= STEADY_FOR && time >= this.barred[this.step - 1]!) {
+    if (slow > SPARE) {
+      this.steady = 0;
+    } else if (
+      this.step > this.best &&
+      ++this.steady >= STEADY_FOR &&
+      time >= this.barred[this.step - 1]!
+    ) {
       this.step--;
       this.steady = 0;
       this.proving = TRIAL;

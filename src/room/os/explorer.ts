@@ -12,32 +12,73 @@ export const shown = (entry: Entry) => entry.label ?? entry.name.replace(/\.url$
 export function explorer(os: Os, path: string[] = [], root: Entry = os.root) {
   let at = path;
   const win = os.windows.open({
-    title: root.name, icon: root.icon, width: 470, height: 300,
+    title: root.name,
+    icon: root.icon,
+    width: 470,
+    height: 300,
     menu: [
-      ["File", () => [{ label: "&Open", disabled: !picked, action: () => picked && open(picked) }, "-", { label: "&Close", action: () => win.close() }]],
+      [
+        "File",
+        () => [
+          { label: "&Open", disabled: !picked, action: () => picked && open(picked) },
+          "-",
+          { label: "&Close", action: () => win.close() },
+        ],
+      ],
       ["View", () => [{ label: "&Refresh", action: () => show(at) }]],
-      ["Go", () => [{ label: "&Up One Level", disabled: !at.length, action: () => show(at.slice(0, -1)) }, "-", { label: "&My Computer", action: () => show([]) }]],
-      ["Help", () => [{ label: "&About Explorer", action: () => void message(os, { title: "About Explorer", icon: "computer", text: "Explorer\n\nShows what is on this computer's disks." }) }]],
+      [
+        "Go",
+        () => [
+          { label: "&Up One Level", disabled: !at.length, action: () => show(at.slice(0, -1)) },
+          "-",
+          { label: "&My Computer", action: () => show([]) },
+        ],
+      ],
+      [
+        "Help",
+        () => [
+          {
+            label: "&About Explorer",
+            action: () =>
+              void message(os, {
+                title: "About Explorer",
+                icon: "computer",
+                text: "Explorer\n\nShows what is on this computer's disks.",
+              }),
+          },
+        ],
+      ],
     ],
   });
-  const bar = el("div", "rm-path", `<button class="rm-button" type="button">Up</button><span>Address</span><div class="rm-path-box rm-sunken"></div>`);
-  const pane = el("div", "rm-pane rm-bars"), files = el("div", "rm-files");
+  const bar = el(
+    "div",
+    "rm-path",
+    `<button class="rm-button" type="button">Up</button><span>Address</span><div class="rm-path-box rm-sunken"></div>`,
+  );
+  const pane = el("div", "rm-pane rm-bars");
+  const files = el("div", "rm-files");
   const status = el("div", "rm-bar", `<div class="rm-groove"></div>`);
   pane.append(files);
   win.body.append(bar, pane, status);
-  const up = bar.querySelector("button")!, box = bar.querySelector(".rm-path-box")!;
+  const up = bar.querySelector("button")!;
+  const box = bar.querySelector(".rm-path-box")!;
   let picked: Entry | null = null;
 
   const open = (entry: Entry) => {
     const there = [...at, entry.name];
     // A folder opens in this window; anything else is the system's to open.
-    if (entry.children && root === os.root) show(there);
-    else os.open(entry, there);
+    if (entry.children && root === os.root) {
+      show(there);
+    } else {
+      os.open(entry, there);
+    }
   };
 
   function show(next: string[]) {
     const trail = walk(root, next);
-    if (!trail) return;
+    if (!trail) {
+      return;
+    }
     at = next;
     picked = null;
     const here = trail[trail.length - 1] ?? root;
@@ -45,19 +86,27 @@ export function explorer(os: Os, path: string[] = [], root: Entry = os.root) {
     box.innerHTML = `${icon(here.icon)}<span>${escape(next.length ? pathName(next) : root.name)}</span>`;
     up.disabled = !next.length;
     const entries = here.children ?? [];
-    files.replaceChildren(...entries.map((entry) => {
-      const item = el("div", "rm-file", `${icon(entry.icon)}<span>${escape(shown(entry))}</span>`);
-      item.title = entry.kind;
-      item.addEventListener("click", () => {
-        files.querySelector(".rm-selected")?.classList.remove("rm-selected");
-        item.classList.add("rm-selected");
-        picked = entry;
-        status.firstElementChild!.textContent = `${shown(entry)} - ${entry.kind}`;
-      });
-      item.addEventListener("dblclick", () => open(entry));
-      return item;
-    }));
-    if (!entries.length) files.append(el("div", "rm-empty", "This folder is empty."));
+    files.replaceChildren(
+      ...entries.map((entry) => {
+        const item = el(
+          "div",
+          "rm-file",
+          `${icon(entry.icon)}<span>${escape(shown(entry))}</span>`,
+        );
+        item.title = entry.kind;
+        item.addEventListener("click", () => {
+          files.querySelector(".rm-selected")?.classList.remove("rm-selected");
+          item.classList.add("rm-selected");
+          picked = entry;
+          status.firstElementChild!.textContent = `${shown(entry)} - ${entry.kind}`;
+        });
+        item.addEventListener("dblclick", () => open(entry));
+        return item;
+      }),
+    );
+    if (!entries.length) {
+      files.append(el("div", "rm-empty", "This folder is empty."));
+    }
     status.firstElementChild!.textContent = `${entries.length} object(s)`;
     pane.scrollTop = 0;
   }
@@ -75,8 +124,16 @@ export function explorer(os: Os, path: string[] = [], root: Entry = os.root) {
 
 /** Shows a picture in a window of its own. */
 export function viewer(os: Os, name: string, source: string) {
-  const win = os.windows.open({ title: `${name} - Picture Viewer`, icon: "picture", width: 330, height: 330, only: `picture:${source}` });
-  if (win.body.childElementCount) return;
+  const win = os.windows.open({
+    title: `${name} - Picture Viewer`,
+    icon: "picture",
+    width: 330,
+    height: 330,
+    only: `picture:${source}`,
+  });
+  if (win.body.childElementCount) {
+    return;
+  }
   const frame = el("div", "rm-picture");
   const image = el("img");
   image.src = source;

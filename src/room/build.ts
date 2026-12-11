@@ -45,7 +45,21 @@ const source = (name: string) => new URL(`./${name}`, import.meta.url).pathname;
  * reading of it, as the day it was read on and what it was. Without it there
  * is no whiteboard there.
  */
-export async function buildRoom(outdir: string, site?: SiteFiles, heard: { music?: Piece | null; rain?: string | null; switch?: string | null; tape?: string | null; tube?: { on?: string | null; off?: string | null }; paper?: { page?: string | null; pencil?: string | null; eraser?: string | null } } = {}, sky: object | null = null, written: { font?: string | null } = {}, tracked: Tracked | null = null): Promise<RoomBuild> {
+export async function buildRoom(
+  outdir: string,
+  site?: SiteFiles,
+  heard: {
+    music?: Piece | null;
+    rain?: string | null;
+    switch?: string | null;
+    tape?: string | null;
+    tube?: { on?: string | null; off?: string | null };
+    paper?: { page?: string | null; pencil?: string | null; eraser?: string | null };
+  } = {},
+  sky: object | null = null,
+  written: { font?: string | null } = {},
+  tracked: Tracked | null = null,
+): Promise<RoomBuild> {
   const stage = await Bun.build({
     entrypoints: [source("stage.ts")],
     outdir: `${outdir}/room`,
@@ -56,10 +70,19 @@ export async function buildRoom(outdir: string, site?: SiteFiles, heard: { music
     splitting: true,
     minify: true,
     define: {
-      ROOM_SITE: JSON.stringify(site ?? null), ROOM_TRACK: JSON.stringify(heard.music ?? null), ROOM_RAIN: JSON.stringify(heard.rain ?? null), ROOM_SWITCH: JSON.stringify(heard.switch ?? null), ROOM_TAPE: JSON.stringify(heard.tape ?? null),
+      ROOM_SITE: JSON.stringify(site ?? null),
+      ROOM_TRACK: JSON.stringify(heard.music ?? null),
+      ROOM_RAIN: JSON.stringify(heard.rain ?? null),
+      ROOM_SWITCH: JSON.stringify(heard.switch ?? null),
+      ROOM_TAPE: JSON.stringify(heard.tape ?? null),
       ROOM_TUBE: JSON.stringify({ on: heard.tube?.on ?? null, off: heard.tube?.off ?? null }),
-      ROOM_PAPER: JSON.stringify({ page: heard.paper?.page ?? null, pencil: heard.paper?.pencil ?? null, eraser: heard.paper?.eraser ?? null }),
-      ROOM_SKY: JSON.stringify(sky), ROOM_SKY_HERE: JSON.stringify(!!sky),
+      ROOM_PAPER: JSON.stringify({
+        page: heard.paper?.page ?? null,
+        pencil: heard.paper?.pencil ?? null,
+        eraser: heard.paper?.eraser ?? null,
+      }),
+      ROOM_SKY: JSON.stringify(sky),
+      ROOM_SKY_HERE: JSON.stringify(!!sky),
       // The numbers on the note are asked of the site's one function: see api/note.ts.
       ROOM_NOTE: JSON.stringify({ font: written.font ?? null, tally: "/api/note" }),
       // And what is written in the visitors' book is kept by another: see api/book.ts.
@@ -67,15 +90,28 @@ export async function buildRoom(outdir: string, site?: SiteFiles, heard: { music
       ROOM_BOARD: JSON.stringify(tracked),
     },
   });
-  if (!stage.success) throw new AggregateError(stage.logs, "The room bundle failed to build");
+  if (!stage.success) {
+    throw new AggregateError(stage.logs, "The room bundle failed to build");
+  }
   const entryFile = stage.outputs.find((output) => output.kind === "entry-point");
-  if (!entryFile) throw new Error("The room bundle has no entry point");
+  if (!entryFile) {
+    throw new Error("The room bundle has no entry point");
+  }
   const entry = `/room/${basename(entryFile.path)}`;
 
-  const gate = await Bun.build({ entrypoints: [source("gate.ts")], target: "browser", format: "iife", minify: true });
-  if (!gate.success) throw new AggregateError(gate.logs, "The room gate failed to build");
+  const gate = await Bun.build({
+    entrypoints: [source("gate.ts")],
+    target: "browser",
+    format: "iife",
+    minify: true,
+  });
+  if (!gate.success) {
+    throw new AggregateError(gate.logs, "The room gate failed to build");
+  }
   const code = (await gate.outputs[0]!.text()).trim();
-  if (/<\/script/i.test(code) || /<!--/.test(code)) throw new Error("The room gate cannot be inlined safely");
+  if (/<\/script/i.test(code) || /<!--/.test(code)) {
+    throw new Error("The room gate cannot be inlined safely");
+  }
 
   // Everything but the entry is fetched when it is wanted. The entry is told what there is, so that it can be
   // sent for sooner than that without being run.
@@ -83,18 +119,26 @@ export async function buildRoom(outdir: string, site?: SiteFiles, heard: { music
   // the game the handheld plays, which is sent for when someone picks the handheld up; nor what makes the
   // visitors' book one that can be written in, which is sent for when someone goes to open it.
   const later = /^(sky|handheld|book)-/;
-  const rest = stage.outputs.filter((output) => output.kind === "chunk" && !later.test(basename(output.path))).map((output) => `/room/${basename(output.path)}`).sort();
+  const rest = stage.outputs
+    .filter((output) => output.kind === "chunk" && !later.test(basename(output.path)))
+    .map((output) => `/room/${basename(output.path)}`)
+    .sort();
 
   return {
     entry,
     gate: `<script data-room="${entry}" data-ahead="${rest.join(" ")}">${code}</script>`,
-    files: stage.outputs.map((output) => ({ path: `${outdir}/room/${basename(output.path)}`, size: output.size })),
+    files: stage.outputs.map((output) => ({
+      path: `${outdir}/room/${basename(output.path)}`,
+      size: output.size,
+    })),
   };
 }
 
 /** Adds the gate to a rendered page, just before `</body>`. */
 export function withGate(html: string, gate: string): string {
   const index = html.lastIndexOf("</body>");
-  if (index < 0) throw new Error("The page has no </body> to place the room gate before");
+  if (index < 0) {
+    throw new Error("The page has no </body> to place the room gate before");
+  }
   return html.slice(0, index) + gate + html.slice(index);
 }

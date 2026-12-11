@@ -5,39 +5,95 @@ import { loadElo } from "../src/elo.ts";
 
 describe("the chart on the whiteboard", () => {
   test("it has every month from the first reading to the last along the bottom, and each reading where it was read", () => {
-    const chart = charted([["2026-08", 200], ["2026-09", 400], ["2026-12", 800]])!;
+    const chart = charted([
+      ["2026-08", 200],
+      ["2026-09", 400],
+      ["2026-12", 800],
+    ])!;
     expect(chart.months.map((month) => month.name)).toEqual(["Aug", "Sep", "Oct", "Nov", "Dec"]);
     expect(chart.months.every((month) => month.year === 2026)).toBe(true);
     expect(chart.years).toBe("2026");
-    expect(chart.points).toEqual([{ along: 0, up: 0.2, value: 200 }, { along: 1, up: 0.4, value: 400 }, { along: 4, up: 0.8, value: 800 }]);
+    expect(chart.points).toEqual([
+      { along: 0, up: 0.2, value: 200 },
+      { along: 1, up: 0.4, value: 400 },
+      { along: 4, up: 0.8, value: 800 },
+    ]);
     // Its side is marked in round numbers, and goes a mark higher than the highest reading: there is room over that to write what it was.
     expect([chart.step, chart.top]).toEqual([200, 1000]);
   });
 
   test("the readings are put in order, the later said of two for one month is the one kept, and what is no reading is left out", () => {
-    const chart = charted([["2026-12", 800], ["2026-08", 150], ["2026-09", 400], ["2026-08", 200], ["2026-13", 5000], ["2026-00", 5000], ["soon", 900], ["2026-10", -4], ["2026-11", NaN], ["2026-10"], [], "2026-10" as unknown as [string, number]])!;
-    expect(chart.points.map((point) => [point.along, point.value])).toEqual([[0, 200], [1, 400], [4, 800]]);
+    const chart = charted([
+      ["2026-12", 800],
+      ["2026-08", 150],
+      ["2026-09", 400],
+      ["2026-08", 200],
+      ["2026-13", 5000],
+      ["2026-00", 5000],
+      ["soon", 900],
+      ["2026-10", -4],
+      ["2026-11", NaN],
+      ["2026-10"],
+      [],
+      "2026-10" as unknown as [string, number],
+    ])!;
+    expect(chart.points.map((point) => [point.along, point.value])).toEqual([
+      [0, 200],
+      [1, 400],
+      [4, 800],
+    ]);
     expect(chart.top).toBe(1000);
-    for (const nothing of [[], [["never", 3]], [[2026, 8]], null as unknown as [], "2026-08" as unknown as []]) expect(charted(nothing)).toBeNull();
+    for (const nothing of [
+      [],
+      [["never", 3]],
+      [[2026, 8]],
+      null as unknown as [],
+      "2026-08" as unknown as [],
+    ]) {
+      expect(charted(nothing)).toBeNull();
+    }
   });
 
   test("it goes on into another year, and says so", () => {
-    const chart = charted([["2026-11", 1480], ["2027-02", 1655]])!;
-    expect(chart.months).toEqual([{ name: "Nov", year: 2026 }, { name: "Dec", year: 2026 }, { name: "Jan", year: 2027 }, { name: "Feb", year: 2027 }]);
+    const chart = charted([
+      ["2026-11", 1480],
+      ["2027-02", 1655],
+    ])!;
+    expect(chart.months).toEqual([
+      { name: "Nov", year: 2026 },
+      { name: "Dec", year: 2026 },
+      { name: "Jan", year: 2027 },
+      { name: "Feb", year: 2027 },
+    ]);
     expect(chart.years).toBe("2026-27");
-    expect(charted([["1999-12", 10], ["2000-01", 12]])!.years).toBe("1999-2000");
+    expect(
+      charted([
+        ["1999-12", 10],
+        ["2000-01", 12],
+      ])!.years,
+    ).toBe("1999-2000");
     expect(chart.points.map((point) => point.along)).toEqual([0, 3]);
   });
 
   test("one reading is given the month after it to go on to", () => {
     const chart = charted([["2026-12", 800]])!;
-    expect(chart.months.map((month) => [month.name, month.year])).toEqual([["Dec", 2026], ["Jan", 2027]]);
+    expect(chart.months.map((month) => [month.name, month.year])).toEqual([
+      ["Dec", 2026],
+      ["Jan", 2027],
+    ]);
     expect(chart.points).toEqual([{ along: 0, up: 0.8, value: 800 }]);
   });
 
   test("whatever is read, the side has a few marks on it, at round numbers, and the highest reading is under the top of it", () => {
-    for (const most of [0, 0.4, 3, 7, 12, 64, 99, 100, 101, 455, 800, 909, 910, 1000, 1337, 1999, 2000, 2450, 2800, 9999, 123456]) {
-      const chart = charted([["2026-01", most / 3], ["2026-02", most]])!, marks = chart.top / chart.step;
+    for (const most of [
+      0, 0.4, 3, 7, 12, 64, 99, 100, 101, 455, 800, 909, 910, 1000, 1337, 1999, 2000, 2450, 2800,
+      9999, 123456,
+    ]) {
+      const chart = charted([
+        ["2026-01", most / 3],
+        ["2026-02", most],
+      ])!;
+      const marks = chart.top / chart.step;
       expect(Number.isInteger(Math.round(marks * 1e6) / 1e6)).toBe(true);
       expect(marks).toBeGreaterThanOrEqual(1);
       expect(marks).toBeLessThanOrEqual(6);
@@ -46,7 +102,8 @@ describe("the chart on the whiteboard", () => {
         expect(chart.points[1]!.up).toBeLessThanOrEqual(1 / 1.1 + 1e-9);
         expect(chart.points[1]!.up).toBeGreaterThan(0.5);
         // One, two, two and a half or five, times ten to some power.
-        const tens = 10 ** Math.floor(Math.log10(chart.step) + 1e-9), lead = chart.step / tens;
+        const tens = 10 ** Math.floor(Math.log10(chart.step) + 1e-9);
+        const lead = chart.step / tens;
         expect([1, 2, 2.5, 5].some((round) => Math.abs(lead - round) < 1e-9)).toBe(true);
       }
     }
@@ -54,8 +111,12 @@ describe("the chart on the whiteboard", () => {
 
   test("the site's own readings make a chart, if it has any", async () => {
     // They are kept in a log that its owner adds to by hand (content/elo.md): with none, there is no chart, and no whiteboard.
-    const elo = await loadElo(), chart = elo ? charted(elo.readings, elo.goal) : null;
-    if (!elo?.readings.length) { expect(chart).toBeNull(); return; }
+    const elo = await loadElo();
+    const chart = elo ? charted(elo.readings, elo.goal) : null;
+    if (!elo?.readings.length) {
+      expect(chart).toBeNull();
+      return;
+    }
     expect(chart!.points).toHaveLength(elo.readings.length);
     expect(chart!.points.at(-1)!.value).toBe(elo.readings.at(-1)![1]);
   });

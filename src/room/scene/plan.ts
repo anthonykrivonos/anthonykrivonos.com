@@ -37,8 +37,16 @@ export const SHELF = { top: 1.942, x: -0.22, wide: 0.86, deep: 0.2 } as const;
  * which is what leans it. From those, how far it leans, in radians, and where the middle of its face is.
  */
 export const BOARD = (() => {
-  const x = -0.16, size: [number, number] = [0.33, 0.25], thick = 0.011, foot = 0.022, lean = Math.asin(foot / size[1]);
-  const at: [number, number, number] = [x, SHELF.top + (size[1] / 2) * Math.cos(lean) + thick * Math.sin(lean), ROOM.back + foot - (size[1] / 2) * Math.sin(lean) + thick * Math.cos(lean)];
+  const x = -0.16;
+  const size: [number, number] = [0.33, 0.25];
+  const thick = 0.011;
+  const foot = 0.022;
+  const lean = Math.asin(foot / size[1]);
+  const at: [number, number, number] = [
+    x,
+    SHELF.top + (size[1] / 2) * Math.cos(lean) + thick * Math.sin(lean),
+    ROOM.back + foot - (size[1] / 2) * Math.sin(lean) + thick * Math.cos(lean),
+  ];
   return { x, size, thick, foot, lean, at } as const;
 })();
 
@@ -48,7 +56,12 @@ export const BOARD = (() => {
  * is no poster: it is the whiteboard on the shelf, which is gone up to and looked at in the same way, where there
  * is one (see `whiteboard.ts`).
  */
-export const POSTERS: readonly { at: [number, number, number]; size: [number, number]; faces: [number, number, number]; askew: number }[] = [
+export const POSTERS: readonly {
+  at: [number, number, number];
+  size: [number, number];
+  faces: [number, number, number];
+  askew: number;
+}[] = [
   { at: [-0.98, 1.52, ROOM.back], size: [0.48, 0.642], faces: [0, 0, 1], askew: 0.012 },
   { at: [0.55, 1.56, ROOM.back], size: [0.46, 0.692], faces: [0, 0, 1], askew: -0.016 },
   { at: [ROOM.right, 1.55, 0.75], size: [0.42, 0.6], faces: [-1, 0, 0], askew: 0 },
@@ -69,19 +82,38 @@ export const POSTERS: readonly { at: [number, number, number]; size: [number, nu
  * `lift` metres above it.
  */
 export const HANDHELD = (() => {
-  const at: [number, number, number] = [-0.6, DESK_TOP, 0.12], turn = -0.5;
-  const wide = 0.09, long = 0.148, thick = 0.032;
-  const right: [number, number, number] = [Math.cos(turn), 0, -Math.sin(turn)], top: [number, number, number] = [-Math.sin(turn), 0, -Math.cos(turn)];
-  const onFace = (across: number, up: number, lift = 0): [number, number, number] =>
-    [at[0] + right[0] * across + top[0] * up, at[1] + thick + lift, at[2] + right[2] * across + top[2] * up];
+  const at: [number, number, number] = [-0.6, DESK_TOP, 0.12];
+  const turn = -0.5;
+  const wide = 0.09;
+  const long = 0.148;
+  const thick = 0.032;
+  const right: [number, number, number] = [Math.cos(turn), 0, -Math.sin(turn)];
+  const top: [number, number, number] = [-Math.sin(turn), 0, -Math.cos(turn)];
+  const onFace = (across: number, up: number, lift = 0): [number, number, number] => [
+    at[0] + right[0] * across + top[0] * up,
+    at[1] + thick + lift,
+    at[2] + right[2] * across + top[2] * up,
+  ];
   return {
-    at, turn, wide, long, thick, right, top, onFace,
+    at,
+    turn,
+    wide,
+    long,
+    thick,
+    right,
+    top,
+    onFace,
     lens: { at: [0, 0.031], size: [0.066, 0.058] },
     screen: { at: [0, 0.032], size: [0.047, 0.0423], lift: 0.0007 },
     lamp: [-0.0285, 0.041],
     cross: { at: [-0.022, -0.031], reach: 0.0128, broad: 0.0086 },
-    a: [0.0315, -0.0262], b: [0.0147, -0.0345], round: 0.0058,
-    select: [-0.0152, -0.0525], start: [0.0018, -0.0525], pill: [0.0098, 0.0036], slant: 0.44,
+    a: [0.0315, -0.0262],
+    b: [0.0147, -0.0345],
+    round: 0.0058,
+    select: [-0.0152, -0.0525],
+    start: [0.0018, -0.0525],
+    pill: [0.0098, 0.0036],
+    slant: 0.44,
     grille: { at: [0.0292, -0.0612], slots: 6, pitch: 0.0037, reach: 0.0165, slant: 0.5 },
   } as const;
 })();
@@ -103,24 +135,61 @@ export const HANDHELD = (() => {
  * `onLeft`.
  */
 export const NOTEBOOK = (() => {
-  const at: [number, number, number] = [0.578, DESK_TOP, -0.035], turn = 0.24;
-  const wide = 0.148, long = 0.21, leaves = 5, leaf = 0.00022, board = 0.0014, rest = 0.0075, thick = 2 * board + rest + leaves * leaf;
-  const right: [number, number, number] = [Math.cos(turn), 0, -Math.sin(turn)], top: [number, number, number] = [-Math.sin(turn), 0, -Math.cos(turn)];
-  const onDesk = (across: number, up: number, lift = 0): [number, number, number] =>
-    [at[0] + right[0] * across + top[0] * up, at[1] + lift, at[2] + right[2] * across + top[2] * up];
+  const at: [number, number, number] = [0.578, DESK_TOP, -0.035];
+  const turn = 0.24;
+  const wide = 0.148;
+  const long = 0.21;
+  const leaves = 5;
+  const leaf = 0.00022;
+  const board = 0.0014;
+  const rest = 0.0075;
+  const thick = 2 * board + rest + leaves * leaf;
+  const right: [number, number, number] = [Math.cos(turn), 0, -Math.sin(turn)];
+  const top: [number, number, number] = [-Math.sin(turn), 0, -Math.cos(turn)];
+  const onDesk = (across: number, up: number, lift = 0): [number, number, number] => [
+    at[0] + right[0] * across + top[0] * up,
+    at[1] + lift,
+    at[2] + right[2] * across + top[2] * up,
+  ];
   return {
-    at, turn, wide, long, leaves, leaf, board, rest, right, top, onDesk, thick,
-    shut: thick, opened: board,
+    at,
+    turn,
+    wide,
+    long,
+    leaves,
+    leaf,
+    board,
+    rest,
+    right,
+    top,
+    onDesk,
+    thick,
+    shut: thick,
+    opened: board,
     onRight: (i: number) => board + rest + (leaves - 1 - i) * leaf + leaf / 2,
     onLeft: (i: number) => board + (i + 1) * leaf,
-    frame: { left: -wide - 0.012, right: wide + 0.05, up: long / 2 + 0.012, down: -long / 2 - 0.012 },
+    frame: {
+      left: -wide - 0.012,
+      right: wide + 0.05,
+      up: long / 2 + 0.012,
+      down: -long / 2 - 0.012,
+    },
     /**
      * Where the pencil and the eraser lie when nobody has them: the middle of each, and how far each is turned from
      * lying along the book. And the colour of the pencil's lead, as red, green and blue out of 255: which is the
      * colour whoever holds it is shown their own writing in, and is blue, where everybody else's is grey.
      */
-    pencil: { at: [wide + 0.02, 0.022] as [number, number], turn: -0.06, long: 0.152, lead: [38, 62, 150] as [number, number, number] },
-    eraser: { at: [wide + 0.034, -0.062] as [number, number], turn: 0.3, size: [0.042, 0.011, 0.017] as [number, number, number] },
+    pencil: {
+      at: [wide + 0.02, 0.022] as [number, number],
+      turn: -0.06,
+      long: 0.152,
+      lead: [38, 62, 150] as [number, number, number],
+    },
+    eraser: {
+      at: [wide + 0.034, -0.062] as [number, number],
+      turn: 0.3,
+      size: [0.042, 0.011, 0.017] as [number, number, number],
+    },
   } as const;
 })();
 
@@ -130,9 +199,14 @@ export const NOTEBOOK = (() => {
  * tube, `lens` is the glass an eye is put to, and `cup` the rim of the rubber round that.
  */
 export const TELESCOPE = (() => {
-  const hub: [number, number, number] = [-1.18, 0.98, 0.42], long = Math.hypot(0.82, 0.52, 0.22);
+  const hub: [number, number, number] = [-1.18, 0.98, 0.42];
+  const long = Math.hypot(0.82, 0.52, 0.22);
   const sight: [number, number, number] = [-0.82 / long, 0.52 / long, 0.22 / long];
-  const along = (metres: number): [number, number, number] => [hub[0] + sight[0] * metres, hub[1] + sight[1] * metres, hub[2] + sight[2] * metres];
+  const along = (metres: number): [number, number, number] => [
+    hub[0] + sight[0] * metres,
+    hub[1] + sight[1] * metres,
+    hub[2] + sight[2] * metres,
+  ];
   return { hub, sight, along, back: -0.3, front: 0.42, lens: -0.372, cup: -0.39 } as const;
 })();
 
