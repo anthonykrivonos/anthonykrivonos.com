@@ -49,13 +49,22 @@ const TRACKED = typeof ROOM_BOARD === "object" && ROOM_BOARD ? ROOM_BOARD : null
 
 type Pen = CanvasRenderingContext2D;
 
-/** How broad its frame is, seen from in front, in metres; and how much light the board gives back of its own accord. */
+/**
+ * How broad its frame is, seen from in front, in metres; and how much light the board gives back of
+ * its own accord.
+ */
 const BAR = 0.009;
 const GIVEN = 0.11;
-/** The markers there are to draw on it with. Its picture has as many pixels across as its chart is laid out for (see `charted.ts`). */
+/**
+ * The markers there are to draw on it with. Its picture has as many pixels across as its chart is
+ * laid out for (see `charted.ts`).
+ */
 const INK = { black: "#1e2026", red: "#c9271f", blue: "#1f4db3" } as const;
 
-/** The way a hand takes a marker through some points: not straight, but in two slow waves, out of step with one another. */
+/**
+ * The way a hand takes a marker through some points: not straight, but in two slow waves, out of
+ * step with one another.
+ */
 function byHand(points: readonly Point[], rand: () => number, wobble: number): Point[] {
   const way: Point[] = [];
   const a = rand() * 6.28;
@@ -124,7 +133,10 @@ function line(
   ink.restore();
 }
 
-/** Something written in marker: with its left end, its middle or its right end at a place, on a line that is not quite level. Says how wide it came out. */
+/**
+ * Something written in marker: with its left end, its middle or its right end at a place, on a line
+ * that is not quite level. Says how wide it came out.
+ */
 function word(
   ink: Pen,
   text: string,
@@ -153,7 +165,10 @@ function word(
   return wide;
 }
 
-/** A ring drawn round a place, as a hand rings something: once round and a little more, and not closing on itself. */
+/**
+ * A ring drawn round a place, as a hand rings something: once round and a little more, and not
+ * closing on itself.
+ */
 function ringed(
   ink: Pen,
   [x, y]: Point,
@@ -172,7 +187,10 @@ function ringed(
   line(ink, round, colour, wide, rand, wide * 0.08);
 }
 
-/** The board as it is with nothing on it: white, glossier some ways than others, and grey where a great deal has been wiped off it. */
+/**
+ * The board as it is with nothing on it: white, glossier some ways than others, and grey where a
+ * great deal has been wiped off it.
+ */
 function wiped(ctx: Pen, w: number, h: number, rand: () => number) {
   ctx.fillStyle = "#f5f6f3";
   ctx.fillRect(0, 0, w, h);
@@ -182,7 +200,8 @@ function wiped(ctx: Pen, w: number, h: number, rand: () => number) {
   sheen.addColorStop(1, "rgba(198, 205, 212, 0.26)");
   ctx.fillStyle = sheen;
   ctx.fillRect(0, 0, w, h);
-  // The sweeps of the eraser, each of which left a little of what it took off: broad, soft at their edges, and one over another.
+  // The sweeps of the eraser, each of which left a little of what it took off: broad, soft at their
+  // edges, and one over another.
   ctx.lineCap = "round";
   for (let sweep = 0; sweep < 11; sweep++) {
     const x = w * (0.08 + rand() * 0.84);
@@ -222,9 +241,10 @@ function wiped(ctx: Pen, w: number, h: number, rand: () => number) {
 }
 
 /**
- * Draws the chart on the board. Its ink is laid on a sheet of its own first, so that a marker going dry takes
- * ink off what it has drawn and nothing off the board. Without a `hand` nothing is written on it. `under` is
- * what the number is, if the board is to say: it is written smaller, across from what the chart is called.
+ * Draws the chart on the board. Its ink is laid on a sheet of its own first, so that a marker going
+ * dry takes ink off what it has drawn and nothing off the board. Without a `hand` nothing is
+ * written on it. `under` is what the number is, if the board is to say: it is written smaller,
+ * across from what the chart is called.
  */
 function drawn(ctx: Pen, chart: Charted, title: string, under: string | null, hand: string | null) {
   const { width: w, height: h } = ctx.canvas;
@@ -237,8 +257,9 @@ function drawn(ctx: Pen, chart: Charted, title: string, under: string | null, ha
     "2d",
   )!;
   /**
-   * How long something comes out, written at a size in the hand: or about how long it will, until the hand has
-   * come, so that the chart is drawn then as near as may be where it will be when it is written on.
+   * How long something comes out, written at a size in the hand: or about how long it will, until
+   * the hand has come, so that the chart is drawn then as near as may be where it will be when it
+   * is written on.
    */
   const span = (says: string, size: number) => {
     if (!hand) {
@@ -256,9 +277,10 @@ function drawn(ctx: Pen, chart: Charted, title: string, under: string | null, ha
     frame,
     span,
   );
-  // And what goes over all of it: what it is a chart of, and across from that, what the number is, if that is
-  // to be said, or else the year, or the years. Both are written smaller if they would not go on one line as
-  // they are; and if they would not go on one even so, what the chart is called has the line to itself.
+  // And what goes over all of it: what it is a chart of, and across from that, what the number is,
+  // if that is to be said, or else the year, or the years. Both are written smaller if they would
+  // not go on one line as they are; and if they would not go on one even so, what the chart is
+  // called has the line to itself.
   const head: Point = [w * 0.058, h * 0.165];
   const reach = w * 0.95 - head[0];
   const beside = under ?? chart.years;
@@ -267,7 +289,8 @@ function drawn(ctx: Pen, chart: Charted, title: string, under: string | null, ha
   const shared = both >= 0.7;
   const fit = Math.min(1, shared ? both : reach / span(title, sizes[0]));
 
-  // Its two sides: each drawn in one go, past the corner at one end and to an arrow's head at the other.
+  // Its two sides: each drawn in one go, past the corner at one end and to an arrow's head at the
+  // other.
   line(
     ink,
     [
@@ -362,8 +385,8 @@ function drawn(ctx: Pen, chart: Charted, title: string, under: string | null, ha
       return;
     }
     word(ink, name, [x, corner[1] + 72 * k], small, INK.black, hand, rand, "center");
-    // A year is said under the first of its months that is named: but not the year the chart begins in, where
-    // the years are said at the head of it.
+    // A year is said under the first of its months that is named: but not the year the chart begins
+    // in, where the years are said at the head of it.
     if (year !== dated) {
       word(
         ink,
@@ -379,8 +402,9 @@ function drawn(ctx: Pen, chart: Charted, title: string, under: string | null, ha
     dated = year;
   });
 
-  // What it is making for is a line of dashes across the chart, with a flag where it ends: the readings are
-  // drawn over it afterwards. If the side has no mark at that height, what it is, is written there.
+  // What it is making for is a line of dashes across the chart, with a flag where it ends: the
+  // readings are drawn over it afterwards. If the side has no mark at that height, what it is, is
+  // written there.
   if (sought !== null) {
     const pole = right - 62 * k;
     const to = pole - 22 * k;
@@ -458,7 +482,8 @@ function drawn(ctx: Pen, chart: Charted, title: string, under: string | null, ha
     ink.restore();
   }
   if (hand) {
-    // What the last reading was, with a ring round it; and what the others were, of those there is room to say.
+    // What the last reading was, with a ring round it; and what the others were, of those there is
+    // room to say.
     word(ink, last.says, last.at, last.size, INK.red, hand, rand);
     ringed(
       ink,
@@ -471,7 +496,8 @@ function drawn(ctx: Pen, chart: Charted, title: string, under: string | null, ha
     for (const reading of said) {
       word(ink, reading.says, reading.at, reading.size, INK.blue, hand, rand);
     }
-    // And over all of it, what it is a chart of, with a line under that, and what goes across from it.
+    // And over all of it, what it is a chart of, with a line under that, and what goes across from
+    // it.
     const long = word(ink, title, head, sizes[0] * fit, INK.black, hand, rand);
     line(
       ink,
@@ -490,7 +516,8 @@ function drawn(ctx: Pen, chart: Charted, title: string, under: string | null, ha
     }
   }
 
-  // A marker that has been used a good deal leaves its ink thin all over, in specks: more of them some places than others.
+  // A marker that has been used a good deal leaves its ink thin all over, in specks: more of them
+  // some places than others.
   const dry = random(61);
   ink.save();
   ink.globalCompositeOperation = "destination-out";
@@ -502,7 +529,10 @@ function drawn(ctx: Pen, chart: Charted, title: string, under: string | null, ha
   ctx.drawImage(ink.canvas, 0, 0);
 }
 
-/** Stands the whiteboard on the shelf, with a chart on it of what is kept count of: or does nothing, and says so, if there is nothing to keep count of. */
+/**
+ * Stands the whiteboard on the shelf, with a chart on it of what is kept count of: or does nothing,
+ * and says so, if there is nothing to keep count of.
+ */
 export function whiteboard(scene: Object3D, tracked: Tracked | null = TRACKED): Whiteboard | null {
   const chart = tracked && charted(tracked.readings, tracked.goal);
   if (!tracked || !chart) {
@@ -510,7 +540,8 @@ export function whiteboard(scene: Object3D, tracked: Tracked | null = TRACKED): 
   }
   const [wide, tall] = BOARD.size;
   const thick = BOARD.thick;
-  // It is made standing up, with the foot of its back at the origin, and leant back from there until its top meets the wall.
+  // It is made standing up, with the foot of its back at the origin, and leant back from there
+  // until its top meets the wall.
   const group = new Group();
   group.position.set(BOARD.x, SHELF.top, ROOM.back + BOARD.foot);
   group.rotation.x = -BOARD.lean;
@@ -525,9 +556,10 @@ export function whiteboard(scene: Object3D, tracked: Tracked | null = TRACKED): 
   picture.anisotropy = 8;
   drawn(face, chart, tracked.title, tracked.subtitle ?? null, null);
 
-  // The board, which is steel under white enamel, and shines; what backs it; and round it a frame of aluminium,
-  // with a cap of plastic at each corner. It is up under the ceiling, where little of the room's light comes,
-  // and is white on a white wall: it gives back a little more light than falls on it, to be read by.
+  // The board, which is steel under white enamel, and shines; what backs it; and round it a frame
+  // of aluminium, with a cap of plastic at each corner. It is up under the ceiling, where little of
+  // the room's light comes, and is white on a white wall: it gives back a little more light than
+  // falls on it, to be read by.
   box(group, [wide - 0.004, tall - 0.004, thick - 0.005], plain(0x8b8d8a, 0.9), {
     y: tall / 2,
     z: (thick - 0.005) / 2 + 0.0004,

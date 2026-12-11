@@ -10,19 +10,25 @@ export const PAPER = "#12121b";
 export const INK = "#c9d0e0";
 /** How much of its ink a dim stretch is drawn in. */
 const FAINT = 0.55;
-/** The kind of type a terminal sets in: whichever of these the machine has. Every frame is plain ASCII, so any of them has all of it. */
+/**
+ * The kind of type a terminal sets in: whichever of these the machine has. Every frame is plain
+ * ASCII, so any of them has all of it.
+ */
 const FAMILY = `ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace`;
 
-/** Type cut to fit a cell: how large it is set, in pixels, and how far below the top of a cell its letters stand. */
+/**
+ * Type cut to fit a cell: how large it is set, in pixels, and how far below the top of a cell its
+ * letters stand.
+ */
 export interface Type {
   size: number;
   foot: number;
 }
 
 /**
- * The type that fits cells `cell` pixels wide: as large as lets a letter fill its cell from side to side, unless
- * that would make it taller than a cell. Different machines have different type, of different widths, and this
- * is where that is taken up.
+ * The type that fits cells `cell` pixels wide: as large as lets a letter fill its cell from side to
+ * side, unless that would make it taller than a cell. Different machines have different type, of
+ * different widths, and this is where that is taken up.
  */
 export function typeFor(ctx: CanvasRenderingContext2D, cell: number): Type {
   ctx.font = `100px ${FAMILY}`;
@@ -48,9 +54,9 @@ const inkOf = (colour: number | null) => {
 };
 
 /**
- * Draws a frame: its rows of runs, in cells `cell` pixels wide, beginning `left` pixels in and `top` pixels
- * down, over the game's paper. A run drawn the other way round is a block of its ink with the paper showing
- * through as letters.
+ * Draws a frame: its rows of runs, in cells `cell` pixels wide, beginning `left` pixels in and
+ * `top` pixels down, over the game's paper. A run drawn the other way round is a block of its ink
+ * with the paper showing through as letters.
  */
 export function draw(
   ctx: CanvasRenderingContext2D,

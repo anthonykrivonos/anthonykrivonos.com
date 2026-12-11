@@ -1,4 +1,7 @@
-/** Pop-up menus: the Start menu, the menus along the top of a window, and the lists that drop from a button. */
+/**
+ * Pop-up menus: the Start menu, the menus along the top of a window, and the lists that drop from a
+ * button.
+ */
 import { icon, type IconName } from "../icons.ts";
 import { boxOf, el, label } from "./dom.ts";
 
@@ -84,7 +87,10 @@ export class Menus {
     this.popup(items, at);
   }
 
-  /** Opens `items` below `control`, or closes it if it is already open: what a menu's heading does when clicked. */
+  /**
+   * Opens `items` below `control`, or closes it if it is already open: what a menu's heading does
+   * when clicked.
+   */
   toggle(control: HTMLElement, items: () => Item[]) {
     if (this.from(control)) {
       this.close();
@@ -155,7 +161,8 @@ export class Menus {
     this.desk.append(menu);
     this.stack.push(menu);
 
-    // Keep it on the screen: a submenu that would run off the right opens to the left of its parent instead.
+    // Keep it on the screen: a submenu that would run off the right opens to the left of its parent
+    // instead.
     const width = menu.offsetWidth;
     const height = menu.offsetHeight;
     const parent = this.stack[depth - 1];

@@ -4,7 +4,9 @@
  */
 import type { Orbits } from "./astro.ts";
 
-/** What the sky is made of, as the catalogue's maker describes it, with where each of its files is. */
+/**
+ * What the sky is made of, as the catalogue's maker describes it, with where each of its files is.
+ */
 export interface Described {
   files: Record<
     "stars" | "faint" | "names" | "figures" | "orbits" | "places" | "milkyway" | "moon",
@@ -29,7 +31,10 @@ export interface Described {
 declare const ROOM_SKY: Described | null | undefined;
 export const SKY = typeof ROOM_SKY === "object" ? ROOM_SKY : null;
 
-/** The stars an eye can see, brightest first. Angles in radians on the equator of 2000; motions in radians a year. */
+/**
+ * The stars an eye can see, brightest first. Angles in radians on the equator of 2000; motions in
+ * radians a year.
+ */
 export interface Stars {
   count: number;
   ra: Float32Array;
@@ -38,7 +43,10 @@ export interface Stars {
   east: Float32Array;
   north: Float32Array;
   magnitude: Float32Array;
-  /** How much brighter it is in yellow light than in blue, which is its colour: not a number if that is not known. */
+  /**
+   * How much brighter it is in yellow light than in blue, which is its colour: not a number if that
+   * is not known.
+   */
   colour: Float32Array;
   /** How far, in parsecs: nothing if that is not known. */
   parsecs: Float32Array;
@@ -107,7 +115,10 @@ export function readFaint(file: ArrayBuffer, brightest: number): Faint {
   return faint;
 }
 
-/** A star that is called something: which star, its name, its place in its constellation, what kind of star it is, its number in the Hipparcos catalogue, and how it is known if its light varies. */
+/**
+ * A star that is called something: which star, its name, its place in its constellation, what kind
+ * of star it is, its number in the Hipparcos catalogue, and how it is known if its light varies.
+ */
 export type Named = [
   star: number,
   name: string,
@@ -128,7 +139,10 @@ export interface Figures {
   hops: number[][];
 }
 
-/** The chief town of each time zone: the zone, the town, its country, and how far north and east it is, in degrees. */
+/**
+ * The chief town of each time zone: the zone, the town, its country, and how far north and east it
+ * is, in degrees.
+ */
 export type Town = [zone: string, town: string, country: string, north: number, east: number];
 export interface Places {
   zones: Town[];
@@ -151,7 +165,9 @@ const had = async (url: string) => {
   }
   return response;
 };
-/** A picture, to be drawn with: null if it cannot be had, since the sky is still the sky without it. */
+/**
+ * A picture, to be drawn with: null if it cannot be had, since the sky is still the sky without it.
+ */
 export async function picture(url: string): Promise<ImageBitmap | HTMLImageElement | null> {
   try {
     const blob = await (await had(url)).blob();

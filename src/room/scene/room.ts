@@ -68,9 +68,15 @@ import * as paint from "./textures.ts";
 import { Rainlight, pane } from "./window.ts";
 
 export interface Built extends Subject {
-  /** The light of the picture inside the scene, where the real picture is drawn over it: see `Subject.standin`. */
+  /**
+   * The light of the picture inside the scene, where the real picture is drawn over it: see
+   * `Subject.standin`.
+   */
   screen: MeshBasicMaterial;
-  /** The button on the monitor that switches its display off and on; and the sticky note beside it, which is written on. */
+  /**
+   * The button on the monitor that switches its display off and on; and the sticky note beside it,
+   * which is written on.
+   */
   power: Power;
   note: Note;
   /** The monitor's light on the room. */
@@ -93,22 +99,32 @@ export interface Built extends Subject {
   ball: Ball;
   /** The sign that the ball can be pressed. */
   sign: Beacon;
-  /** The telescope by the window, which can be looked through; and the chair, which stands in front of some of it. */
+  /**
+   * The telescope by the window, which can be looked through; and the chair, which stands in front
+   * of some of it.
+   */
   telescope: Telescope;
   chair: Object3D;
-  /** The signs that the posters can be gone up to, in the order the posters are listed in: and after them the whiteboard's, where there is one. */
+  /**
+   * The signs that the posters can be gone up to, in the order the posters are listed in: and after
+   * them the whiteboard's, where there is one.
+   */
   posters: Beacon[];
   /** The whiteboard on the shelf, if there is anything to keep count of on it. */
   board: Whiteboard | null;
 }
 
-/** How far away the moon's lamp stands, and how much of the window's wall its light covers there, in metres. */
+/**
+ * How far away the moon's lamp stands, and how much of the window's wall its light covers there, in
+ * metres.
+ */
 const MOON = { distance: 12, angle: 0.07 };
 const MOON_SPAN = 2 * MOON.distance * Math.tan(MOON.angle);
 
 /**
- * Lets a material show the room as a mirror lying flat would, in place of the general surroundings every other
- * material reflects. How sharp the reflection is follows how rough the surface is, and it wavers with the grain.
+ * Lets a material show the room as a mirror lying flat would, in place of the general surroundings
+ * every other material reflects. How sharp the reflection is follows how rough the surface is, and
+ * it wavers with the grain.
  */
 function varnish(material: MeshPhysicalMaterial, planar: Planar) {
   material.onBeforeCompile = (shader) => {
@@ -160,9 +176,10 @@ function shell(scene: Scene) {
   const width = ROOM.right - ROOM.left;
   const depth = ROOM.front - ROOM.back;
   const middle = { x: ROOM.left + width / 2, z: ROOM.back + depth / 2 };
-  // White paint, on the walls and the ceiling alike. The light that has bounced about the room is gathered from in
-  // front of the desk, which is the brightest place in it, and white gives back nearly all it is given: left to
-  // take the whole of that, the far walls would be as light as the wall behind the lamp, and the dusk would be gone.
+  // White paint, on the walls and the ceiling alike. The light that has bounced about the room is
+  // gathered from in front of the desk, which is the brightest place in it, and white gives back
+  // nearly all it is given: left to take the whole of that, the far walls would be as light as the
+  // wall behind the lamp, and the dusk would be gone.
   const white = plaster(0xedebe5, { envMapIntensity: 0.35 });
 
   sheet(scene, [width, ROOM.height], white, { x: middle.x, y: ROOM.height / 2, z: ROOM.back });
@@ -172,7 +189,8 @@ function shell(scene: Scene) {
     z: middle.z,
     ry: -Math.PI / 2,
   });
-  // The left wall is drawn facing into the room, so along it x runs towards the back: x here is -z there.
+  // The left wall is drawn facing into the room, so along it x runs towards the back: x here is -z
+  // there.
   const left = new Shape();
   left.moveTo(-ROOM.front, 0);
   left.lineTo(-ROOM.back, 0);
@@ -187,7 +205,8 @@ function shell(scene: Scene) {
   hole.closePath();
   left.holes.push(hole);
   place(scene, new Mesh(new ShapeGeometry(left), white), { x: ROOM.left, ry: Math.PI / 2 });
-  // The wall the camera has its back to. It is never seen, but the room would be lit and mirrored wrongly without it.
+  // The wall the camera has its back to. It is never seen, but the room would be lit and mirrored
+  // wrongly without it.
   sheet(scene, [width, ROOM.height], white, {
     x: middle.x,
     y: ROOM.height / 2,
@@ -235,7 +254,8 @@ function shell(scene: Scene) {
     radius: 0.005,
   });
 
-  // Window: a dark painted frame set in the thickness of the wall, glazing bars, a sill, and the sky beyond.
+  // Window: a dark painted frame set in the thickness of the wall, glazing bars, a sill, and the
+  // sky beyond.
   const frame = enamel(0x2b1d14, 0.45);
   const cz = (WINDOW.z0 + WINDOW.z1) / 2;
   const cy = (WINDOW.y0 + WINDOW.y1) / 2;
@@ -303,9 +323,10 @@ function shell(scene: Scene) {
   const rail = WINDOW.y1 + 0.14;
   const hang = ROOM.left + 0.115;
   cylinder(scene, 0.009, w + 0.56, brass, { x: hang, y: rail, z: cz, rx: Math.PI / 2 }, 16);
-  // The rail stands off the wall on three brackets. Each is a rose bolted flat to the plaster, which rises into an
-  // arm square to the wall, and at the end of the arm a collar that the rail runs through. The rose and the arm are
-  // turned in one piece, given here as [radius, how far from the wall]; a point given twice is a hard edge.
+  // The rail stands off the wall on three brackets. Each is a rose bolted flat to the plaster,
+  // which rises into an arm square to the wall, and at the end of the arm a collar that the rail
+  // runs through. The rose and the arm are turned in one piece, given here as [radius, how far from
+  // the wall]; a point given twice is a hard edge.
   const bracket: [number, number][] = [
     [0.026, 0],
     [0.026, 0.003],
@@ -365,7 +386,8 @@ function shell(scene: Scene) {
   loops.castShadow = true;
   scene.add(loops);
 
-  // The radiator under the window, in its painted cover: a low one, a foot and a half from the floor to its top.
+  // The radiator under the window, in its painted cover: a low one, a foot and a half from the
+  // floor to its top.
   const cover = enamel(0xe9e6dc, 0.4);
   const grille = paint.radiatorFront();
   const lid = 0.022;
@@ -399,24 +421,28 @@ function shell(scene: Scene) {
     z: cz,
     radius: 0.006,
   });
-  // And between the two, in the wall, the air conditioner: from the radiator's top to the board under the sill.
+  // And between the two, in the wall, the air conditioner: from the radiator's top to the board
+  // under the sill.
   conditioner(scene, cz, [body + lid, WINDOW.y0 - 0.092]);
   return { floor, planar, glass };
 }
 
 /**
- * An air conditioner set in the wall under the window, as they are in such rooms: a brown sleeve let into the
- * plaster, and in it a black front. Along the top of that is a band of openings the cold air comes out of, with
- * a door beside them over the knobs; under them are the louvres it draws the room's air in through. It is
- * `middle` along the wall, and half way up between `low` and `high`, which it nearly fills.
+ * An air conditioner set in the wall under the window, as they are in such rooms: a brown sleeve
+ * let into the plaster, and in it a black front. Along the top of that is a band of openings the
+ * cold air comes out of, with a door beside them over the knobs; under them are the louvres it
+ * draws the room's air in through. It is `middle` along the wall, and half way up between `low` and
+ * `high`, which it nearly fills.
  */
 function conditioner(scene: Scene, middle: number, [low, high]: [number, number]) {
-  // It is built as it is looked at: across it to the right, up it, and out of the wall towards whoever is looking.
+  // It is built as it is looked at: across it to the right, up it, and out of the wall towards
+  // whoever is looking.
   const unit = new Group();
   unit.position.set(ROOM.left, (low + high) / 2, middle);
   unit.rotation.y = Math.PI / 2;
   scene.add(unit);
-  // Black plastic is not black: it is a dark grey that gives back a twentieth of the light, and its louvres are seen by that.
+  // Black plastic is not black: it is a dark grey that gives back a twentieth of the light, and its
+  // louvres are seen by that.
   const brown = wood(0x74502f, { envMapIntensity: 0.5 });
   const black = plastic(0x2b2b30, 0.45, { envMapIntensity: 0.8 });
   const inside = plain(0x040405, 0.9);
@@ -469,8 +495,8 @@ function conditioner(scene: Scene, middle: number, [low, high]: [number, number]
     radius: 0.003,
     shadow: false,
   });
-  // The louvres: slats from side to side, each tipped down at the front, so that the inside is not looked into
-  // from above; and three ribs down them, which keep them straight.
+  // The louvres: slats from side to side, each tipped down at the front, so that the inside is not
+  // looked into from above; and three ribs down them, which keep them straight.
   const foot = -tall / 2 + bar;
   const head = across - bar / 2;
   const slats = Math.round((head - foot) / 0.0118);
@@ -493,8 +519,8 @@ function conditioner(scene: Scene, middle: number, [low, high]: [number, number]
       shadow: false,
     });
   }
-  // The band along the top. Most of it is openings, two rows of them, with the vanes that turn the air behind;
-  // the rest, at the right, is the door over the knobs, with the maker's plate on it.
+  // The band along the top. Most of it is openings, two rows of them, with the vanes that turn the
+  // air behind; the rest, at the right, is the door over the knobs, with the maker's plate on it.
   const top = tall / 2 - bar;
   const bottom = across + bar / 2;
   const level = (top + bottom) / 2;
@@ -539,9 +565,10 @@ function conditioner(scene: Scene, middle: number, [low, high]: [number, number]
 }
 
 /**
- * Lets a spotlight cast shadows, softened by `radius` texels. `lift` is how far off a surface, in metres, its
- * shadow is looked up: enough to keep the surface from shadowing itself, and no more, since a shadow starts that
- * far up whatever casts it, and small things that stand on a desk come to look as if they hovered over it.
+ * Lets a spotlight cast shadows, softened by `radius` texels. `lift` is how far off a surface, in
+ * metres, its shadow is looked up: enough to keep the surface from shadowing itself, and no more,
+ * since a shadow starts that far up whatever casts it, and small things that stand on a desk come
+ * to look as if they hovered over it.
  */
 function shadowed(
   light: SpotLight,
@@ -561,8 +588,9 @@ function shadowed(
 }
 
 function lights(scene: Scene, rainlight: Texture, light: boolean) {
-  // Moonlight. A spotlight a long way off, just wide enough to cover the window: its rays are near enough
-  // parallel, nothing outside the window is lit by it, and its whole shadow map is spent on the panes.
+  // Moonlight. A spotlight a long way off, just wide enough to cover the window: its rays are near
+  // enough parallel, nothing outside the window is lit by it, and its whole shadow map is spent on
+  // the panes.
   const through = new Vector3(ROOM.left, (WINDOW.y0 + WINDOW.y1) / 2, (WINDOW.z0 + WINDOW.z1) / 2);
   const moon = new SpotLight(0xb0d2ff, 2.6, 0, MOON.angle, 0.2, 0);
   moon.position
@@ -570,19 +598,21 @@ function lights(scene: Scene, rainlight: Texture, light: boolean) {
     .addScaledVector(new Vector3(...MOONLIGHT).normalize(), -MOON.distance);
   moon.target.position.copy(through);
   moon.map = rainlight;
-  // On a machine to go easy on, each shadow is worked out half as finely: it is a quarter of the work, and of the memory.
+  // On a machine to go easy on, each shadow is worked out half as finely: it is a quarter of the
+  // work, and of the memory.
   shadowed(moon, light ? 1024 : 2048, 8, 20, 2.2, 0.004);
   scene.add(moon, moon.target);
-  // The sky's own glow comes in with it, much more softly, and is stopped as softly by whatever stands in its way.
-  // It is pointed along the room at the desk, so that its blue reaches the wall the lava lamp colours from the
-  // other side, and the two run together there.
+  // The sky's own glow comes in with it, much more softly, and is stopped as softly by whatever
+  // stands in its way. It is pointed along the room at the desk, so that its blue reaches the wall
+  // the lava lamp colours from the other side, and the two run together there.
   const sky = new SpotLight(0x74b2f4, 1.3, 5, 1.15, 1, 1.2);
   sky.position.set(ROOM.left + 0.08, 1.6, through.z);
   sky.target.position.set(0.5, 0.75, 0.3);
   shadowed(sky, 512, 0.05, 6, 5, 0.01);
   scene.add(sky, sky.target);
-  // The desk lamp, and what escapes around its shade to light the wall behind it. That goes up and back only: it
-  // casts no shadows, so it may not point at anything that ought to be in one, such as what is under the desk.
+  // The desk lamp, and what escapes around its shade to light the wall behind it. That goes up and
+  // back only: it casts no shadows, so it may not point at anything that ought to be in one, such
+  // as what is under the desk.
   const lamp = new SpotLight(LAMP.colour, 4.4, 4, 0.9, 0.55, 1.2);
   lamp.position.set(...LAMP.head);
   lamp.target.position.set(...LAMP.aim);
@@ -606,9 +636,9 @@ function lights(scene: Scene, rainlight: Texture, light: boolean) {
 }
 
 /**
- * Makes everything in the room. `spare` is waited for between one piece of furniture and the next: nobody should
- * feel it happening. `sent` is whichever of its pictures have been sent for already. `light` says that the
- * machine is one to go easy on.
+ * Makes everything in the room. `spare` is waited for between one piece of furniture and the next:
+ * nobody should feel it happening. `sent` is whichever of its pictures have been sent for already.
+ * `light` says that the machine is one to go easy on.
  */
 export async function furnishRoom(
   renderer: WebGLRenderer,
@@ -616,7 +646,8 @@ export async function furnishRoom(
   sent: Sent = {},
   light = false,
 ): Promise<Built> {
-  // The pictures that have to be fetched are asked for first, if they have not been, and hung when they arrive.
+  // The pictures that have to be fetched are asked for first, if they have not been, and hung when
+  // they arrive.
   const hang = (url: string) => paint.picture(url, sent[url]);
   const fetched = {
     photograph: hang(PICTURES.photograph),
@@ -645,12 +676,14 @@ export async function furnishRoom(
   bed(scene, fetched.blanket);
   await spare();
   const { ball, telescope, posters, board } = decor(scene, fetched.finals, fetched.interstellar);
-  // The ball's sign is not fastened to it, since the ball turns: it is held in front of it, wherever it is looked at from.
+  // The ball's sign is not fastened to it, since the ball turns: it is held in front of it,
+  // wherever it is looked at from.
   const sign = beacon(scene, {}, 0.7);
   await spare();
   const rainlight = new Rainlight(MOON_SPAN);
   const { crt, moon, sky, lamp } = lights(scene, rainlight.texture, light);
-  // Shadows are worked out once, and again only while the one thing that casts one and moves is moving: the ball.
+  // Shadows are worked out once, and again only while the one thing that casts one and moves is
+  // moving: the ball.
   scene.traverse((node: Object3D) => {
     node.matrixAutoUpdate = false;
     node.updateMatrix();

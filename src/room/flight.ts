@@ -24,12 +24,21 @@ import { HANDHELD, NOTEBOOK, POSTERS, ROOM, TELESCOPE } from "./scene/plan.ts";
 export const FLIGHT = { across: 1.6, lean: 0.9 } as const;
 export const FLIGHT_SECONDS = FLIGHT.across + FLIGHT.lean;
 
-/** How far behind the glass the camera sits before it leans in, and how near the glass it ends, in metres. */
+/**
+ * How far behind the glass the camera sits before it leans in, and how near the glass it ends, in
+ * metres.
+ */
 const SEAT = 0.2;
 const EYE = 0.014;
-/** Where the curve across the room comes in to the seat from: above it, and from the room's side, clear of the desk and of the chair. */
+/**
+ * Where the curve across the room comes in to the seat from: above it, and from the room's side,
+ * clear of the desk and of the chair.
+ */
 const FROM: Vec3 = [0.12, 0.26, 0.5];
-/** How wide the camera sees at the seat, and with its eye to the glass; and how far it banks on the way, in radians. */
+/**
+ * How wide the camera sees at the seat, and with its eye to the glass; and how far it banks on the
+ * way, in radians.
+ */
 const SEATED = (34 * Math.PI) / 180;
 const PEERING = (30 * Math.PI) / 180;
 const BANK = 0.05;
@@ -55,9 +64,10 @@ const smooth = (from: number, to: number, t: number) => {
 };
 
 /**
- * How much of the height of the picture a poster takes up when the camera stands in front of it, and how much of
- * its width at the most; how wide the camera sees there; how far it leans into the turn on the way, in radians,
- * if it turns a quarter of the way round; and how near a wall it will stand with its back to it, in metres.
+ * How much of the height of the picture a poster takes up when the camera stands in front of it,
+ * and how much of its width at the most; how wide the camera sees there; how far it leans into the
+ * turn on the way, in radians, if it turns a quarter of the way round; and how near a wall it will
+ * stand with its back to it, in metres.
  */
 const FILLS = 0.8;
 const ACROSS = 0.9;
@@ -66,9 +76,10 @@ const LEAN = 0.035;
 const CLEAR = 0.25;
 
 /**
- * The camera stood square in front of a poster, level, at the height of its middle, and as far back as shows it
- * at the size it should be: in a window `aspect` times as wide as it is tall. A narrow window cannot hold a poster
- * that tall, and holds it as wide as it can; and no window puts the camera through the wall behind it.
+ * The camera stood square in front of a poster, level, at the height of its middle, and as far back
+ * as shows it at the size it should be: in a window `aspect` times as wide as it is tall. A narrow
+ * window cannot hold a poster that tall, and holds it as wide as it can; and no window puts the
+ * camera through the wall behind it.
  */
 export function before(poster: number, aspect: number): Shot {
   const { at, size, faces } = POSTERS[poster]!;
@@ -91,35 +102,42 @@ export function before(poster: number, aspect: number): Shot {
 }
 
 /**
- * How much of the height of the picture the handheld takes up when the camera is over the whole of it, and how
- * much of its width at the most; and how wide the camera sees from there, and with the handheld's screen filling
- * the picture, which it sees through a longer lens, from further off than it would otherwise have to come.
+ * How much of the height of the picture the handheld takes up when the camera is over the whole of
+ * it, and how much of its width at the most; and how wide the camera sees from there, and with the
+ * handheld's screen filling the picture, which it sees through a longer lens, from further off than
+ * it would otherwise have to come.
  */
 const HELD = 0.72;
 const HELD_ACROSS = 0.8;
 const ABOVE = (36 * Math.PI) / 180;
 const CLOSE_UP = (22 * Math.PI) / 180;
-/** How far surfaces shade one another, in metres, seen from over the handheld: a thumb's width; and in the room at large, which is here to be come from and gone back to. */
+/**
+ * How far surfaces shade one another, in metres, seen from over the handheld: a thumb's width; and
+ * in the room at large, which is here to be come from and gone back to.
+ */
 const SHADE = { held: 0.03, read: 0.013, room: 0.26 } as const;
 
 /**
- * The camera over the handheld on the desk, looking straight down at it, with the handheld's top end towards the
- * top of the picture. `near` is how near it has come: at 1 the whole of the handheld is in the picture, and at 0
- * its screen is, seen `wide` CSS pixels across in a window `viewW` by `viewH` of them. Between the two it comes
- * down as a lens is zoomed: what it sees grows by the same share for every step of the way.
+ * The camera over the handheld on the desk, looking straight down at it, with the handheld's top
+ * end towards the top of the picture. `near` is how near it has come: at 1 the whole of the
+ * handheld is in the picture, and at 0 its screen is, seen `wide` CSS pixels across in a window
+ * `viewW` by `viewH` of them. Between the two it comes down as a lens is zoomed: what it sees grows
+ * by the same share for every step of the way.
  */
 export function over(viewW: number, viewH: number, near: number, wide: number): Shot {
   const aspect = viewW / viewH;
   const { screen } = HANDHELD;
   const t = clamp(near);
-  // How many metres of the desk there are from the top of the picture to the bottom of it, at each end of the way.
+  // How many metres of the desk there are from the top of the picture to the bottom of it, at each
+  // end of the way.
   const whole = Math.max(HANDHELD.long / HELD, HANDHELD.wide / (HELD_ACROSS * aspect));
   const close = (viewH * screen.size[0]) / Math.max(1, wide);
   const span = close * (whole / close) ** t;
   const fov = mix(CLOSE_UP, ABOVE, t);
   const high = span / (2 * Math.tan(fov / 2));
-  // What it is over: the middle of the screen, close to, and the middle of the handheld from further off. Its
-  // height is its height over the picture on the screen, which is what has to come out the right size.
+  // What it is over: the middle of the screen, close to, and the middle of the handheld from
+  // further off. Its height is its height over the picture on the screen, which is what has to come
+  // out the right size.
   const target = HANDHELD.onFace(mix(screen.at[0], 0, t), mix(screen.at[1], 0, t), screen.lift);
   return {
     position: [target[0], target[1] + high, target[2]],
@@ -135,31 +153,38 @@ export function over(viewW: number, viewH: number, near: number, wide: number): 
 }
 
 /**
- * How much of the picture the visitors' book and what lies beside it take up, open under the camera, of whichever
- * of its width and height they come up against first; and how much one page of it does, from nearer.
+ * How much of the picture the visitors' book and what lies beside it take up, open under the
+ * camera, of whichever of its width and height they come up against first; and how much one page of
+ * it does, from nearer.
  */
 const READ = 0.95;
 const PAGE = 0.96;
 /**
- * What is seen beside a page from nearer, in metres: a little of the desk on its outer side; and on the other,
- * some of the page it faces, which is how that page is known to be there, and is what is pressed to go to it.
+ * What is seen beside a page from nearer, in metres: a little of the desk on its outer side; and on
+ * the other, some of the page it faces, which is how that page is known to be there, and is what is
+ * pressed to go to it.
  */
 const BESIDE = { outer: 0.006, inner: 0.022 } as const;
-/** How wide a page has to be in the picture, in CSS pixels, seen from over the whole of the book, for it to be written on from there. */
+/**
+ * How wide a page has to be in the picture, in CSS pixels, seen from over the whole of the book,
+ * for it to be written on from there.
+ */
 const LEGIBLE = 290;
 /**
- * How wide the camera sees from over the visitors' book: through a long lens, from well above it, so that a
- * pencil that stands on the page, and a leaf that is half way over, are not seen to lean out of the picture as
- * things do that come close under a camera. And how high above the desk it stands at the most: in a window so
- * narrow that it would have to go higher than that to take the book in, it sees more widely instead.
+ * How wide the camera sees from over the visitors' book: through a long lens, from well above it,
+ * so that a pencil that stands on the page, and a leaf that is half way over, are not seen to lean
+ * out of the picture as things do that come close under a camera. And how high above the desk it
+ * stands at the most: in a window so narrow that it would have to go higher than that to take the
+ * book in, it sees more widely instead.
  */
 const READING = (24 * Math.PI) / 180;
 const ALOFT = 1.25;
 
 /**
- * How many metres of the desk the camera takes in from the top of its picture to the bottom, over the visitors'
- * book: from where it sees the whole of it open, and from where it sees one page. In a window wider than it is
- * tall the second is no nearer than the first, and there is then nothing nearer to go to: see `nearer`.
+ * How many metres of the desk the camera takes in from the top of its picture to the bottom, over
+ * the visitors' book: from where it sees the whole of it open, and from where it sees one page. In
+ * a window wider than it is tall the second is no nearer than the first, and there is then nothing
+ * nearer to go to: see `nearer`.
  */
 function spans(aspect: number): { whole: number; page: number } {
   const { frame, wide, long } = NOTEBOOK;
@@ -169,21 +194,28 @@ function spans(aspect: number): { whole: number; page: number } {
   };
 }
 
-/** Whether a page of the visitors' book is large enough in the picture to be written on, seen from over the whole of the book: in a narrow window it is not, and has to be gone nearer. */
+/**
+ * Whether a page of the visitors' book is large enough in the picture to be written on, seen from
+ * over the whole of the book: in a narrow window it is not, and has to be gone nearer.
+ */
 export const legible = (viewW: number, viewH: number) =>
   (NOTEBOOK.wide * viewH) / spans(viewW / viewH).whole >= LEGIBLE;
 
-/** Whether there is anything to be gained by going nearer one page of the visitors' book than to the whole of it open: in a narrow window there is. */
+/**
+ * Whether there is anything to be gained by going nearer one page of the visitors' book than to the
+ * whole of it open: in a narrow window there is.
+ */
 export const nearer = (viewW: number, viewH: number) => {
   const { whole, page } = spans(viewW / viewH);
   return page < whole * 0.8;
 };
 
 /**
- * The camera over the visitors' book, looking straight down at it, with the top of its pages towards the top of
- * the picture. `near` is how near it has come: at 1 the whole of the book is in the picture, open, with the
- * pencil and the eraser beside it; and at 0 one page of it is, the left if `side` is -1 and the right if it is 1,
- * or something between the two on the way from one to the other.
+ * The camera over the visitors' book, looking straight down at it, with the top of its pages
+ * towards the top of the picture. `near` is how near it has come: at 1 the whole of the book is in
+ * the picture, open, with the pencil and the eraser beside it; and at 0 one page of it is, the left
+ * if `side` is -1 and the right if it is 1, or something between the two on the way from one to the
+ * other.
  */
 export function reading(viewW: number, viewH: number, near = 1, side = 1): Shot {
   const { frame, wide, thick } = NOTEBOOK;
@@ -210,22 +242,27 @@ export function reading(viewW: number, viewH: number, near = 1, side = 1): Shot 
   };
 }
 
-/** How long the way to a poster takes from where the camera is, in seconds: longer from further off, and never long. */
+/**
+ * How long the way to a poster takes from where the camera is, in seconds: longer from further off,
+ * and never long.
+ */
 export const walk = (from: Shot, to: Shot) =>
   Math.min(1.4, Math.max(0.85, 0.6 + 0.24 * long(sub(to.position, from.position))));
 
 /**
- * The camera part of the way from the room to where it stands to look at something, `part` being from 0 to 1. It
- * goes straight, slowly away and slowly to arrive; it turns to what it is going to look at sooner than it gets
- * there; it leans a little into the turn; its lens leaves the screen for what it will be looking at; and it lets
- * in the light it will see that by. The way back is this with `part` running down, and ends where it began.
+ * The camera part of the way from the room to where it stands to look at something, `part` being
+ * from 0 to 1. It goes straight, slowly away and slowly to arrive; it turns to what it is going to
+ * look at sooner than it gets there; it leans a little into the turn; its lens leaves the screen
+ * for what it will be looking at; and it lets in the light it will see that by. The way back is
+ * this with `part` running down, and ends where it began.
  */
 export function glide(from: Shot, to: Shot, part: number): Shot {
   const raw = clamp(part);
   const u = smooth(0, 1, raw);
   const position = between(from.position, to.position, u);
   const target = between(from.target, to.target, smooth(0, 1, raw * 1.35));
-  // Which way it turns, seen from above, and how far: nothing for a turn of nothing, and the most for a quarter turn.
+  // Which way it turns, seen from above, and how far: nothing for a turn of nothing, and the most
+  // for a quarter turn.
   const was = sub(from.target, from.position);
   const will = sub(to.target, to.position);
   const turn =
@@ -244,8 +281,8 @@ export function glide(from: Shot, to: Shot, part: number): Shot {
     dark: 0,
     lift: mix(from.lift ?? 0, to.lift ?? 0, u),
     ...(from.cool || to.cool ? { cool: mix(from.cool ?? 0, to.cool ?? 0, u) } : {}),
-    // Which way is up in its picture comes round as it goes, if where it is going has an up of its own: and how
-    // far surfaces shade one another closes in, if they do so from less far there.
+    // Which way is up in its picture comes round as it goes, if where it is going has an up of its
+    // own: and how far surfaces shade one another closes in, if they do so from less far there.
     ...(from.up || to.up ? { up: between(from.up ?? UPRIGHT, to.up ?? UPRIGHT, u) } : {}),
     ...(from.shade || to.shade
       ? {
@@ -258,18 +295,19 @@ export function glide(from: Shot, to: Shot, part: number): Shot {
 }
 
 /**
- * The line the camera comes in along, to something it ends by looking straight down at: two places on it, each
- * so far back from over the thing, and so far above where the camera ends, in metres. The further is what it
- * makes for from the room, and the nearer is what it comes in through.
+ * The line the camera comes in along, to something it ends by looking straight down at: two places
+ * on it, each so far back from over the thing, and so far above where the camera ends, in metres.
+ * The further is what it makes for from the room, and the nearer is what it comes in through.
  */
 const LINE = { far: [1.0, 0.42], near: [0.45, 0.2] } as const;
 
 /**
- * The camera part of the way from the room to over something that lies flat, which it ends by looking straight
- * down at: `to` is where it ends, and says which way is up in its picture there. It does not go straight. It
- * comes round to the end of the thing that will be at the bottom of its picture, and in over it from there,
- * coming down as it comes: so that the thing is the right way up in the picture all the way in, and the room
- * stays level in it for as long as there is any room to see. Nothing turns over. The way back is the same way.
+ * The camera part of the way from the room to over something that lies flat, which it ends by
+ * looking straight down at: `to` is where it ends, and says which way is up in its picture there.
+ * It does not go straight. It comes round to the end of the thing that will be at the bottom of its
+ * picture, and in over it from there, coming down as it comes: so that the thing is the right way
+ * up in the picture all the way in, and the room stays level in it for as long as there is any room
+ * to see. Nothing turns over. The way back is the same way.
  */
 export function descend(from: Shot, to: Shot, part: number): Shot {
   const u = smooth(0, 1, clamp(part));
@@ -288,20 +326,24 @@ export function descend(from: Shot, to: Shot, part: number): Shot {
   const shot = glide(from, to, part);
   const ahead = sub(shot.target, position);
   const steep = -ahead[1] / (long(ahead) || 1);
-  // Looking nearly straight down, the room's up is no longer a way across the picture, and the thing's own is
-  // taken instead, by degrees, as the camera comes to look that steeply: by then they come to the same.
+  // Looking nearly straight down, the room's up is no longer a way across the picture, and the
+  // thing's own is taken instead, by degrees, as the camera comes to look that steeply: by then
+  // they come to the same.
   return { ...shot, position, up: between(UPRIGHT, top, smooth(0.8, 0.985, steep)) };
 }
 
-/** The glass an eye is put to; where the camera sits behind it; and where it ends, with its eye to it. */
+/**
+ * The glass an eye is put to; where the camera sits behind it; and where it ends, with its eye to
+ * it.
+ */
 export const GLASS: Vec3 = TELESCOPE.along(TELESCOPE.lens);
 const seat: Vec3 = TELESCOPE.along(TELESCOPE.lens - SEAT);
 const eye: Vec3 = TELESCOPE.along(TELESCOPE.lens - EYE);
 const beyond: Vec3 = TELESCOPE.along(0.3);
 
 /**
- * The camera `seconds` after it left `from` for the eyepiece. Before it left it is `from`, and after
- * `FLIGHT_SECONDS` it is at the glass, seeing nothing.
+ * The camera `seconds` after it left `from` for the eyepiece. Before it left it is `from`, and
+ * after `FLIGHT_SECONDS` it is at the glass, seeing nothing.
  */
 export function flight(from: Shot, seconds: number): Shot {
   const ahead = sub(from.target, from.position);
@@ -311,7 +353,8 @@ export function flight(from: Shot, seconds: number): Shot {
     const raw = clamp(seconds / FLIGHT.across);
     const u = coast(raw);
     const v = 1 - u;
-    // A curve that leaves the way the camera was looking, and comes in to the seat from above and from the room.
+    // A curve that leaves the way the camera was looking, and comes in to the seat from above and
+    // from the room.
     const out = add(from.position, forward, 0.7);
     const into = add(seat, FROM);
     const position: Vec3 = [0, 1, 2].map(

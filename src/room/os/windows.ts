@@ -188,7 +188,8 @@ export class Windows {
     this.host.desk.append(win.el);
     this.frames.push(win);
     this.wire(win);
-    // Dialogs open in the middle of the screen; other windows step down and across from one another.
+    // Dialogs open in the middle of the screen; other windows step down and across from one
+    // another.
     const desk = this.host.layout.desk;
     const unit = this.unit;
     const width = win.el.offsetWidth / unit;
@@ -207,7 +208,10 @@ export class Windows {
     return win;
   }
 
-  /** Puts a window in the middle of the screen: for dialogs, whose size is known only once they are filled in. */
+  /**
+   * Puts a window in the middle of the screen: for dialogs, whose size is known only once they are
+   * filled in.
+   */
   centre(win: Win) {
     const desk = this.host.layout.desk;
     const unit = this.unit;
@@ -251,7 +255,8 @@ export class Windows {
       if (event.button !== 0 || (event.target as Element).closest(".rm-title-button")) {
         return;
       }
-      // The camera is taken as it stands, so the window follows the pointer even if the view is at an angle.
+      // The camera is taken as it stands, so the window follows the pointer even if the view is at
+      // an angle.
       const locate = this.host.locator();
       const grip = locate(event.clientX, event.clientY);
       const from = frame.corner();

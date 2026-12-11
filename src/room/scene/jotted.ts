@@ -4,7 +4,10 @@
  * people have ever come to the site, if either is known.
  */
 
-/** A line of handwriting: what it says; how tall its letters are, as a share of the note's width; how far down the note it is written; and whether it is underlined. */
+/**
+ * A line of handwriting: what it says; how tall its letters are, as a share of the note's width;
+ * how far down the note it is written; and whether it is underlined.
+ */
 export interface Jotted {
   text: string;
   size: number;
@@ -22,8 +25,9 @@ const counted = (count: number, one: string) =>
   `${count.toLocaleString("en-US")} ${one}${count === 1 ? "" : "s"}`;
 
 /**
- * The lines of the note for a day. The date is always there. Each number that is known has a line of its own,
- * with a smaller one under it that says what it is a number of; and the fewer there are, the more room each is given.
+ * The lines of the note for a day. The date is always there. Each number that is known has a line
+ * of its own, with a smaller one under it that says what it is a number of; and the fewer there
+ * are, the more room each is given.
  */
 export function jotted(today: Date, { commits, visitors }: Counted = {}): Jotted[] {
   const date = today.toLocaleDateString("en-US", {

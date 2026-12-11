@@ -22,11 +22,17 @@ export type Mat3 = [number, number, number, number, number, number, number, numb
 export const RAD = Math.PI / 180;
 export const TURN = 2 * Math.PI;
 const SECOND = RAD / 3600;
-/** How long the Sun's light takes to go as far as the Earth is from it, in days; that distance in kilometres; and a parsec in light-years. */
+/**
+ * How long the Sun's light takes to go as far as the Earth is from it, in days; that distance in
+ * kilometres; and a parsec in light-years.
+ */
 const LIGHT = 0.0057755183;
 export const AU = 149597870.7;
 export const PARSEC = 3.261563777;
-/** The Earth's radius at its equator, in kilometres, and how much less it is at its poles, as a share. */
+/**
+ * The Earth's radius at its equator, in kilometres, and how much less it is at its poles, as a
+ * share.
+ */
 const EARTH = 6378.137;
 const FLATTER = 0.99664719;
 
@@ -35,9 +41,9 @@ export const days = (ms: number) => ms / 86400000 - 10957.5;
 export const moment = (d: number) => (d + 10957.5) * 86400000;
 
 /**
- * How far the clocks, which follow the turning Earth, are behind the steady time the planets keep, in seconds.
- * The Earth is slowing, unevenly. These are Espenak and Meeus's fits to what has been measured, and their guess
- * at what will be.
+ * How far the clocks, which follow the turning Earth, are behind the steady time the planets keep,
+ * in seconds. The Earth is slowing, unevenly. These are Espenak and Meeus's fits to what has been
+ * measured, and their guess at what will be.
  */
 export function clockLag(d: number): number {
   const year = 2000 + d / 365.25;
@@ -130,7 +136,10 @@ export const angles = (v: Vec3): [around: number, up: number] => {
 /** The angle between two directions. */
 export const between = (a: Vec3, b: Vec3) => Math.atan2(length(cross(a, b)), dot(a, b));
 
-/** How far the Earth has turned: the angle from Greenwich's meridian to the point the stars are measured from. */
+/**
+ * How far the Earth has turned: the angle from Greenwich's meridian to the point the stars are
+ * measured from.
+ */
 export function sidereal(d: number): number {
   const T = d / 36525;
   const degrees = 280.46061837 + 360.98564736629 * d + 0.000387933 * T * T - (T * T * T) / 38710000;
@@ -138,8 +147,9 @@ export function sidereal(d: number): number {
 }
 
 /**
- * The turning that carries a star from where the catalogue has it, on the equator of the year 2000, to where it
- * is on the equator of the date. The Earth's axis goes round like a top's, once in 26,000 years.
+ * The turning that carries a star from where the catalogue has it, on the equator of the year 2000,
+ * to where it is on the equator of the date. The Earth's axis goes round like a top's, once in
+ * 26,000 years.
  */
 export function precession(T: number): Mat3 {
   const zeta = (2306.2181 * T + 0.30188 * T * T + 0.017998 * T ** 3) * SECOND;
@@ -175,8 +185,8 @@ export interface Place {
 }
 
 /**
- * The turning that carries a direction on the equator of the date to the sky of a place at a moment: to a frame
- * whose x is east, y straight up and z south.
+ * The turning that carries a direction on the equator of the date to the sky of a place at a
+ * moment: to a frame whose x is east, y straight up and z south.
  */
 export function overhead(place: Place, d: number): Mat3 {
   const turned = sidereal(d) + place.longitude;
@@ -186,7 +196,10 @@ export function overhead(place: Place, d: number): Mat3 {
   const sl = Math.sin(place.latitude);
   return [-s, c, 0, cl * c, cl * s, sl, sl * c, sl * s, -cl];
 }
-/** How high a direction in a place's sky is above its horizon, and which way it lies: from north, through east. */
+/**
+ * How high a direction in a place's sky is above its horizon, and which way it lies: from north,
+ * through east.
+ */
 export const height = (local: Vec3) => Math.asin(Math.max(-1, Math.min(1, local[1])));
 export const bearing = (local: Vec3) => {
   const a = Math.atan2(local[0], -local[2]);
@@ -199,18 +212,27 @@ export const aloft = (bearing: number, height: number): Vec3 => [
   -Math.cos(height) * Math.cos(bearing),
 ];
 
-/** How much higher the air makes a thing look than it is, for how high it is: half a degree at the horizon, nothing overhead. Sæmundsson's rule. */
+/**
+ * How much higher the air makes a thing look than it is, for how high it is: half a degree at the
+ * horizon, nothing overhead. Sæmundsson's rule.
+ */
 export function lifted(height: number): number {
   const degrees = Math.max(-1.9, height / RAD);
   return (1.02 / Math.tan((degrees + 10.3 / (degrees + 5.11)) * RAD) / 60) * RAD;
 }
-/** How much air a thing is seen through, for how high it looks: one at the zenith, about thirty-eight at the horizon. Kasten and Young's rule. */
+/**
+ * How much air a thing is seen through, for how high it looks: one at the zenith, about
+ * thirty-eight at the horizon. Kasten and Young's rule.
+ */
 export function air(height: number): number {
   const degrees = Math.max(0, height / RAD);
   return 1 / (Math.sin(degrees * RAD) + 0.50572 * (degrees + 6.07995) ** -1.6364);
 }
 
-/** Where an observer stands from the middle of the Earth, on the equator of the date, in kilometres. The Earth is not quite round. */
+/**
+ * Where an observer stands from the middle of the Earth, on the equator of the date, in kilometres.
+ * The Earth is not quite round.
+ */
 export function standing(place: Place, d: number): Vec3 {
   const u = Math.atan(FLATTER * Math.tan(place.latitude));
   const turned = sidereal(d) + place.longitude;
@@ -219,13 +241,20 @@ export function standing(place: Place, d: number): Vec3 {
   return [out * Math.cos(turned), out * Math.sin(turned), up];
 }
 
-// ---------------------------------------------------------------------------- the Sun, the Moon and the planets
+// ---------------------------------------------------------------------------- the Sun, the Moon
+// and the planets
 
 /** The theories, as `scripts/sky-catalog.ts` writes them. */
 export interface Orbits {
-  /** For each planet: for its longitude, its latitude and its distance, and for each power of the time, waves as size, phase and rate. */
+  /**
+   * For each planet: for its longitude, its latitude and its distance, and for each power of the
+   * time, waves as size, phase and rate.
+   */
   planets: Record<string, number[][][]>;
-  /** For the Moon: waves as how many times each of four angles enters, and a size in seconds of arc, or in kilometres. */
+  /**
+   * For the Moon: waves as how many times each of four angles enters, and a size in seconds of arc,
+   * or in kilometres.
+   */
   moon: { longitude: number[][]; latitude: number[][]; distance: number[][] };
 }
 export const PLANETS = [
@@ -242,19 +271,28 @@ export type Wanderer = Planet | "sun" | "moon";
 
 /** One of them, as it is at a moment. */
 export interface Body {
-  /** Which way it lies from the middle of the Earth, on the equator of the date; and how far, in kilometres. */
+  /**
+   * Which way it lies from the middle of the Earth, on the equator of the date; and how far, in
+   * kilometres.
+   */
   at: Vec3;
   far: number;
   /** How far it is from the Sun, in kilometres. */
   fromSun: number;
-  /** How much of the face it turns to the Earth is lit, from 0 to 1, and how bright it is, in magnitudes. */
+  /**
+   * How much of the face it turns to the Earth is lit, from 0 to 1, and how bright it is, in
+   * magnitudes.
+   */
   lit: number;
   magnitude: number;
   /** How large it looks: the angle from its middle to its edge. */
   radius: number;
 }
 
-/** How large each looks from as far off as the Earth is from the Sun, in seconds of arc, middle to edge; and how bright, by the Astronomical Almanac's rules. */
+/**
+ * How large each looks from as far off as the Earth is from the Sun, in seconds of arc, middle to
+ * edge; and how bright, by the Astronomical Almanac's rules.
+ */
 const LOOKS: Record<Planet, { size: number; bright: (far: number, angle: number) => number }> = {
   mercury: {
     size: 3.36,
@@ -274,7 +312,10 @@ const LOOKS: Record<Planet, { size: number; bright: (far: number, angle: number)
 export class Heavens {
   constructor(private readonly orbits: Orbits) {}
 
-  /** A planet's place from the Sun, in the plane the Earth goes round in, as that plane and its starting point are at the date: in AU. `tau` is thousands of years from 2000. */
+  /**
+   * A planet's place from the Sun, in the plane the Earth goes round in, as that plane and its
+   * starting point are at the date: in AU. `tau` is thousands of years from 2000.
+   */
   private round(planet: string, tau: number): Vec3 {
     const [longitude = 0, latitude = 0, far = 1] = this.orbits.planets[planet]!.map((powers) => {
       let sum = 0;
@@ -329,7 +370,8 @@ export class Heavens {
     const far = length(seen);
     const sun = length(from);
     const home = length(earth);
-    // The angle at the planet between the Sun and the Earth: how much of its lit half is turned away.
+    // The angle at the planet between the Sun and the Earth: how much of its lit half is turned
+    // away.
     const angle = Math.acos(
       Math.max(-1, Math.min(1, (sun * sun + far * far - home * home) / (2 * sun * far))),
     );
@@ -349,7 +391,10 @@ export class Heavens {
     };
   }
 
-  /** How far Saturn's rings are tipped towards the Earth: nothing when they are edge on, 27 degrees at the most. `seen` is Saturn from the Earth, in the Earth's plane. */
+  /**
+   * How far Saturn's rings are tipped towards the Earth: nothing when they are edge on, 27 degrees
+   * at the most. `seen` is Saturn from the Earth, in the Earth's plane.
+   */
   private ringsOpen(seen: Vec3, T: number): number {
     const lean = (28.075216 - 0.012998 * T + 0.000004 * T * T) * RAD;
     const node = (169.50847 + 1.394681 * T + 0.000412 * T * T) * RAD;
@@ -368,9 +413,9 @@ export class Heavens {
   }
 
   /**
-   * The Moon, from the middle of the Earth. Its place is the mean of its going round, and some hundreds of
-   * waves on that: the larger are the Sun pulling it out of a plain ellipse. Three small ones more are Venus,
-   * Jupiter and the Earth's own shape, as Meeus gives them.
+   * The Moon, from the middle of the Earth. Its place is the mean of its going round, and some
+   * hundreds of waves on that: the larger are the Sun pulling it out of a plain ellipse. Three
+   * small ones more are Venus, Jupiter and the Earth's own shape, as Meeus gives them.
    */
   moon(d: number): Body {
     const T = centuries(d);
@@ -382,7 +427,8 @@ export class Heavens {
         T ** 3 / 538841 -
         T ** 4 / 65194000) *
       RAD;
-    // How far it is from the Sun in the sky; where the Sun is in its year, and the Moon in its month; and how far the Moon is from where it crosses the Earth's plane.
+    // How far it is from the Sun in the sky; where the Sun is in its year, and the Moon in its
+    // month; and how far the Moon is from where it crosses the Earth's plane.
     const D =
       (297.8501921 +
         445267.1114034 * T -
@@ -397,7 +443,8 @@ export class Heavens {
     const F =
       (93.272095 + 483202.0175233 * T - 0.0036539 * T * T - T ** 3 / 3526000 + T ** 4 / 863310000) *
       RAD;
-    // The Earth's path round the Sun is growing rounder, and the waves that come of its being long grow less with it.
+    // The Earth's path round the Sun is growing rounder, and the waves that come of its being long
+    // grow less with it.
     const rounder = 1 - 0.002516 * T - 0.0000074 * T * T;
     const summed = (waves: number[][], wave: (angle: number) => number) => {
       let sum = 0;
@@ -451,7 +498,10 @@ export class Heavens {
   }
 }
 
-/** Which way a thing lies from a place on the Earth's surface, rather than from its middle: on the equator of the date. Only the Moon is near enough for it to show. */
+/**
+ * Which way a thing lies from a place on the Earth's surface, rather than from its middle: on the
+ * equator of the date. Only the Moon is near enough for it to show.
+ */
 export function seenFrom(body: { at: Vec3; far: number }, place: Place, d: number): Vec3 {
   const here = standing(place, d);
   return unit([
@@ -461,7 +511,10 @@ export function seenFrom(body: { at: Vec3; far: number }, place: Place, d: numbe
   ]);
 }
 
-/** How far round its month the Moon is: the angle from the Sun to it, along the Earth's plane. Nothing at new, half a turn at full. */
+/**
+ * How far round its month the Moon is: the angle from the Sun to it, along the Earth's plane.
+ * Nothing at new, half a turn at full.
+ */
 export function monthAngle(sun: Vec3, moon: Vec3, T: number): number {
   const lean = obliquity(T);
   const c = Math.cos(lean);
@@ -472,10 +525,15 @@ export function monthAngle(sun: Vec3, moon: Vec3, T: number): number {
 
 // ---------------------------------------------------------------------------- what a star is like
 
-/** How hot a star's surface is, in kelvin, from how much brighter it is in yellow light than in blue. Ballesteros's rule. */
+/**
+ * How hot a star's surface is, in kelvin, from how much brighter it is in yellow light than in
+ * blue. Ballesteros's rule.
+ */
 export const temperature = (bv: number) => 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62));
 
-/** The colour of something that glows at a temperature: red, green and blue, the largest of them 1. */
+/**
+ * The colour of something that glows at a temperature: red, green and blue, the largest of them 1.
+ */
 export function glow(kelvin: number): Vec3 {
   const t = Math.min(400, Math.max(10, kelvin / 100));
   const red = t <= 66 ? 255 : 329.698727446 * (t - 60) ** -0.1332047592;

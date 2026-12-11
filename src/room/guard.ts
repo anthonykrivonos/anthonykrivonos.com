@@ -14,9 +14,10 @@ export interface ZoomEnvironment {
   outerWidth: number;
   innerWidth: number;
   /**
-   * The browser is not one built on Chromium. Safari enlarges a page without saying so in the device pixel
-   * ratio, and neither it nor Firefox has side panels that are counted in the window's width: so there the page
-   * has to be as wide as the window, or it is taken to be enlarged or shrunk.
+   * The browser is not one built on Chromium. Safari enlarges a page without saying so in the
+   * device pixel ratio, and neither it nor Firefox has side panels that are counted in the window's
+   * width: so there the page has to be as wide as the window, or it is taken to be enlarged or
+   * shrunk.
    */
   strict?: boolean;
 }
@@ -51,8 +52,8 @@ export function atDefaultZoom({
 }
 
 /**
- * Whether the graphics card WebGL names is no card at all. A browser without one draws in software, which
- * manages a page well enough but would take seconds over every frame of a room.
+ * Whether the graphics card WebGL names is no card at all. A browser without one draws in software,
+ * which manages a page well enough but would take seconds over every frame of a room.
  */
 export function drawnInSoftware(card: string): boolean {
   return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(card);

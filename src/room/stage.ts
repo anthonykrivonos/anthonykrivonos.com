@@ -57,29 +57,37 @@ import { COMES_ON, GOES_OUT, thrown, tube } from "./tube.ts";
 import { Zoom } from "./zoom.ts";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
-/** Whether the browser is one built on Chromium: the others say less about how far a page is enlarged, and are believed less (see `atDefaultZoom`). */
+/**
+ * Whether the browser is one built on Chromium: the others say less about how far a page is
+ * enlarged, and are believed less (see `atDefaultZoom`).
+ */
 const isChromium = "userAgentData" in navigator || /\bChrom(e|ium)\//.test(navigator.userAgent);
 /**
- * How far a wheel has been turned, in pixels of scrolling, whatever it is counted in: some browsers count a
- * mouse's wheel in lines, three to the notch, where others say a hundred pixels; and a few count in pages.
+ * How far a wheel has been turned, in pixels of scrolling, whatever it is counted in: some browsers
+ * count a mouse's wheel in lines, three to the notch, where others say a hundred pixels; and a few
+ * count in pages.
  */
 const turned = (event: WheelEvent) =>
   event.deltaY * (event.deltaMode === 1 ? 100 / 3 : event.deltaMode === 2 ? innerHeight : 1);
 
 declare const ROOM_SKY_HERE: boolean | undefined;
-/** Whether the site has a sky for the telescope to show. Without one it is a telescope and nothing more. */
+/**
+ * Whether the site has a sky for the telescope to show. Without one it is a telescope and nothing
+ * more.
+ */
 const SKY_HERE = typeof ROOM_SKY_HERE === "boolean" && ROOM_SKY_HERE;
 
 /**
- * A visit to something in the room that the camera goes to look at: the telescope, the handheld on the desk, or
- * one of the posters, by its number. The camera is on its way there, there, or on its way back to where it left
- * the room from. `closing` is the moment between, at the telescope: the shutter is coming down, and the camera
- * waits for it.
+ * A visit to something in the room that the camera goes to look at: the telescope, the handheld on
+ * the desk, or one of the posters, by its number. The camera is on its way there, there, or on its
+ * way back to where it left the room from. `closing` is the moment between, at the telescope: the
+ * shutter is coming down, and the camera waits for it.
  *
- * `at` is how far along the way it is: to the telescope in seconds of the going, and to anything else as a share
- * of the way, which `takes` so many seconds. To anything else it has a `pace` as well: how fast it is going, as a
- * share of its full speed there, and less than nothing on the way back. That is changed by degrees, so that a
- * change of mind half way there is a turn, and not a jolt.
+ * `at` is how far along the way it is: to the telescope in seconds of the going, and to anything
+ * else as a share of the way, which `takes` so many seconds. To anything else it has a `pace` as
+ * well: how fast it is going, as a share of its full speed there, and less than nothing on the way
+ * back. That is changed by degrees, so that a change of mind half way there is a turn, and not a
+ * jolt.
  */
 interface Visit {
   to: "telescope" | "handheld" | "notebook" | number;
@@ -88,20 +96,27 @@ interface Visit {
   pace: number;
   takes: number;
 }
-/** Whether a visit is to something that lies on the desk, which the camera stands over and can come nearer: the handheld, or the visitors' book. */
+/**
+ * Whether a visit is to something that lies on the desk, which the camera stands over and can come
+ * nearer: the handheld, or the visitors' book.
+ */
 const flat = (visit: Visit | null): visit is Visit & { to: "handheld" | "notebook" } =>
   visit?.to === "handheld" || visit?.to === "notebook";
-/** How far on its way down to the visitors' book the camera is when the book begins to open, as a share of the way. */
+/**
+ * How far on its way down to the visitors' book the camera is when the book begins to open, as a
+ * share of the way.
+ */
 const OPENS = 0.5;
 /**
- * How much of the window the handheld's screen fills, from close to, of whichever of the window's width and
- * height it comes up against first; and how wide the screen is for its height.
+ * How much of the window the handheld's screen fills, from close to, of whichever of the window's
+ * width and height it comes up against first; and how wide the screen is for its height.
  */
 const SCREENFUL = 0.96;
 const SCREEN_SHAPE = HANDHELD.screen.size[0] / HANDHELD.screen.size[1];
 /**
- * How near the handheld the camera has to have come, from 1 over the whole of it to 0 with its screen filling the
- * window, for the screen to be drawn over the room at its sharpest: from where that begins, to where it is all there is.
+ * How near the handheld the camera has to have come, from 1 over the whole of it to 0 with its
+ * screen filling the window, for the screen to be drawn over the room at its sharpest: from where
+ * that begins, to where it is all there is.
  */
 const SHARPENS = { from: 0.8, to: 0.3 } as const;
 /** How much quicker the way back is than the way there. */
@@ -113,10 +128,16 @@ const TURNING = 0.11;
 const HOVER: Look = { yaw: 0.1, pitch: 0.04 };
 /** How far dragging can carry it round: far enough to see the whole room, never through a wall. */
 const ORBIT = { left: 0.75, right: 0.1, up: 0.14, down: 0.1 };
-/** How far a pointer may wander between going down and coming up, in pixels, and still have pressed what it was on. A hand is not quite still when it clicks, least of all on a trackpad. */
+/**
+ * How far a pointer may wander between going down and coming up, in pixels, and still have pressed
+ * what it was on. A hand is not quite still when it clicks, least of all on a trackpad.
+ */
 const STEADY = 8;
 
-/** Moves an element without disturbing it, where the browser can: its focus, its scrolling and what is playing in it stay as they were. */
+/**
+ * Moves an element without disturbing it, where the browser can: its focus, its scrolling and what
+ * is playing in it stay as they were.
+ */
 const move = (parent: Element, node: Node, before: Node | null) => {
   if ("moveBefore" in parent) {
     (parent as unknown as Movable).moveBefore(node, before);
@@ -124,14 +145,17 @@ const move = (parent: Element, node: Node, before: Node | null) => {
     parent.insertBefore(node, before);
   }
 };
-/** True for the elements of `<body>` that are the page itself, rather than its scripts and styles. */
+/**
+ * True for the elements of `<body>` that are the page itself, rather than its scripts and styles.
+ */
 const isContent = (node: Element) =>
   !/^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(node.tagName) && node.id !== "__dev-build-error";
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
 /**
- * True if an element has been scrolled to its end, or has nowhere to scroll to. The page itself is as tall as what
- * is seen of it, which on a phone is more than it says once the browser's own bars have slid away.
+ * True if an element has been scrolled to its end, or has nowhere to scroll to. The page itself is
+ * as tall as what is seen of it, which on a phone is more than it says once the browser's own bars
+ * have slid away.
  */
 const ended = (node: Element) => {
   const seen =
@@ -152,9 +176,9 @@ function scrolls(node: Element, down: boolean): boolean {
 }
 
 /**
- * How long the browser leaves between one frame and the next when it has nothing to draw, in milliseconds: the
- * shortest of a dozen such waits. It is the screen's own pace, unless the browser has been told to save a
- * battery and draws at half of that, as a phone running low will.
+ * How long the browser leaves between one frame and the next when it has nothing to draw, in
+ * milliseconds: the shortest of a dozen such waits. It is the screen's own pace, unless the browser
+ * has been told to save a battery and draws at half of that, as a phone running low will.
  */
 const unhindered = () =>
   new Promise<number>((resolve) => {
@@ -175,9 +199,15 @@ const unhindered = () =>
     requestAnimationFrame(next);
   });
 
-/** How long, in milliseconds, the visitor has to have left the page alone before the room is worked on behind their back. */
+/**
+ * How long, in milliseconds, the visitor has to have left the page alone before the room is worked
+ * on behind their back.
+ */
 const STILL = 400;
-/** How long, in milliseconds, pieces of that work may follow one another before the page is given a turn. */
+/**
+ * How long, in milliseconds, pieces of that work may follow one another before the page is given a
+ * turn.
+ */
 const SLICE = 6;
 
 interface Courtesies {
@@ -188,16 +218,18 @@ interface Courtesies {
 }
 
 /**
- * A wait for a moment when nothing would be disturbed. Building the room is a few hundred pieces of work, most
- * of them short, and a few long enough to be felt as a hitch if one landed in the middle of a scroll. So the
- * pieces wait for two things. The visitor: for them to have left the page alone for a moment, unless `urgent`
- * says that they have asked for the room and are waiting for it. And the graphics card: for it to have done
- * what it was last given, since it draws the page as well, and would keep the page waiting if it were given the
- * whole room at once. Nothing waits longer than that: a room built in a tenth of the time is one that is there
- * when it is asked for. `done` stops the listening.
+ * A wait for a moment when nothing would be disturbed. Building the room is a few hundred pieces of
+ * work, most of them short, and a few long enough to be felt as a hitch if one landed in the middle
+ * of a scroll. So the pieces wait for two things. The visitor: for them to have left the page alone
+ * for a moment, unless `urgent` says that they have asked for the room and are waiting for it. And
+ * the graphics card: for it to have done what it was last given, since it draws the page as well,
+ * and would keep the page waiting if it were given the whole room at once. Nothing waits longer
+ * than that: a room built in a tenth of the time is one that is there when it is asked for. `done`
+ * stops the listening.
  */
 function unhurried(gl: WebGL2RenderingContext, urgent: () => boolean) {
-  // Scrolling, pressing and typing are what a hitch is felt in. Until one of them is seen, nobody is taken to be doing any.
+  // Scrolling, pressing and typing are what a hitch is felt in. Until one of them is seen, nobody
+  // is taken to be doing any.
   let touched = -Infinity;
   let turn = performance.now();
   const touch = () => {
@@ -218,12 +250,16 @@ function unhurried(gl: WebGL2RenderingContext, urgent: () => boolean) {
     turn = performance.now();
   };
   const pressed = () => scheduling?.isInputPending?.({ includeContinuous: true }) ?? false;
-  /** Waits for the graphics card to have finished what it has been given, or for `longest` milliseconds. */
+  /**
+   * Waits for the graphics card to have finished what it has been given, or for `longest`
+   * milliseconds.
+   */
   const drained = async (longest: number) => {
     const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     const until = performance.now() + longest;
     gl.flush();
-    // It is not said to have finished until the page has had a turn, however soon it has. After that it is asked now and then.
+    // It is not said to have finished until the page has had a turn, however soon it has. After
+    // that it is asked now and then.
     await yielded();
     while (
       fence &&
@@ -237,7 +273,8 @@ function unhurried(gl: WebGL2RenderingContext, urgent: () => boolean) {
   };
   return {
     async spare() {
-      // In a hurry, the pieces follow one another as fast as the page can still be drawn between them.
+      // In a hurry, the pieces follow one another as fast as the page can still be drawn between
+      // them.
       if (urgent()) {
         if (performance.now() - turn > 12) {
           await yielded();
@@ -258,7 +295,10 @@ function unhurried(gl: WebGL2RenderingContext, urgent: () => boolean) {
         turn = performance.now();
       }
     },
-    /** Waits until the graphics card has nothing left to do, so that what has been built can be drawn the moment it is wanted. */
+    /**
+     * Waits until the graphics card has nothing left to do, so that what has been built can be
+     * drawn the moment it is wanted.
+     */
     settled: () => drained(3000),
     done() {
       for (const sign of signs) {
@@ -269,9 +309,10 @@ function unhurried(gl: WebGL2RenderingContext, urgent: () => boolean) {
 }
 
 /**
- * True where scrollbars float over the content and take no room in the layout, so that the computer's window has
- * to show one of its own; and where one of its own would be drawn. A phone's browser may draw none whatever it is
- * told, and the window is then better without the room for one.
+ * True where scrollbars float over the content and take no room in the layout, so that the
+ * computer's window has to show one of its own; and where one of its own would be drawn. A phone's
+ * browser may draw none whatever it is told, and the window is then better without the room for
+ * one.
  */
 function overlayScrollbars(): boolean {
   const probe = document.createElement("div");
@@ -307,29 +348,45 @@ class Stage {
   private hold = false;
   /** Frames drawn at rest on the page, before handing back to the real one. */
   private resting = 0;
-  /** The room has been asked for; here it is, once its code has arrived and it has been built; or it cannot be had. */
+  /**
+   * The room has been asked for; here it is, once its code has arrived and it has been built; or it
+   * cannot be had.
+   */
   private wanted = false;
   private room: Room | null = null;
   private gone = false;
   /**
-   * Someone has asked to see the room before it was there. It is built without waiting on them from then on, and
-   * a key they pressed for it is answered if the room is there soon enough for that to be an answer.
+   * Someone has asked to see the room before it was there. It is built without waiting on them from
+   * then on, and a key they pressed for it is answered if the room is there soon enough for that to
+   * be an answer.
    */
   private awaited = false;
   private owed: { stops: number; by: number } | null = null;
-  /** Where the camera is turned, where the pointer is asking it to turn, and how far it has been dragged. */
+  /**
+   * Where the camera is turned, where the pointer is asking it to turn, and how far it has been
+   * dragged.
+   */
   private look: Look = { yaw: 0, pitch: 0 };
   private pointer = { x: 0, y: 0 };
   private orbit: Look = { yaw: 0, pitch: 0 };
   private dragging = false;
-  /** How much further it can be turned to either side, in a window too narrow to see as much of the room as a wide one. */
+  /**
+   * How much further it can be turned to either side, in a window too narrow to see as much of the
+   * room as a wide one.
+   */
   private spare = 0;
-  /** Where the pointer went down, until it comes up again: on the room, or on the monitor from across it. And where it has got to since. */
+  /**
+   * Where the pointer went down, until it comes up again: on the room, or on the monitor from
+   * across it. And where it has got to since.
+   */
   private pressed: { x: number; y: number; far: boolean } | null = null;
   private held = { x: 0, y: 0 };
   /** When a press last came up, by the page's clock. */
   private lifted = -Infinity;
-  /** The page's background colour, how brightly the screen is shining, and so what the monitor throws on its surroundings. */
+  /**
+   * The page's background colour, how brightly the screen is shining, and so what the monitor
+   * throws on its surroundings.
+   */
   private paper: [number, number, number] = [1, 1, 1];
   private shining = 1;
   private glow: [number, number, number] = [1, 1, 1];
@@ -344,26 +401,34 @@ class Stage {
   /** What makes the computer work, once it has been asked for and has loaded. */
   private softwareWanted = false;
   private software: Software | null = null;
-  /** The telescope: a visit to it, if one is being made; its sky, once that has been sent for and has come; and whether its shutter is open on it. */
+  /**
+   * The telescope: a visit to it, if one is being made; its sky, once that has been sent for and
+   * has come; and whether its shutter is open on it.
+   */
   private visit: Visit | null = null;
-  /** What was pressed while the camera was on its way back from a poster, that it has to be back before it can go to. */
+  /**
+   * What was pressed while the camera was on its way back from a poster, that it has to be back
+   * before it can go to.
+   */
   private next: Pressed = null;
   private skyWanted: Promise<void> | null = null;
   private sky: Sky | null = null;
   private shown = false;
   /**
-   * The monitor's display: whether it is switched on, and how far on its tube is, from 0 to 1, which takes it a
-   * moment either way. While it is off there is no page to go to, and the camera comes no nearer than the monitor.
+   * The monitor's display: whether it is switched on, and how far on its tube is, from 0 to 1,
+   * which takes it a moment either way. While it is off there is no page to go to, and the camera
+   * comes no nearer than the monitor.
    */
   private lit = true;
   private power = 1;
   /** Whether the frame now due is one of those that are left undrawn while the room is at rest. */
   private sparing = false;
   /**
-   * The handheld on the desk: the game on it, once that has been sent for and has come; how near it the camera
-   * is, while it is over it, which is zoomed as the way to the monitor is; how wide its screen is seen from
-   * closest, in CSS pixels; what its screen is laid over the room in, to be sharp; whether it is switched on;
-   * which of its buttons a pointer has down; and whether a key has been pressed since the camera came to it.
+   * The handheld on the desk: the game on it, once that has been sent for and has come; how near it
+   * the camera is, while it is over it, which is zoomed as the way to the monitor is; how wide its
+   * screen is seen from closest, in CSS pixels; what its screen is laid over the room in, to be
+   * sharp; whether it is switched on; which of its buttons a pointer has down; and whether a key
+   * has been pressed since the camera came to it.
    */
   private handheldWanted: Promise<void> | null = null;
   private handheld: Handheld | null = null;
@@ -376,15 +441,20 @@ class Stage {
   /** A key was pressed for the handheld's game while the camera was still on its way down to it. */
   private eager = false;
   /**
-   * The visitors' book on the desk: what makes it one that can be read and written in, once that has been sent
-   * for and has come; where a point of the window is on it, as [across, up] in metres from the middle of its
-   * spine, while the camera is over it; and whether the pointer that is down went down on it.
+   * The visitors' book on the desk: what makes it one that can be read and written in, once that
+   * has been sent for and has come; where a point of the window is on it, as [across, up] in metres
+   * from the middle of its spine, while the camera is over it; and whether the pointer that is down
+   * went down on it.
    */
   private bookWanted: Promise<void> | null = null;
   private book: Book | null = null;
   private onBook: Mat3 | null = null;
   private scribing = false;
-  /** Which page of it the camera is over, or nearer, from nearer than over the whole of it: the left, -1, the right, 1, or on its way between them. And what the pointer that is down went down on. */
+  /**
+   * Which page of it the camera is over, or nearer, from nearer than over the whole of it: the
+   * left, -1, the right, 1, or on its way between them. And what the pointer that is down went down
+   * on.
+   */
   private sided = 1;
   private pressedOn: Over = null;
   /** Whether the browser's own pace is being measured at the moment. */
@@ -410,7 +480,8 @@ class Stage {
         this.measure();
       }
     });
-    // Not every browser will say how many of the screen's own pixels a thing covers. One that will not is left to say when its window changes.
+    // Not every browser will say how many of the screen's own pixels a thing covers. One that will
+    // not is left to say when its window changes.
     try {
       sized.observe(canvas, { box: "device-pixel-content-box" });
     } catch {
@@ -423,12 +494,13 @@ class Stage {
       root.classList.remove("rm-dragging");
     };
     root.addEventListener("pointerdown", (event) => {
-      // On the way to the telescope or back from it, a press is impatience, and is indulged. In front of a poster,
-      // or on the way to one or back from it, it is the first half of a click, and the click says what is wanted.
+      // On the way to the telescope or back from it, a press is impatience, and is indulged. In
+      // front of a poster, or on the way to one or back from it, it is the first half of a click,
+      // and the click says what is wanted.
       if (this.visit) {
         if (this.visit.to === "notebook") {
-          // Over the visitors' book a press is the pencil coming down, or a hand taking hold of a leaf: and a
-          // second finger is the beginning of a pinch, which writes nothing.
+          // Over the visitors' book a press is the pencil coming down, or a hand taking hold of a
+          // leaf: and a second finger is the beginning of a pinch, which writes nothing.
           if (!event.isPrimary) {
             this.book?.cancel();
             this.scribing = false;
@@ -437,8 +509,9 @@ class Stage {
           }
           const rubbing =
             event.pointerType === "pen" && (event.button === 5 || (event.buttons & 32) !== 0);
-          // The other button of a mouse puts down whatever is in the hand, the pencil or the eraser: and so does
-          // a press with Control held, where that is what is used for the other button. It writes nothing.
+          // The other button of a mouse puts down whatever is in the hand, the pencil or the
+          // eraser: and so does a press with Control held, where that is what is used for the other
+          // button. It writes nothing.
           if (
             event.pointerType === "mouse" &&
             (event.button === 2 || (isMac && event.button === 0 && event.ctrlKey))
@@ -474,7 +547,8 @@ class Stage {
           release();
         } else if (event.button === 0) {
           this.pressed = { x: event.clientX, y: event.clientY, far: false };
-          // With the handheld in hand, a press on one of its buttons is a press of the button, there and then.
+          // With the handheld in hand, a press on one of its buttons is a press of the button,
+          // there and then.
           if (this.visit.to === "handheld" && this.visit.leg === "there") {
             this.push(
               this.room?.pressable(event.clientX / this.viewW, event.clientY / this.viewH) ?? null,
@@ -488,14 +562,15 @@ class Stage {
         release();
         return;
       }
-      // Only the room itself can be dragged or pressed. The page on the monitor keeps its own clicks, until it is
-      // too far off to be used: from across the room the monitor is part of the room like any other.
+      // Only the room itself can be dragged or pressed. The page on the monitor keeps its own
+      // clicks, until it is too far off to be used: from across the room the monitor is part of the
+      // room like any other.
       const bare = this.surface.bare(event.target);
       if (event.button !== 0 || !(bare || this.distant)) {
         return;
       }
-      // With its display off the monitor is glass and nothing else, and a press on that from across the room is
-      // still a press on the monitor.
+      // With its display off the monitor is glass and nothing else, and a press on that from across
+      // the room is still a press on the monitor.
       this.pressed = {
         x: event.clientX,
         y: event.clientY,
@@ -519,8 +594,8 @@ class Stage {
       release();
       this.lifted = performance.now();
       this.push(null);
-      // Over the visitors' book the pencil is lifted, or the leaf let go: and a click that was on none of the book
-      // was on the desk, and shuts it. On the way down to it, a click goes back.
+      // Over the visitors' book the pencil is lifted, or the leaf let go: and a click that was on
+      // none of the book was on the desk, and shuts it. On the way down to it, a click goes back.
       if (this.visit?.to === "notebook") {
         const scribed = this.scribing;
         const on = this.pressedOn;
@@ -528,8 +603,9 @@ class Stage {
         this.scribing = false;
         this.pressedOn = null;
         this.book?.up();
-        // A click on the desk shuts the book: or, from over one page of it, goes back to over the whole of it
-        // first, since the desk is most of what is under a finger there that is not the page.
+        // A click on the desk shuts the book: or, from over one page of it, goes back to over the
+        // whole of it first, since the desk is most of what is under a finger there that is not the
+        // page.
         if (!scribed && still) {
           this.closer(1);
         }
@@ -539,13 +615,14 @@ class Stage {
         }
         return;
       }
-      // A press that did not turn into a drag is a click on whatever is under it: something in the room; or, from
-      // across the room, the monitor, which is walked up to.
+      // A press that did not turn into a drag is a click on whatever is under it: something in the
+      // room; or, from across the room, the monitor, which is walked up to.
       if (Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) >= STEADY) {
         return;
       }
-      // With the handheld in hand, a click on its screen goes nearer; one on the rest of it does nothing more than
-      // any button it pressed has done; and one on the desk puts it down. On the way to it, a click goes back.
+      // With the handheld in hand, a click on its screen goes nearer; one on the rest of it does
+      // nothing more than any button it pressed has done; and one on the desk puts it down. On the
+      // way to it, a click goes back.
       if (this.visit?.to === "handheld" && this.visit.leg === "there") {
         const on = thumbed
           ? "handheld"
@@ -574,7 +651,8 @@ class Stage {
       this.book?.cancel();
       this.scribing = false;
     });
-    // Over the visitors' book the other button of a mouse is the book's, and brings up no menu of the browser's.
+    // Over the visitors' book the other button of a mouse is the book's, and brings up no menu of
+    // the browser's.
     root.addEventListener("contextmenu", (event) => {
       if (this.visit?.to === "notebook") {
         event.preventDefault();
@@ -587,15 +665,16 @@ class Stage {
       }
     });
     root.addEventListener("pointermove", (event) => {
-      // While the camera is away the room is not turned, and nothing in it is offered: until it is on its way back
-      // from a poster, when whatever comes into view can be pressed again.
+      // While the camera is away the room is not turned, and nothing in it is offered: until it is
+      // on its way back from a poster, when whatever comes into view can be pressed again.
       if (event.isPrimary && this.visit?.to === "notebook") {
         if (this.visit.leg !== "there" || !this.book || !this.onBook) {
           return;
         }
         const onBook = this.onBook;
         if (this.pressed) {
-          // A hand moves faster than a screen is drawn: everywhere it has been since the last frame is told.
+          // A hand moves faster than a screen is drawn: everywhere it has been since the last frame
+          // is told.
           if (!this.scribing) {
             return;
           }
@@ -615,8 +694,8 @@ class Stage {
         return;
       }
       if (event.isPrimary && this.visit?.to === "handheld" && this.visit.leg === "there") {
-        // Over the handheld the pointer says what it is on: a button or the screen, which do something, or the
-        // rest of it, which does not.
+        // Over the handheld the pointer says what it is on: a button or the screen, which do
+        // something, or the rest of it, which does not.
         const on =
           this.room?.pressable(event.clientX / this.viewW, event.clientY / this.viewH) ?? null;
         root.classList.toggle(
@@ -633,8 +712,9 @@ class Stage {
         return;
       }
       const bare = this.surface.bare(event.target);
-      // The camera leans the way a pointer is, but over the page itself it holds still, so that a link never slides
-      // out from under the pointer. A finger is nowhere until it is down, and is not followed.
+      // The camera leans the way a pointer is, but over the page itself it holds still, so that a
+      // link never slides out from under the pointer. A finger is nowhere until it is down, and is
+      // not followed.
       if (event.pointerType !== "touch" && (bare || this.dragging)) {
         this.pointer = {
           x: (event.clientX / this.viewW) * 2 - 1,
@@ -658,7 +738,8 @@ class Stage {
           ? this.room?.pressable(event.clientX / this.viewW, event.clientY / this.viewH)
           : null;
       root.classList.toggle("rm-pressable", !!over);
-      // A pointer on the telescope may be about to press it: what it shows is sent for now, to be there by then.
+      // A pointer on the telescope may be about to press it: what it shows is sent for now, to be
+      // there by then.
       if (over === "telescope") {
         void this.prepareSky();
       }
@@ -672,9 +753,10 @@ class Stage {
         this.wake();
       }
     });
-    // From across the room the page is too small to use, and nothing on it answers a click. A press on the monitor
-    // has walked up to it by now; a click made some other way, with a key, does so here. Nor does anything on it
-    // answer one while the camera is away from the room, looking at something else.
+    // From across the room the page is too small to use, and nothing on it answers a click. A press
+    // on the monitor has walked up to it by now; a click made some other way, with a key, does so
+    // here. Nor does anything on it answer one while the camera is away from the room, looking at
+    // something else.
     root.addEventListener(
       "click",
       (event) => {
@@ -702,26 +784,30 @@ class Stage {
   }
 
   /**
-   * What the camera has gone to look at, if it has left the room's own view for anything: it is there, or on its
-   * way there or back. The room is then not to be walked about in.
+   * What the camera has gone to look at, if it has left the room's own view for anything: it is
+   * there, or on its way there or back. The room is then not to be walked about in.
    */
   get away(): "telescope" | "poster" | "handheld" | "notebook" | null {
     return !this.visit ? null : typeof this.visit.to === "number" ? "poster" : this.visit.to;
   }
 
-  /** Whether what the camera has gone to is something it stands over, and can come nearer: the handheld, or the visitors' book. */
+  /**
+   * Whether what the camera has gone to is something it stands over, and can come nearer: the
+   * handheld, or the visitors' book.
+   */
   get over(): boolean {
     return flat(this.visit);
   }
 
   /**
-   * Sends for what makes the visitors' book one that can be read and written in, once: it is for whoever goes to
-   * open it. Its pages are drawn as finely as they will be seen from over it.
+   * Sends for what makes the visitors' book one that can be read and written in, once: it is for
+   * whoever goes to open it. Its pages are drawn as finely as they will be seen from over it.
    */
   private prepareBook() {
     return (this.bookWanted ??= (async () => {
       const { createBook } = await import("./book/book.ts");
-      // From as near as the camera comes to them: which in a narrow window is a good deal nearer than over the whole book.
+      // From as near as the camera comes to them: which in a narrow window is a good deal nearer
+      // than over the whole book.
       const from = reading(this.viewW, this.viewH, nearer(this.viewW, this.viewH) ? 0 : 1);
       const across = 2 * (from.position[1] - from.target[1]) * Math.tan(from.fov / 2);
       this.book = createBook(
@@ -741,10 +827,10 @@ class Stage {
   }
 
   /**
-   * Shows what a pointer over the visitors' book is on, by what the pointer looks like: over a page it is the
-   * pencil, or the eraser, which is drawn where it is, and is nothing more; over the corner of a leaf it is a hand
-   * that can take hold of it, or has; over the pencil or the eraser, lying there to be taken up, a hand that can
-   * press; and over the rest of the book, itself.
+   * Shows what a pointer over the visitors' book is on, by what the pointer looks like: over a page
+   * it is the pencil, or the eraser, which is drawn where it is, and is nothing more; over the
+   * corner of a leaf it is a hand that can take hold of it, or has; over the pencil or the eraser,
+   * lying there to be taken up, a hand that can press; and over the rest of the book, itself.
    */
   private pointed(on: Over, held: boolean) {
     const classes = this.surface.root.classList;
@@ -757,7 +843,10 @@ class Stage {
     classes.toggle("rm-nearer", reading && on === "nearer");
   }
 
-  /** How the visitors' book is being looked at: from over one page of it; or from over the whole of it, with its pages large enough in the picture to write on, or too small to. */
+  /**
+   * How the visitors' book is being looked at: from over one page of it; or from over the whole of
+   * it, with its pages large enough in the picture to write on, or too small to.
+   */
   private reads(): View {
     return this.near.target < 0.5 ? "page" : legible(this.viewW, this.viewH) ? "whole" : "far";
   }
@@ -770,7 +859,10 @@ class Stage {
     this.wake();
   }
 
-  /** Takes a key for the visitors' book, while it is open under the camera. False if it has no use for it. */
+  /**
+   * Takes a key for the visitors' book, while it is open under the camera. False if it has no use
+   * for it.
+   */
   booked(event: KeyboardEvent): boolean {
     if (this.visit?.to !== "notebook" || this.visit.leg === "back" || !this.book?.key(event)) {
       return false;
@@ -780,8 +872,9 @@ class Stage {
   }
 
   /**
-   * Sends for the game the handheld plays, once: it is a good deal of code, and is for whoever picks the
-   * handheld up. When it has come it is started, and its screen is shown wherever the handheld is seen.
+   * Sends for the game the handheld plays, once: it is a good deal of code, and is for whoever
+   * picks the handheld up. When it has come it is started, and its screen is shown wherever the
+   * handheld is seen.
    */
   private prepareHandheld() {
     return (this.handheldWanted ??= (async () => {
@@ -830,8 +923,9 @@ class Stage {
   }
 
   /**
-   * Works out how wide the handheld's screen is seen from closest: as wide as the window lets it be, and then as
-   * much narrower as its game would have it, which draws every letter a whole number of pixels wide.
+   * Works out how wide the handheld's screen is seen from closest: as wide as the window lets it
+   * be, and then as much narrower as its game would have it, which draws every letter a whole
+   * number of pixels wide.
    */
   private fit() {
     const most = SCREENFUL * Math.min(this.viewW, this.viewH * SCREEN_SHAPE);
@@ -839,8 +933,8 @@ class Stage {
   }
 
   /**
-   * Has a pointer press whatever of the handheld's it has come down on, if that is a button: or, with nothing,
-   * lets go of the one it had down.
+   * Has a pointer press whatever of the handheld's it has come down on, if that is a button: or,
+   * with nothing, lets go of the one it had down.
    */
   private push(on: Pressed) {
     const button = on && typeof on === "object" && "button" in on ? on.button : null;
@@ -860,13 +954,17 @@ class Stage {
     this.wake();
   }
 
-  /** Takes a key for the handheld's game, while the handheld is in hand. False if the game has no use for it. */
+  /**
+   * Takes a key for the handheld's game, while the handheld is in hand. False if the game has no
+   * use for it.
+   */
   typed(event: KeyboardEvent): boolean {
     if (this.visit?.to !== "handheld" || this.visit.leg === "back" || !this.handheld?.key(event)) {
       return false;
     }
-    // Whoever types is playing, and the screen is what they are looking at: the first key brings the camera to it,
-    // at once if it is over the handheld by then, and as soon as it is if it is still on its way down.
+    // Whoever types is playing, and the screen is what they are looking at: the first key brings
+    // the camera to it, at once if it is over the handheld by then, and as soon as it is if it is
+    // still on its way down.
     if (!this.keyed && this.visit.leg === "there") {
       this.closer(-1);
     } else if (!this.keyed) {
@@ -877,8 +975,8 @@ class Stage {
   }
 
   /**
-   * Brings the camera nearer the handheld's screen, or draws it back from it, by a stop: as a key does. Drawn
-   * back from over the whole of the handheld, it puts it down.
+   * Brings the camera nearer the handheld's screen, or draws it back from it, by a stop: as a key
+   * does. Drawn back from over the whole of the handheld, it puts it down.
    */
   closer(direction: 1 | -1) {
     if (!flat(this.visit) || this.visit.leg !== "there") {
@@ -897,10 +995,11 @@ class Stage {
   }
 
   /**
-   * Moves the camera towards the handheld's screen or back from it, as fingers on a trackpad or a screen do, or
-   * a wheel: `du` is how far, positive drawing back, and `pinched` says that it may be let go anywhere, where a
-   * scroll comes to rest on a stop. Returns false when it is drawn back with nowhere further back to go but the
-   * room: which is for whoever asked to count, and to put the handheld down when it has been asked for enough.
+   * Moves the camera towards the handheld's screen or back from it, as fingers on a trackpad or a
+   * screen do, or a wheel: `du` is how far, positive drawing back, and `pinched` says that it may
+   * be let go anywhere, where a scroll comes to rest on a stop. Returns false when it is drawn back
+   * with nowhere further back to go but the room: which is for whoever asked to count, and to put
+   * the handheld down when it has been asked for enough.
    */
   draw(du: number, now: number, pinched: boolean, led = false, stamp = now): boolean {
     if (!flat(this.visit) || this.visit.leg !== "there") {
@@ -923,7 +1022,10 @@ class Stage {
     this.near.drop();
     this.wake();
   }
-  /** Whether the camera is over the whole of the handheld, and at rest there: from where drawing back puts it down. */
+  /**
+   * Whether the camera is over the whole of the handheld, and at rest there: from where drawing
+   * back puts it down.
+   */
   get parted() {
     return (
       flat(this.visit) &&
@@ -979,9 +1081,9 @@ class Stage {
   }
 
   /**
-   * Switches the monitor's display off, or on again, as its button does. Off, there is nothing on the glass to go
-   * to: the camera draws back until the whole monitor is in view, if it was nearer, and comes no nearer than that
-   * until the display is on again.
+   * Switches the monitor's display off, or on again, as its button does. Off, there is nothing on
+   * the glass to go to: the camera draws back until the whole monitor is in view, if it was nearer,
+   * and comes no nearer than that until the display is on again.
    */
   private switchDisplay(on: boolean, heard = true) {
     if (on === this.lit) {
@@ -999,7 +1101,9 @@ class Stage {
     this.wake();
   }
 
-  /** Goes to the telescope, from wherever in the room the camera is: or as soon as it is back there. */
+  /**
+   * Goes to the telescope, from wherever in the room the camera is: or as soon as it is back there.
+   */
   private embark() {
     if (!this.pose || !this.room) {
       return;
@@ -1018,8 +1122,8 @@ class Stage {
   }
 
   /**
-   * Goes up to a poster, and stands in front of it, from wherever in the room the camera is. On its way back from
-   * that same poster it turns round; on its way back from another it gets back first.
+   * Goes up to a poster, and stands in front of it, from wherever in the room the camera is. On its
+   * way back from that same poster it turns round; on its way back from another it gets back first.
    */
   private approach(poster: number) {
     if (!this.pose || !this.room) {
@@ -1050,8 +1154,9 @@ class Stage {
   }
 
   /**
-   * Picks the handheld up: the camera goes to stand over it, from wherever in the room it is, and the handheld is
-   * switched on. On its way back from it, it turns round; on its way back from a poster, it gets back first.
+   * Picks the handheld up: the camera goes to stand over it, from wherever in the room it is, and
+   * the handheld is switched on. On its way back from it, it turns round; on its way back from a
+   * poster, it gets back first.
    */
   private pickUp() {
     if (!this.pose || !this.room) {
@@ -1090,8 +1195,9 @@ class Stage {
   }
 
   /**
-   * Opens the visitors' book: the camera goes to stand over it, from wherever in the room it is, and the book
-   * opens as it comes. On its way back from it, it turns round; on its way back from anything else, it gets back first.
+   * Opens the visitors' book: the camera goes to stand over it, from wherever in the room it is,
+   * and the book opens as it comes. On its way back from it, it turns round; on its way back from
+   * anything else, it gets back first.
    */
   private openBook() {
     if (!this.pose || !this.room) {
@@ -1129,7 +1235,10 @@ class Stage {
     this.wake();
   }
 
-  /** Takes the eye from the telescope, or steps back from a poster, and comes back to where the camera left the room from. */
+  /**
+   * Takes the eye from the telescope, or steps back from a poster, and comes back to where the
+   * camera left the room from.
+   */
   leave() {
     const visit = this.visit;
     if (!visit || visit.leg === "back" || visit.leg === "closing") {
@@ -1150,7 +1259,8 @@ class Stage {
         visit.pace = -HOMEWARD;
       }
       visit.leg = "back";
-      // The posters are there to be gone up to again, as soon as it has turned its back: and so is the handheld.
+      // The posters are there to be gone up to again, as soon as it has turned its back: and so is
+      // the handheld.
       if (visit.to === "handheld") {
         this.room?.hold(false);
         this.push(null);
@@ -1164,7 +1274,10 @@ class Stage {
     this.wake();
   }
 
-  /** The visitors' book is no longer being read: it shuts, what was written in it is sent to be kept, and the room is itself again. */
+  /**
+   * The visitors' book is no longer being read: it shuts, what was written in it is sent to be
+   * kept, and the room is itself again.
+   */
   private shut() {
     this.room?.read(false);
     this.book?.cancel();
@@ -1183,10 +1296,11 @@ class Stage {
   }
 
   /**
-   * Lays the handheld's screen over the room, where the camera sees it, once the camera is near enough over it
-   * for the difference to be seen: drawn there a pixel of it to a pixel of the display, as the page is on the
-   * monitor, where the room itself has it only as sharp as the room is drawn. It comes in by degrees as the
-   * camera comes down, and from closest it is all there is to see.
+   * Lays the handheld's screen over the room, where the camera sees it, once the camera is near
+   * enough over it for the difference to be seen: drawn there a pixel of it to a pixel of the
+   * display, as the page is on the monitor, where the room itself has it only as sharp as the room
+   * is drawn. It comes in by degrees as the camera comes down, and from closest it is all there is
+   * to see.
    */
   private lay(shot: Shot | null) {
     const visit = this.visit;
@@ -1224,7 +1338,8 @@ class Stage {
       [(rx * screen.size[0]) / wide, 0, (rz * screen.size[0]) / wide],
       [(-tx * screen.size[1]) / tall, 0, (-tz * screen.size[1]) / tall],
     );
-    // At rest at its closest it is put on the display's own pixels exactly: that is what it came down for.
+    // At rest at its closest it is put on the display's own pixels exactly: that is what it came
+    // down for.
     const exact = visit!.leg === "there" && this.near.u === 0 && this.near.settled;
     const [x, y] = project(m, 0, 0);
     Object.assign(face.style, {
@@ -1237,7 +1352,9 @@ class Stage {
     });
   }
 
-  /** Shows no more of the way to the telescope, or back from it, than it takes to know which it was. */
+  /**
+   * Shows no more of the way to the telescope, or back from it, than it takes to know which it was.
+   */
   private hurry() {
     const visit = this.visit;
     if (visit?.to !== "telescope") {
@@ -1251,8 +1368,9 @@ class Stage {
   }
 
   /**
-   * Takes a visit on by a frame, `dt` seconds long, and says where that leaves the camera. `home` is where it is in
-   * the room: where it left from, and comes back to. A visit that ends here leaves it there.
+   * Takes a visit on by a frame, `dt` seconds long, and says where that leaves the camera. `home`
+   * is where it is in the room: where it left from, and comes back to. A visit that ends here
+   * leaves it there.
    */
   private travel(visit: Visit, home: Pose, dt: number): Pose {
     let shot: Shot;
@@ -1276,7 +1394,8 @@ class Stage {
       if (visit.leg === "out" && visit.at >= 1) {
         visit.leg = "there";
         visit.pace = 0;
-        // A key pressed on the way down to the handheld was for its game, and is owed a look at its screen.
+        // A key pressed on the way down to the handheld was for its game, and is owed a look at its
+        // screen.
         if (visit.to === "handheld" && this.eager) {
           this.closer(-1);
         }
@@ -1285,8 +1404,8 @@ class Stage {
       if (visit.leg === "back" && visit.at <= 0) {
         return this.arrive(home);
       }
-      // Where it stands to look is worked out afresh each time, since the window may have changed shape: and over
-      // the handheld, how near it has come, which is its own to change.
+      // Where it stands to look is worked out afresh each time, since the window may have changed
+      // shape: and over the handheld, how near it has come, which is its own to change.
       shot =
         visit.to === "handheld"
           ? descend(home, over(this.viewW, this.viewH, this.near.u, this.wide), visit.at)
@@ -1297,7 +1416,10 @@ class Stage {
     return poseOf(this.layout, shot, this.viewW, this.viewH);
   }
 
-  /** The camera is back in the room from wherever it went. If something was pressed on its way, that is seen to now. */
+  /**
+   * The camera is back in the room from wherever it went. If something was pressed on its way, that
+   * is seen to now.
+   */
   private arrive(home: Pose): Pose {
     const next = this.next;
     if (this.visit?.to === "telescope") {
@@ -1315,7 +1437,10 @@ class Stage {
     }
   }
 
-  /** True once the room is built. Until then there is nothing to zoom out to, and the page stays a page. */
+  /**
+   * True once the room is built. Until then there is nothing to zoom out to, and the page stays a
+   * page.
+   */
   get built() {
     return !!this.room;
   }
@@ -1326,9 +1451,9 @@ class Stage {
   }
 
   /**
-   * Takes note that the room has been asked for before it was there, which hurries it. `stops` is how many stops
-   * out a key asked to go: gestures are taken up where they have got to when the room arrives, but a key is
-   * pressed and done with, and has to be remembered.
+   * Takes note that the room has been asked for before it was there, which hurries it. `stops` is
+   * how many stops out a key asked to go: gestures are taken up where they have got to when the
+   * room arrives, but a key is pressed and done with, and has to be remembered.
    */
   ask(stops = 0) {
     this.awaited = true;
@@ -1357,7 +1482,10 @@ class Stage {
     return this.zoom.home;
   }
 
-  /** How far out the first stop is, where the screen fills the view. On a narrow screen that is a long way. */
+  /**
+   * How far out the first stop is, where the screen fills the view. On a narrow screen that is a
+   * long way.
+   */
   get reach() {
     return this.layout.screen;
   }
@@ -1368,10 +1496,11 @@ class Stage {
   }
 
   /**
-   * Whether one finger, put down on `target` and pushed up or down, could be the camera's. It can on the page,
-   * where it scrolls the page until there is no more of it; and round the monitor, while that is faced squarely.
-   * Once the room is in view a finger on it turns the view instead; and from across the room so does one on the
-   * monitor. The rest of what is on the computer has uses of its own for a finger.
+   * Whether one finger, put down on `target` and pushed up or down, could be the camera's. It can
+   * on the page, where it scrolls the page until there is no more of it; and round the monitor,
+   * while that is faced squarely. Once the room is in view a finger on it turns the view instead;
+   * and from across the room so does one on the monitor. The rest of what is on the computer has
+   * uses of its own for a finger.
    */
   fingered(target: EventTarget | null): boolean {
     if (this.distant) {
@@ -1381,9 +1510,10 @@ class Stage {
   }
 
   /**
-   * Whether the wheel, turned over `target`, would find nothing on the computer to scroll that way, and so can
-   * move the camera instead. The end of the page is where the room begins: from there the wheel moves the
-   * camera whichever way it is turned, back towards the page as well as on from it.
+   * Whether the wheel, turned over `target`, would find nothing on the computer to scroll that way,
+   * and so can move the camera instead. The end of the page is where the room begins: from there
+   * the wheel moves the camera whichever way it is turned, back towards the page as well as on from
+   * it.
    */
   spent(target: EventTarget | null, down: boolean): boolean {
     if (this.surface.bare(target)) {
@@ -1407,19 +1537,24 @@ class Stage {
     return true;
   }
 
-  /** Fetches and builds the room, once. Until it is built there is nothing to zoom out to, and the page stays a page. */
+  /**
+   * Fetches and builds the room, once. Until it is built there is nothing to zoom out to, and the
+   * page stays a page.
+   */
   async prepareRoom() {
     if (this.wanted) {
       return;
     }
     this.wanted = true;
-    // The room is drawn brighter than white and developed afterwards, and it takes a graphics card to draw it at all.
-    // Which card it is, some browsers say when asked plainly, and one of those complains of being asked any other
-    // way. The rest give a name that says nothing, and have to be asked the other way.
+    // The room is drawn brighter than white and developed afterwards, and it takes a graphics card
+    // to draw it at all. Which card it is, some browsers say when asked plainly, and one of those
+    // complains of being asked any other way. The rest give a name that says nothing, and have to
+    // be asked the other way.
     const gl = this.surface.gl;
     const named = String(gl.getParameter(gl.RENDERER));
     const info = named === "WebKit WebGL" ? gl.getExtension("WEBGL_debug_renderer_info") : null;
-    // Either of two things a graphics card may say lets it be drawn so: the one that most have, or the lesser, which is enough.
+    // Either of two things a graphics card may say lets it be drawn so: the one that most have, or
+    // the lesser, which is enough.
     const bright =
       gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float");
     if (
@@ -1429,7 +1564,8 @@ class Stage {
       this.gone = true;
       return;
     }
-    // Its code and its pictures are sent for at once: fetching disturbs nobody. Nothing is run until there is a moment for it.
+    // Its code and its pictures are sent for at once: fetching disturbs nobody. Nothing is run
+    // until there is a moment for it.
     const sent = send();
     const pace = unhurried(gl, () => this.awaited);
     try {
@@ -1465,8 +1601,9 @@ class Stage {
   }
 
   /**
-   * Finds out how fast the browser draws while there is nothing but the page for it to draw, and tells the room,
-   * which judges by that whether the machine is keeping up with it (see `keeping.ts`).
+   * Finds out how fast the browser draws while there is nothing but the page for it to draw, and
+   * tells the room, which judges by that whether the machine is keeping up with it (see
+   * `keeping.ts`).
    */
   private time() {
     if (this.timing || this.active) {
@@ -1481,7 +1618,10 @@ class Stage {
     });
   }
 
-  /** Fetches the software that makes the computer work, once. Until it arrives the desktop is only a picture of one. */
+  /**
+   * Fetches the software that makes the computer work, once. Until it arrives the desktop is only a
+   * picture of one.
+   */
   private async prepareSoftware() {
     if (this.softwareWanted) {
       return;
@@ -1520,9 +1660,10 @@ class Stage {
   }
 
   /**
-   * Which way the camera is turned, as it is to be drawn. It is carried round what it looks at as far as the walls
-   * allow; and where the window is too narrow to see what a wide one does, it is turned where it stands as well,
-   * by as much as makes up for that at the furthest it can be carried.
+   * Which way the camera is turned, as it is to be drawn. It is carried round what it looks at as
+   * far as the walls allow; and where the window is too narrow to see what a wide one does, it is
+   * turned where it stands as well, by as much as makes up for that at the furthest it can be
+   * carried.
    */
   private get facing(): Look {
     const { yaw, pitch } = this.look;
@@ -1552,15 +1693,20 @@ class Stage {
 
   private shine(level: number) {
     this.shining = level;
-    // What the screen throws into the room is what the computer is showing, as far as the display is on to show it.
+    // What the screen throws into the room is what the computer is showing, as far as the display
+    // is on to show it.
     this.glow = [this.paper[0] * level, this.paper[1] * level, this.paper[2] * level];
     this.room?.light(this.glow, thrown(tube(this.power, this.lit)));
     this.wake();
   }
 
-  /** Replaces the page with another of the site's pages, in place: on the monitor, if that is where the page is. */
+  /**
+   * Replaces the page with another of the site's pages, in place: on the monitor, if that is where
+   * the page is.
+   */
   private showPage(next: Document) {
-    // The head says what the page is: its title, its links, its data. Scripts stay, and so do styles that have not changed.
+    // The head says what the page is: its title, its links, its data. Scripts stay, and so do
+    // styles that have not changed.
     const incoming = Array.from(next.head.children).filter(
       (node) =>
         node.tagName !== "SCRIPT" || (node as HTMLScriptElement).type === "application/ld+json",
@@ -1606,7 +1752,8 @@ class Stage {
       }
       document.body.prepend(...fresh);
     }
-    // A page comes with its way into the room hidden, as every page does until there is a room: and there is.
+    // A page comes with its way into the room hidden, as every page does until there is a room: and
+    // there is.
     if (this.room) {
       offer();
     }
@@ -1618,7 +1765,9 @@ class Stage {
     return this.software?.dismiss() ?? false;
   }
 
-  /** Works out the desktop for the current viewport, and from it where the camera can come to rest. */
+  /**
+   * Works out the desktop for the current viewport, and from it where the camera can come to rest.
+   */
   private plan() {
     this.dpr = devicePixelRatio;
     this.viewW = Math.round(innerWidth * this.dpr) / this.dpr;
@@ -1649,13 +1798,17 @@ class Stage {
     this.wake();
   }
 
-  /** Moves the page onto the glass, behind a still of itself if it would otherwise be missed for a moment, then lets the camera move. */
+  /**
+   * Moves the page onto the glass, behind a still of itself if it would otherwise be missed for a
+   * moment, then lets the camera move.
+   */
   enter() {
     if (this.active || this.bridging || !this.room) {
       return;
     }
     void this.prepareSoftware();
-    // The stops are known before the page has moved: a second step out can arrive while the first is still being bridged.
+    // The stops are known before the page has moved: a second step out can arrive while the first
+    // is still being bridged.
     this.plan();
     const root = document.documentElement;
     if (!document.startViewTransition || !this.surface.late) {
@@ -1826,9 +1979,13 @@ class Stage {
     this.surface.request();
   }
 
-  /** Eases the camera towards where the pointer and any dragging ask it to face. True while it is still turning. */
+  /**
+   * Eases the camera towards where the pointer and any dragging ask it to face. True while it is
+   * still turning.
+   */
   private turn(dt: number): boolean {
-    // Facing the screen squarely there is nothing to turn, and the view must be free to come to rest.
+    // Facing the screen squarely there is nothing to turn, and the view must be free to come to
+    // rest.
     if (!this.roomInView) {
       return false;
     }
@@ -1843,8 +2000,9 @@ class Stage {
   }
 
   /**
-   * Runs once per frame while the camera moves, and whenever the page repaints. Whatever goes wrong in it, the
-   * visitor is not left looking at what went wrong: the page is put back as it was, and is a page from then on.
+   * Runs once per frame while the camera moves, and whenever the page repaints. Whatever goes wrong
+   * in it, the visitor is not left looking at what went wrong: the page is put back as it was, and
+   * is a page from then on.
    */
   private paint() {
     try {
@@ -1876,7 +2034,8 @@ class Stage {
     const moving = !this.hold && !visit && this.zoom.tick(now, dt);
     const turning = !this.hold && !visit && this.turn(dt);
     this.last = now;
-    // The monitor's tube, coming on or going out: which takes a moment, and changes the light in the room as it does.
+    // The monitor's tube, coming on or going out: which takes a moment, and changes the light in
+    // the room as it does.
     const warming = this.power !== (this.lit ? 1 : 0);
     if (warming) {
       this.power = clamp(this.power + (this.lit ? dt / COMES_ON : -dt / GOES_OUT), 0, 1);
@@ -1885,14 +2044,16 @@ class Stage {
     const picture = tube(this.power, this.lit);
     const settled = this.hold || (!moving && !turning && !warming && !this.zoom.gesturing);
     const u = this.zoom.u;
-    // The room is heard as it comes into view, and is in full hearing by the time the screen fills the window.
+    // The room is heard as it comes into view, and is in full hearing by the time the screen fills
+    // the window.
     if (!this.hold) {
       this.room?.attend(u / this.layout.screen);
     }
     if (u < this.layout.screen * 0.6) {
       this.software?.present();
     }
-    // Where the camera is in the room: and where it is, if it has gone from there to look at something.
+    // Where the camera is in the room: and where it is, if it has gone from there to look at
+    // something.
     const stood = poseAt(this.layout, u, this.viewW, this.viewH, {
       look: this.facing,
       snap: settled ? this.dpr : undefined,
@@ -1900,8 +2061,9 @@ class Stage {
     this.pose = stood;
     const pose = visit ? this.travel(visit, stood, dt) : stood;
     this.lay(this.visit ? pose : null);
-    // The visitors' book: it opens as the camera comes down to it, and where a point of the window is on it is
-    // worked out afresh, since the camera may have moved. It is shown as it is for as long as anything of it moves.
+    // The visitors' book: it opens as the camera comes down to it, and where a point of the window
+    // is on it is worked out afresh, since the camera may have moved. It is shown as it is for as
+    // long as anything of it moves.
     const reads = this.visit?.to === "notebook" ? this.visit : null;
     if (reads && this.book) {
       this.book.open(reads.leg !== "back" && reads.at > OPENS);
@@ -1920,7 +2082,8 @@ class Stage {
           )
         : null;
     if (reads && this.book) {
-      // And where the book is seen from, in its own terms: its paper is not all as high as it is shut.
+      // And where the book is seen from, in its own terms: its paper is not all as high as it is
+      // shut.
       const [px, py, pz] = pose.position;
       const [ax, ay, az] = NOTEBOOK.at;
       const [rx, , rz] = NOTEBOOK.right;
@@ -1929,7 +2092,8 @@ class Stage {
         [(px - ax) * rx + (pz - az) * rz, (px - ax) * tx + (pz - az) * tz, py - ay],
         this.reads(),
       );
-      // Nearer than over the whole of it, the camera is over one page or the other, and goes across when the other is wanted.
+      // Nearer than over the whole of it, the camera is over one page or the other, and goes across
+      // when the other is wanted.
       const aim = this.book.side;
       if (this.sided !== aim) {
         this.sided += (aim - this.sided) * (1 - Math.exp(-dt / 0.13));
@@ -1943,9 +2107,10 @@ class Stage {
       this.room!.book(this.book.posed);
     }
 
-    // At rest in the room, with nothing in it moving but its rain and its lamps and the signs on things, every
-    // other frame is drawn. Nothing there moves fast enough for that to be seen, and the machine has half the
-    // work: which, for as long as someone leaves the room open, is most of the work there is.
+    // At rest in the room, with nothing in it moving but its rain and its lamps and the signs on
+    // things, every other frame is drawn. Nothing there moves fast enough for that to be seen, and
+    // the machine has half the work: which, for as long as someone leaves the room open, is most of
+    // the work there is.
     const poring =
       this.visit?.to === "notebook" &&
       this.visit.leg === "there" &&
@@ -1960,8 +2125,8 @@ class Stage {
       return;
     }
 
-    // On the page itself the picture covers everything, so the room is not drawn. Through the telescope there is
-    // no room to draw either, and the sky is drawn in its place.
+    // On the page itself the picture covers everything, so the room is not drawn. Through the
+    // telescope there is no room to draw either, and the sky is drawn in its place.
     const exact = settled && u === 0;
     const sky = this.shown ? this.sky : null;
     this.surface.show(
@@ -1990,8 +2155,8 @@ class Stage {
 
     const home = settled && !this.hold && u === 0;
     this.resting = home ? this.resting + 1 : 0;
-    // The room has rain and flicker, so it keeps drawing while it is in view. So it does while its music plays,
-    // wherever the speakers can be seen from.
+    // The room has rain and flicker, so it keeps drawing while it is in view. So it does while its
+    // music plays, wherever the speakers can be seen from.
     const around = pose.room > 0;
     const alive = around || (this.room!.lively && u > this.layout.screen + 1e-3);
     this.surface.root.classList.toggle("rm-room", around);
@@ -2001,10 +2166,11 @@ class Stage {
       "rm-near",
       !!this.visit && this.visit.to !== "telescope" && this.visit.leg !== "back",
     );
-    // Over the handheld with nothing moving, there is nothing to draw until a key is pressed: the room is still,
-    // seen from there, and a game that waits for its player should cost nothing while it waits.
-    // Over the visitors' book the room goes on being drawn, since its lamps are what the book is read by, and
-    // they are never quite steady: but at its leisure, while nothing of the book moves.
+    // Over the handheld with nothing moving, there is nothing to draw until a key is pressed: the
+    // room is still, seen from there, and a game that waits for its player should cost nothing
+    // while it waits. Over the visitors' book the room goes on being drawn, since its lamps are
+    // what the book is read by, and they are never quite steady: but at its leisure, while nothing
+    // of the book moves.
     const waiting =
       this.visit?.to === "handheld" &&
       this.visit.leg === "there" &&
@@ -2031,23 +2197,28 @@ let broken = false;
 
 const device = navigator as Navigator & { deviceMemory?: number };
 /**
- * How much of a room a machine is asked for. The room is large. One with cores and memory to spare is asked for
- * all of it; one with fewer than four cores, or less than four gigabytes, for the same room drawn less finely
- * (see `createRoom`); and one with a single core, or under two gigabytes, for none: there the page is a page
- * and nothing more. A browser that will not say what it has is taken to have enough.
+ * How much of a room a machine is asked for. The room is large. One with cores and memory to spare
+ * is asked for all of it; one with fewer than four cores, or less than four gigabytes, for the same
+ * room drawn less finely (see `createRoom`); and one with a single core, or under two gigabytes,
+ * for none: there the page is a page and nothing more. A browser that will not say what it has is
+ * taken to have enough.
  */
 const means: "full" | "light" | "none" = (() => {
   const cores = device.hardwareConcurrency ?? 8;
   const memory = device.deviceMemory ?? 8;
   return cores < 2 || memory < 2 ? "none" : cores < 4 || memory < 4 ? "light" : "full";
 })();
-/** How long after a key has asked for a room that was not there yet the room can still arrive and be its answer, in milliseconds. */
+/**
+ * How long after a key has asked for a room that was not there yet the room can still arrive and be
+ * its answer, in milliseconds.
+ */
 const OWED = 1500;
 
 let sending: Sent | null = null;
 /**
- * Sends for everything the room is made of that has not been asked for yet: the rest of its code, which the gate
- * names, and its pictures. The code is fetched and made ready but not run. Returns the pictures, on their way.
+ * Sends for everything the room is made of that has not been asked for yet: the rest of its code,
+ * which the gate names, and its pictures. The code is fetched and made ready but not run. Returns
+ * the pictures, on their way.
  */
 function send(): Sent {
   if (sending) {
@@ -2067,7 +2238,10 @@ function send(): Sent {
   ));
 }
 
-/** The stage, made on first use, with its room on the way. Null where there is no room to be had: there the page is left to the browser. */
+/**
+ * The stage, made on first use, with its room on the way. Null where there is no room to be had:
+ * there the page is left to the browser.
+ */
 function ready(): Stage | null {
   if (broken || means === "none") {
     return null;
@@ -2118,9 +2292,9 @@ let cancellable = false;
 let pulling = false;
 
 /**
- * Whether a scroll that starts with this event is one for the camera. In the room it is wherever the wheel has
- * nothing to scroll. On the page itself it is one that goes on down from the end of the page, which for a page
- * that fits in the window is wherever it is.
+ * Whether a scroll that starts with this event is one for the camera. In the room it is wherever
+ * the wheel has nothing to scroll. On the page itself it is one that goes on down from the end of
+ * the page, which for a page that fits in the window is wherever it is.
  */
 function begins(event: WheelEvent): boolean {
   if (
@@ -2139,7 +2313,10 @@ function begins(event: WheelEvent): boolean {
   return down && finished(event.target);
 }
 
-/** Whether the page has been scrolled as far down as it goes, with nothing under `target` that could be scrolled further instead. */
+/**
+ * Whether the page has been scrolled as far down as it goes, with nothing under `target` that could
+ * be scrolled further instead.
+ */
 function finished(target: EventTarget | null): boolean {
   if ((visualViewport?.scale ?? 1) > 1.01) {
     return false;
@@ -2159,14 +2336,15 @@ function finished(target: EventTarget | null): boolean {
 }
 
 /**
- * Scrolling, where there is nothing left to scroll, moves the camera: on down from the end of the page the page
- * draws back into the room, and scrolling up brings it back the same way. The page itself is not scrolled by
- * it. It is shown in the room as it was left, from its top if that is where it was.
+ * Scrolling, where there is nothing left to scroll, moves the camera: on down from the end of the
+ * page the page draws back into the room, and scrolling up brings it back the same way. The page
+ * itself is not scrolled by it. It is shown in the room as it was left, from its top if that is
+ * where it was.
  *
- * What a gesture does is settled by its first event. The browser works the same way: it lets a run of scrolling
- * be taken from it at the first event or not at all, and marks every later event of a run it has kept as one
- * that cannot be cancelled. So a flick that carries the page to its end is spent there, however much of it is
- * left, and it takes another to go on.
+ * What a gesture does is settled by its first event. The browser works the same way: it lets a run
+ * of scrolling be taken from it at the first event or not at all, and marks every later event of a
+ * run it has kept as one that cannot be cancelled. So a flick that carries the page to its end is
+ * spent there, however much of it is left, and it takes another to go on.
  */
 function scroll(event: WheelEvent, now: number) {
   const fresh = now - scrolledAt > GESTURE || (event.cancelable && !cancellable);
@@ -2180,13 +2358,15 @@ function scroll(event: WheelEvent, now: number) {
   }
   const current = event.cancelable ? ready() : null;
   const du = clamp(turned(event) * PULL, -0.2, 0.2);
-  // Back at the page there is no further in to go, and what is left of the gesture is the page's to scroll with.
+  // Back at the page there is no further in to go, and what is left of the gesture is the page's to
+  // scroll with.
   if (!current || (du < 0 && current.home)) {
     pulling = false;
     return;
   }
   event.preventDefault();
-  // A scroll that comes before the room is there hurries it, and is taken up from wherever it has got to when it is.
+  // A scroll that comes before the room is there hurries it, and is taken up from wherever it has
+  // got to when it is.
   if (!current.built) {
     current.ask();
     return;
@@ -2200,14 +2380,26 @@ function scroll(event: WheelEvent, now: number) {
 let ctrlDown = false;
 let lastWheel = -Infinity;
 let capturing = false;
-/** When the wheel was last turned for something the camera had gone to look at, and how far it has been turned since to draw back from that. */
+/**
+ * When the wheel was last turned for something the camera had gone to look at, and how far it has
+ * been turned since to draw back from that.
+ */
 let absorbed = -Infinity;
 let drawnBack = 0;
-/** Whether what is drawing the camera back from the handheld began from over the whole of it: only that puts it down. */
+/**
+ * Whether what is drawing the camera back from the handheld began from over the whole of it: only
+ * that puts it down.
+ */
 let parting = false;
-/** How far the wheel has to be turned, or two fingers drawn together, to step back from a poster: in the measure the camera's zoom is kept in. */
+/**
+ * How far the wheel has to be turned, or two fingers drawn together, to step back from a poster: in
+ * the measure the camera's zoom is kept in.
+ */
 const WITHDRAW = 0.03;
-/** A swipe across the visitors' book: how far it has gone, when it was last heard from, and whether it has turned its leaf. */
+/**
+ * A swipe across the visitors' book: how far it has gone, when it was last heard from, and whether
+ * it has turned its leaf.
+ */
 const swiped = { far: 0, at: -Infinity, done: false };
 
 window.addEventListener(
@@ -2215,8 +2407,9 @@ window.addEventListener(
   (event) => {
     const modifier = event.ctrlKey || (isMac && event.metaKey);
     const now = performance.now();
-    // At the telescope the wheel is the telescope's: it magnifies what is seen through it. In front of a poster,
-    // turned the way that draws back, it steps back from the poster, and the other way it does nothing.
+    // At the telescope the wheel is the telescope's: it magnifies what is seen through it. In front
+    // of a poster, turned the way that draws back, it steps back from the poster, and the other way
+    // it does nothing.
     const away = stage?.away;
     if (away) {
       if (event.cancelable) {
@@ -2229,10 +2422,11 @@ window.addEventListener(
       if (away === "telescope") {
         stage!.magnify(clamp(-turned(event) * (modifier ? 0.01 : 0.0022), -0.35, 0.35));
       } else if (stage!.over) {
-        // Over the handheld it goes nearer its screen and back, as it does to the page and back from over the
-        // monitor: and drawn back from over the whole of the handheld, by a turn that began there, it puts it down.
-        // Over the visitors' book it does the same, to a page of it and back.
-        // A swipe across the visitors' book turns a leaf of it, one to a swipe: the way the fingers go is the way the leaf does.
+        // Over the handheld it goes nearer its screen and back, as it does to the page and back
+        // from over the monitor: and drawn back from over the whole of the handheld, by a turn that
+        // began there, it puts it down. Over the visitors' book it does the same, to a page of it
+        // and back. A swipe across the visitors' book turns a leaf of it, one to a swipe: the way
+        // the fingers go is the way the leaf does.
         if (
           away === "notebook" &&
           !modifier &&
@@ -2270,8 +2464,8 @@ window.addEventListener(
       }
       return;
     }
-    // What is left of a turn of the wheel that was for one of those is for nothing else: a flick that stepped back
-    // from a poster does not go on to carry the camera about the room.
+    // What is left of a turn of the wheel that was for one of those is for nothing else: a flick
+    // that stepped back from a poster does not go on to carry the camera about the room.
     if (now - absorbed < GESTURE) {
       absorbed = now;
       if (event.cancelable) {
@@ -2284,7 +2478,8 @@ window.addEventListener(
       return;
     }
     const pinch = isPinch(event, ctrlDown);
-    // Decide once per gesture, so zooming a magnified page back to 100% never tips over into the room.
+    // Decide once per gesture, so zooming a magnified page back to 100% never tips over into the
+    // room.
     if (now - lastWheel > 180) {
       capturing = !!stage?.active || (event.deltaY > 0 && canEnter(pinch));
     }
@@ -2315,13 +2510,15 @@ window.addEventListener(
 );
 
 /**
- * Safari on a desktop says nothing of a pinch on its trackpad with the wheel. It has events of its own for two
- * fingers, which say how much larger or smaller they would have made the page since they were put down; and
- * that is followed as a pinch is anywhere else. `squeezed` is what was last said, while such a pinch is the camera's.
+ * Safari on a desktop says nothing of a pinch on its trackpad with the wheel. It has events of its
+ * own for two fingers, which say how much larger or smaller they would have made the page since
+ * they were put down; and that is followed as a pinch is anywhere else. `squeezed` is what was last
+ * said, while such a pinch is the camera's.
  */
 let squeezed = 0;
 function squeeze(event: Event, begun: boolean) {
-  // With fingers on a screen, these are said as well as what the fingers themselves say, which is what is followed.
+  // With fingers on a screen, these are said as well as what the fingers themselves say, which is
+  // what is followed.
   if (touching) {
     if (touching.kind === "pinch" || stage?.active) {
       event.preventDefault();
@@ -2349,8 +2546,9 @@ function squeeze(event: Event, begun: boolean) {
     if (away === "telescope") {
       stage!.magnify(-du);
     }
-    // Fingers that have only been put down have moved nothing yet, and are not yet a hold on the camera: or they
-    // could not go on to put the handheld down, which is for a camera that nothing has hold of.
+    // Fingers that have only been put down have moved nothing yet, and are not yet a hold on the
+    // camera: or they could not go on to put the handheld down, which is for a camera that nothing
+    // has hold of.
     else if (stage!.over) {
       if (
         du &&
@@ -2383,22 +2581,27 @@ function squeeze(event: Event, begun: boolean) {
 }
 
 /**
- * A touch screen has no wheel and no trackpad. Two fingers drawn together are a pinch, and move the camera as a
- * pinch does. One finger pushing the page up from its end is scrolling on from the end of it, and draws back from
- * the page as that does. Everything else a finger does is left as it was: scrolling the page, enlarging it, and
- * in the room, turning the view, which one finger on the room does.
+ * A touch screen has no wheel and no trackpad. Two fingers drawn together are a pinch, and move the
+ * camera as a pinch does. One finger pushing the page up from its end is scrolling on from the end
+ * of it, and draws back from the page as that does. Everything else a finger does is left as it
+ * was: scrolling the page, enlarging it, and in the room, turning the view, which one finger on the
+ * room does.
  *
- * Whose a touch is has to be settled early, and cannot be gone back on. A browser makes up its mind about a
- * touch at its first movement, or within a few pixels of it. One it has begun to scroll with, or to enlarge the
- * page with, it does not give up. And one it has been refused once it will have no more to do with until the
- * fingers are lifted: it will not scroll with it, nor take it for a tap. So the browser is refused nothing until
- * a touch has shown itself to be the camera's. One finger does that by going some way up. Two do it by coming
- * together at all, since for two a browser allows no time.
+ * Whose a touch is has to be settled early, and cannot be gone back on. A browser makes up its mind
+ * about a touch at its first movement, or within a few pixels of it. One it has begun to scroll
+ * with, or to enlarge the page with, it does not give up. And one it has been refused once it will
+ * have no more to do with until the fingers are lifted: it will not scroll with it, nor take it for
+ * a tap. So the browser is refused nothing until a touch has shown itself to be the camera's. One
+ * finger does that by going some way up. Two do it by coming together at all, since for two a
+ * browser allows no time.
  */
 interface Touching {
   /** Not settled yet; the camera's, by two fingers or by one; or the browser's. */
   kind: "open" | "pinch" | "pull" | "left";
-  /** What the first finger went down on and where; how high one finger was when last looked at; and of two, how far apart they were then, and where the middle of them was to begin with. */
+  /**
+   * What the first finger went down on and where; how high one finger was when last looked at; and
+   * of two, how far apart they were then, and where the middle of them was to begin with.
+   */
   target: EventTarget | null;
   x: number;
   y: number;
@@ -2406,7 +2609,10 @@ interface Touching {
   mid: { x: number; y: number };
 }
 let touching: Touching | null = null;
-/** How far apart two fingers were when they were put down in front of a poster, in pixels: drawn together from there, they step back from it. */
+/**
+ * How far apart two fingers were when they were put down in front of a poster, in pixels: drawn
+ * together from there, they step back from it.
+ */
 let spread = 0;
 const apart = (touches: TouchList) =>
   Math.hypot(touches[0]!.clientX - touches[1]!.clientX, touches[0]!.clientY - touches[1]!.clientY);
@@ -2415,19 +2621,24 @@ const between = (touches: TouchList) => ({
   y: (touches[0]!.clientY + touches[1]!.clientY) / 2,
 });
 /**
- * How far one finger has to have gone, in pixels, before it is known which way it is going. Most browsers say
- * nothing of a finger until it has gone further than one slips in tapping, and settle whose it is at the first
- * they say. Safari tells of every slip, and waits a little longer than this to make up its mind: so there a
- * finger has to have gone further than it would slip, or a tap at the end of the page could be lost.
+ * How far one finger has to have gone, in pixels, before it is known which way it is going. Most
+ * browsers say nothing of a finger until it has gone further than one slips in tapping, and settle
+ * whose it is at the first they say. Safari tells of every slip, and waits a little longer than
+ * this to make up its mind: so there a finger has to have gone further than it would slip, or a tap
+ * at the end of the page could be lost.
  */
 const SURE = "GestureEvent" in window ? 6 : 3;
-/** How much nearer two fingers have to have come, in pixels, to be drawing together: anything that can be told from nothing. */
+/**
+ * How much nearer two fingers have to have come, in pixels, to be drawing together: anything that
+ * can be told from nothing.
+ */
 const NEARER = 0.5;
 
 window.addEventListener(
   "touchstart",
   (event) => {
-    // At the telescope, fingers are the telescope's. In front of a poster two of them can be drawn together, to step back from it.
+    // At the telescope, fingers are the telescope's. In front of a poster two of them can be drawn
+    // together, to step back from it.
     if (stage?.away) {
       touching = null;
       spread = event.touches.length === 2 ? apart(event.touches) : 0;
@@ -2447,7 +2658,8 @@ window.addEventListener(
         mid: { x: 0, y: 0 },
       };
     }
-    // A second finger makes a new question of it, whatever the first was doing: unless the browser has it by now, which the next event will say.
+    // A second finger makes a new question of it, whatever the first was doing: unless the browser
+    // has it by now, which the next event will say.
     if (touches.length === 2) {
       if (touching.kind !== "pinch") {
         touching.kind = "open";
@@ -2474,8 +2686,8 @@ window.addEventListener(
         spread = 0;
         stage.leave();
       } else if (stage.over && spread && event.touches.length === 2) {
-        // Over the handheld two fingers go nearer its screen and back: and drawn together from over the whole of
-        // it, they put it down.
+        // Over the handheld two fingers go nearer its screen and back: and drawn together from over
+        // the whole of it, they put it down.
         const now = apart(event.touches);
         const du = clamp(Math.log(spread / now), -0.35, 0.35);
         spread = now;
@@ -2503,8 +2715,9 @@ window.addEventListener(
         return;
       }
       if (touches.length === 2) {
-        // In the room two fingers are always the camera's. On the page they are only if they are drawing together,
-        // and the page is not enlarged: spreading them enlarges it, and that is nobody's business but the browser's.
+        // In the room two fingers are always the camera's. On the page they are only if they are
+        // drawing together, and the page is not enlarged: spreading them enlarges it, and that is
+        // nobody's business but the browser's.
         if (!active) {
           if (!canEnter(true)) {
             touching.kind = "left";
@@ -2526,8 +2739,9 @@ window.addEventListener(
         }
         touching.kind = "pinch";
       } else {
-        // One finger moves the camera where it would otherwise be scrolling something that has no further to go: in
-        // the room, the page on the computer; and out of it, the page itself, at its end.
+        // One finger moves the camera where it would otherwise be scrolling something that has no
+        // further to go: in the room, the page on the computer; and out of it, the page itself, at
+        // its end.
         if (!(active ? stage!.fingered(touching.target) : finished(touching.target))) {
           touching.kind = "left";
           return;
@@ -2562,7 +2776,8 @@ window.addEventListener(
       const now2 = apart(touches);
       const was = touching.apart || now2;
       touching.apart = now2;
-      // A touch that comes before the room is there hurries it, and is taken up from wherever it has got to when it is.
+      // A touch that comes before the room is there hurries it, and is taken up from wherever it
+      // has got to when it is.
       if (!current.built) {
         current.ask();
         return;
@@ -2624,7 +2839,8 @@ for (const kind of ["touchend", "touchcancel"]) {
     { passive: true, capture: true },
   );
 }
-// Safari has events of its own for two fingers, and enlarges the page or shrinks it unless they are refused as well.
+// Safari has events of its own for two fingers, and enlarges the page or shrinks it unless they are
+// refused as well.
 window.addEventListener("gesturestart", (event) => squeeze(event, true), {
   passive: false,
   capture: true,
@@ -2653,11 +2869,11 @@ window.addEventListener(
       ctrlDown = true;
     }
     const active = !!stage?.active;
-    // With the handheld in hand, the keyboard is its game's: all of it but the keys that move the camera, which
-    // go nearer its screen and back, and put it down. Escape is the game's too, which has a use for it.
-    // With the visitors' book open, the keys that move the camera go nearer a page of it and back, and shut it;
-    // Escape shuts it; and the rest are the book's, which turns its leaves with some and changes what is in the
-    // hand with others.
+    // With the handheld in hand, the keyboard is its game's: all of it but the keys that move the
+    // camera, which go nearer its screen and back, and put it down. Escape is the game's too, which
+    // has a use for it. With the visitors' book open, the keys that move the camera go nearer a
+    // page of it and back, and shut it; Escape shuts it; and the rest are the book's, which turns
+    // its leaves with some and changes what is in the hand with others.
     if (stage?.away === "notebook") {
       const chord = (isMac ? event.metaKey : event.ctrlKey) && !event.altKey;
       const out = event.key === "-" || event.key === "_" || event.code === "NumpadSubtract";
@@ -2701,8 +2917,9 @@ window.addEventListener(
       return;
     }
     if (event.key === "Escape") {
-      // Escape takes the eye from the telescope, if it is at it, and steps back from a poster. Otherwise it first
-      // closes whatever the computer has open on top, and with nothing open, goes back to the page.
+      // Escape takes the eye from the telescope, if it is at it, and steps back from a poster.
+      // Otherwise it first closes whatever the computer has open on top, and with nothing open,
+      // goes back to the page.
       if (active) {
         event.preventDefault();
         if (stage!.away) {
@@ -2719,8 +2936,9 @@ window.addEventListener(
     const out = event.key === "-" || event.key === "_" || event.code === "NumpadSubtract";
     const back = event.key === "=" || event.key === "+" || event.code === "NumpadAdd";
     const home = event.key === "0" || event.code === "Numpad0";
-    // At the telescope the keys that would move the camera through the room magnify instead, and the one for the
-    // page takes the eye away. In front of a poster that one steps back from it, and so does the one that draws back.
+    // At the telescope the keys that would move the camera through the room magnify instead, and
+    // the one for the page takes the eye away. In front of a poster that one steps back from it,
+    // and so does the one that draws back.
     if (stage?.away) {
       if (!(out || back || home)) {
         return;
@@ -2773,17 +2991,18 @@ window.addEventListener("blur", () => {
 });
 
 /**
- * Shows what a page has at its foot to ask for the room with: a button, which every page comes with hidden,
- * since there may be no room to ask for. It is shown once the room is built, and so is never there to be
- * pressed in vain.
+ * Shows what a page has at its foot to ask for the room with: a button, which every page comes with
+ * hidden, since there may be no room to ask for. It is shown once the room is built, and so is
+ * never there to be pressed in vain.
  */
 function offer() {
   document.querySelectorAll<HTMLElement>("[data-room-out]").forEach((asking) => {
     asking.hidden = false;
   });
 }
-// Pressed, it does what scrolling on down from the end of the page does, by a stop: the camera draws back from
-// the page. And pressed again on the monitor, where the page still has it, by another.
+// Pressed, it does what scrolling on down from the end of the page does, by a stop: the camera
+// draws back from the page. And pressed again on the monitor, where the page still has it, by
+// another.
 document.addEventListener("click", (event) => {
   const asking =
     event.target instanceof Element ? event.target.closest<HTMLElement>("[data-room-out]") : null;
@@ -2795,12 +3014,14 @@ document.addEventListener("click", (event) => {
     return;
   }
   event.preventDefault();
-  // A pointer that has pressed it is done with it. Left holding the keyboard's attention, it would be ringed at
-  // the next key that was pressed, on the page and on the monitor alike: as it is for someone who pressed it with a key.
+  // A pointer that has pressed it is done with it. Left holding the keyboard's attention, it would
+  // be ringed at the next key that was pressed, on the page and on the monitor alike: as it is for
+  // someone who pressed it with a key.
   if (event.detail > 0) {
     asking.blur();
   }
-  // The room it was shown for may have been lost with the graphics card, and be on its way again: it is asked for as a key asks.
+  // The room it was shown for may have been lost with the graphics card, and be on its way again:
+  // it is asked for as a key asks.
   if (!current.built) {
     current.ask(1);
     return;
@@ -2818,8 +3039,8 @@ window.addEventListener("resize", () => {
 window.addEventListener("beforeprint", () => stage?.exit());
 window.addEventListener("pagehide", () => stage?.exit());
 
-// The room is built ahead of the first zoom-out, so that it is there when the camera pulls back: started in a
-// moment the page has to spare, which is most likely this one.
+// The room is built ahead of the first zoom-out, so that it is there when the camera pulls back:
+// started in a moment the page has to spare, which is most likely this one.
 if ("requestIdleCallback" in window) {
   requestIdleCallback(
     () => {

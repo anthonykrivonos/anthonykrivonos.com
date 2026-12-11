@@ -27,7 +27,10 @@ export interface Disc {
   /** How large it looks, from its middle to its edge, in radians; and how bright, in magnitudes. */
   radius: number;
   magnitude: number;
-  /** Which way the Sun's light falls on it, and which way its north pole points: both as it is seen, with x to the right, y up and z towards the eye. */
+  /**
+   * Which way the Sun's light falls on it, and which way its north pole points: both as it is seen,
+   * with x to the right, y up and z towards the eye.
+   */
   light: Vec3;
   pole: Vec3;
 }
@@ -46,15 +49,23 @@ export const KINDS = {
 
 /** Everything a frame is drawn from. */
 export interface Frame {
-  /** The middle of the round field and its radius, in the canvas's own pixels, from its bottom left. */
+  /**
+   * The middle of the round field and its radius, in the canvas's own pixels, from its bottom left.
+   */
   centre: [number, number];
   radius: number;
   /** How wide the field is, from side to side, in radians. */
   field: number;
-  /** The turnings from the catalogue's frame to the sky of the place, and from that to the telescope's view. */
+  /**
+   * The turnings from the catalogue's frame to the sky of the place, and from that to the
+   * telescope's view.
+   */
   toHorizon: Mat3;
   toView: Mat3;
-  /** The faintest star to be shown, in magnitudes; and how far the eye has got used to the dark, from 0 to 1. */
+  /**
+   * The faintest star to be shown, in magnitudes; and how far the eye has got used to the dark,
+   * from 0 to 1.
+   */
   limit: number;
   adapted: number;
   /** Seconds, for whatever flickers. */
@@ -66,7 +77,10 @@ export interface Frame {
   moonLit: number;
   /** How open the shutter is, from 0 to 1. */
   iris: number;
-  /** How plainly the figures, the better known groups, the leading lines and the grid are drawn, each from 0 to 1. */
+  /**
+   * How plainly the figures, the better known groups, the leading lines and the grid are drawn,
+   * each from 0 to 1.
+   */
   figures: number;
   groups: number;
   hops: number;
@@ -74,7 +88,10 @@ export interface Frame {
   discs: Disc[];
 }
 
-/** How the field lays a direction flat: where it falls, in radii of the field, with x to the right and y up. Null behind the telescope. */
+/**
+ * How the field lays a direction flat: where it falls, in radii of the field, with x to the right
+ * and y up. Null behind the telescope.
+ */
 export function laid(view: Vec3, field: number): [number, number] | null {
   if (view[2] > 0.6) {
     return null;
@@ -262,7 +279,10 @@ void main() {
   o = vec4(colour, 1.0);
 }`;
 
-/** What is in front of them: the edge of the field, the dark of the eyepiece round it, and the shutter's blades. */
+/**
+ * What is in front of them: the edge of the field, the dark of the eyepiece round it, and the
+ * shutter's blades.
+ */
 const FRONT_FRAGMENT = `${HEAD}
 uniform vec2 uCentre;
 uniform float uRadius, uIris;
@@ -302,7 +322,10 @@ void main() {
   vAcross = corner * 2.0 + 1.0;
   gl_Position = vec4((uAt + vAcross * uHalf) / uRes * 2.0 - 1.0, 0.0, 1.0);
 }`;
-/** The Sun, the Moon or a planet: a point with a glow while it is small, and a lit ball once it can be seen to be one. */
+/**
+ * The Sun, the Moon or a planet: a point with a glow while it is small, and a lit ball once it can
+ * be seen to be one.
+ */
 const DISC_FRAGMENT = `${HEAD}
 in vec2 vAcross;
 uniform int uKind;
@@ -557,7 +580,8 @@ export class View {
         new Uint8Array([0, 0, 0, 255]),
       );
     }
-    // Kept at smaller sizes as well, so that it can be drawn softly: it is a glow, and its own grain is not to show.
+    // Kept at smaller sizes as well, so that it can be drawn softly: it is a glow, and its own
+    // grain is not to show.
     if (picture && round) {
       gl.generateMipmap(gl.TEXTURE_2D);
     }
@@ -608,8 +632,9 @@ export class View {
   }
 
   /**
-   * Puts the stars where they are in a given year. They are not fixed: each drifts its own way, the nearest
-   * fastest, and a few have gone the width of the Moon since they were first mapped. The figures go with them.
+   * Puts the stars where they are in a given year. They are not fixed: each drifts its own way, the
+   * nearest fastest, and a few have gone the width of the Moon since they were first mapped. The
+   * figures go with them.
    */
   epoch(year: number) {
     if (Math.abs(year - this.year) < 2) {
@@ -630,7 +655,8 @@ export class View {
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bright.at);
     gl.bufferData(gl.ARRAY_BUFFER, at, gl.STATIC_DRAW);
 
-    // The lines, each cut into pieces short enough to lie along the curve of the sky, and stopping short of the stars they join.
+    // The lines, each cut into pieces short enough to lie along the curve of the sky, and stopping
+    // short of the stars they join.
     const pieces: number[] = [];
     const star = (index: number): Vec3 => [at[index * 3]!, at[index * 3 + 1]!, at[index * 3 + 2]!];
     const drawn = (lines: number[][], kind: number) => {
@@ -800,7 +826,8 @@ export class View {
     gl.uniform1i(disc.at.uFace!, 0);
     gl.uniform1f(disc.at.uFaceOn!, this.hasFace ? 1 : 0);
     gl.uniform2f(disc.at.uRes!, width, height);
-    // How light the sky is: dark with the Sun twelve degrees down, and by four degrees down as light, for this, as it gets.
+    // How light the sky is: dark with the Sun twelve degrees down, and by four degrees down as
+    // light, for this, as it gets.
     const risen = Math.min(
       1,
       Math.max(
@@ -865,12 +892,16 @@ export class View {
   }
 }
 
-/** The colour of a star, as three bytes, from how much brighter it is in yellow light than in blue: or of an ordinary star, if that is not known. */
+/**
+ * The colour of a star, as three bytes, from how much brighter it is in yellow light than in blue:
+ * or of an ordinary star, if that is not known.
+ */
 function tint(colour: number): [number, number, number] {
   const [r, g, b] = glow(
     temperature(Number.isNaN(colour) ? 0.6 : Math.max(-0.4, Math.min(2, colour))),
   );
-  // A little more of it than there is: a star's colour is faint to the eye, and fainter on a screen.
+  // A little more of it than there is: a star's colour is faint to the eye, and fainter on a
+  // screen.
   const deepen = (value: number) =>
     Math.round(255 * Math.min(1, Math.max(0, 1 - (1 - value) * 1.35)));
   return [deepen(r), deepen(g), deepen(b)];

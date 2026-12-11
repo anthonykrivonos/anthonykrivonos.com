@@ -9,9 +9,9 @@ import type { NavigateEvent, Navigation } from "../types.ts";
 import type { Host } from "./host.ts";
 
 /**
- * The browser's own account of where it has been and where it is going. A browser that keeps none can still show
- * the computer: a link on it then loads its page the ordinary way, which leaves the room, and there is no going
- * back from here.
+ * The browser's own account of where it has been and where it is going. A browser that keeps none
+ * can still show the computer: a link on it then loads its page the ordinary way, which leaves the
+ * room, and there is no going back from here.
  */
 const navigation = (globalThis as { navigation?: Navigation }).navigation;
 
@@ -21,7 +21,10 @@ export interface Reporter {
   status: (text: string) => void;
 }
 
-/** True for addresses that are pages of the site rather than files on it: the same rule its links follow. */
+/**
+ * True for addresses that are pages of the site rather than files on it: the same rule its links
+ * follow.
+ */
 export const isPage = (url: URL) => !(url.pathname.split("/").pop() ?? "").includes(".");
 
 const quiet = (result: { finished: Promise<unknown> }) => {
@@ -72,8 +75,8 @@ export class Pages {
     if (!isPage(url)) {
       return;
     }
-    // With the page at rest, navigation is the browser's own business. The exception is going back or
-    // forward between pages that were swapped in here: only this can put the right one on show.
+    // With the page at rest, navigation is the browser's own business. The exception is going back
+    // or forward between pages that were swapped in here: only this can put the right one on show.
     const within = event.navigationType === "traverse" && event.destination.sameDocument;
     if (!this.host.active && !within) {
       return;

@@ -39,7 +39,10 @@ export interface Site {
   news: NewsItem[];
   /** Set to false to build without the zoom-out room. */
   room?: boolean;
-  /** The time zone over whose chief town the room's telescope puts its sky, for a visitor whose own zone it does not know. */
+  /**
+   * The time zone over whose chief town the room's telescope puts its sky, for a visitor whose own
+   * zone it does not know.
+   */
   sky?: { home: string };
 }
 

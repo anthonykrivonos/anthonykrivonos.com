@@ -8,10 +8,11 @@
  */
 
 /**
- * What is kept count of: what the chart of it is called; what the number is, which is written smaller beside
- * that; what it is making for, if anything; and each reading of it, as the day it was read on ("2026-08-15"),
- * or the month alone ("2026-08"), which stands for the first day of it, and what it was, in that order. They
- * are taken as the site gives them, from the log it keeps (see `src/elo.ts`), and looked over here.
+ * What is kept count of: what the chart of it is called; what the number is, which is written
+ * smaller beside that; what it is making for, if anything; and each reading of it, as the day it
+ * was read on ("2026-08-15"), or the month alone ("2026-08"), which stands for the first day of it,
+ * and what it was, in that order. They are taken as the site gives them, from the log it keeps (see
+ * `src/elo.ts`), and looked over here.
  */
 export interface Tracked {
   title: string;
@@ -21,14 +22,18 @@ export interface Tracked {
 }
 
 export interface Charted {
-  /** The months along the bottom, every one from the first reading to the last: what each is called, and the year it is in. */
+  /**
+   * The months along the bottom, every one from the first reading to the last: what each is called,
+   * and the year it is in.
+   */
   months: { name: string; year: number }[];
   /** How high the side goes, from nothing, and how far apart the marks on it are. */
   top: number;
   step: number;
   /**
-   * The readings, earliest first: how many months each is along from the first of the months, and how far into
-   * its own month, as a share of that; how far up the side it is, as a share of it; and what was read.
+   * The readings, earliest first: how many months each is along from the first of the months, and
+   * how far into its own month, as a share of that; how far up the side it is, as a share of it;
+   * and what was read.
    */
   points: { along: number; up: number; value: number }[];
   /** What it is making for, if it is making for anything: what, and how far up the side that is. */
@@ -39,7 +44,10 @@ export interface Charted {
 
 const NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** A round number to mark the side of a chart by, that puts about five marks on it up to `most`: one, two, two and a half or five, times ten to some power. */
+/**
+ * A round number to mark the side of a chart by, that puts about five marks on it up to `most`:
+ * one, two, two and a half or five, times ten to some power.
+ */
 function round(most: number): number {
   const rough = most / 5;
   const tens = 10 ** Math.floor(Math.log10(rough));
@@ -47,17 +55,21 @@ function round(most: number): number {
   return (share <= 1 ? 1 : share <= 2 ? 2 : share <= 2.5 ? 2.5 : share <= 5 ? 5 : 10) * tens;
 }
 
-/** How many days there are in a month, which is counted from the first month of the year nothing. */
+/**
+ * How many days there are in a month, which is counted from the first month of the year nothing.
+ */
 const daysIn = (month: number) =>
   new Date(Date.UTC(Math.floor(month / 12), (month % 12) + 1, 0)).getUTCDate();
 
 /**
- * The chart of some readings: or null, if none of them can be read. A reading that is not a day, or a month,
- * and a number is left out; of two for one day the later given is kept; and they are put in order. `goal` is
- * what they are making for, if they are making for anything: the side then goes at least as high as that.
+ * The chart of some readings: or null, if none of them can be read. A reading that is not a day, or
+ * a month, and a number is left out; of two for one day the later given is kept; and they are put
+ * in order. `goal` is what they are making for, if they are making for anything: the side then goes
+ * at least as high as that.
  */
 export function charted(readings: Tracked["readings"], goal?: number | null): Charted | null {
-  // Each is kept by the day it was read on: with its month, how far through that month the day is, and what was read.
+  // Each is kept by the day it was read on: with its month, how far through that month the day is,
+  // and what was read.
   const read = new Map<number, { month: number; through: number; value: number }>();
   for (const reading of Array.isArray(readings) ? readings : []) {
     if (!Array.isArray(reading)) {
@@ -89,16 +101,18 @@ export function charted(readings: Tracked["readings"], goal?: number | null): Ch
   const when = [...read.keys()].sort((a, b) => a - b).map((day) => read.get(day)!);
   const first = when[0]!.month;
   const last = when.at(-1)!;
-  // The side goes a little higher than the highest of them, to the next mark: there is room over it to write
-  // what it was. But with something to make for, it goes as high as that and no higher, until that has been
-  // passed: what is made for is the top of the chart for as long as it is ahead.
+  // The side goes a little higher than the highest of them, to the next mark: there is room over it
+  // to write what it was. But with something to make for, it goes as high as that and no higher,
+  // until that has been passed: what is made for is the top of the chart for as long as it is
+  // ahead.
   const sought = typeof goal === "number" && Number.isFinite(goal) && goal > 0 ? goal : null;
   const highest = Math.max(...when.map((reading) => reading.value));
   const most = sought !== null && highest <= sought ? sought : highest * 1.1;
   const step = most > 0 ? round(most) : 20;
   const top = step * Math.max(1, Math.ceil(most / step - 1e-9));
-  // The months go on to the end of the one the last reading was in, unless it was read on the first day of it.
-  // And one reading is not much of a chart: it is given the month after as well, to have somewhere to go.
+  // The months go on to the end of the one the last reading was in, unless it was read on the first
+  // day of it. And one reading is not much of a chart: it is given the month after as well, to have
+  // somewhere to go.
   const months = Array.from(
     { length: Math.max(2, last.month - first + (last.through > 0 ? 2 : 1)) },
     (_, i) => ({ name: NAMES[(first + i) % 12]!, year: Math.floor((first + i) / 12) }),
@@ -124,7 +138,10 @@ export function charted(readings: Tracked["readings"], goal?: number | null): Ch
   };
 }
 
-/** A place on the board's picture, across it and down it; and a part of the picture that something takes up: its left, its top, its right and its bottom. */
+/**
+ * A place on the board's picture, across it and down it; and a part of the picture that something
+ * takes up: its left, its top, its right and its bottom.
+ */
 export type Point = [number, number];
 export type Box = [number, number, number, number];
 
@@ -133,13 +150,17 @@ const meet = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[
 const by = ([x, y]: Point, box: Box, across: number, down = across) =>
   x > box[0] - across && x < box[2] + across && y > box[1] - down && y < box[3] + down;
 
-/** How many pixels across the board's picture everything here is measured for: a picture of another size has so many of its own to each of them. */
+/**
+ * How many pixels across the board's picture everything here is measured for: a picture of another
+ * size has so many of its own to each of them.
+ */
 export const ACROSS = 1408;
 
 /**
- * Where on the board's picture the chart goes: how many of the picture's pixels there are to one of those it is
- * measured in; the corner its two sides meet at; how far across the bottom one goes, and how far up the board
- * the other; and how far up anything may be written beside a reading, which is to under what the chart is called.
+ * Where on the board's picture the chart goes: how many of the picture's pixels there are to one of
+ * those it is measured in; the corner its two sides meet at; how far across the bottom one goes,
+ * and how far up the board the other; and how far up anything may be written beside a reading,
+ * which is to under what the chart is called.
  */
 export interface Frame {
   k: number;
@@ -157,8 +178,8 @@ export const framed = (w: number, h: number): Frame => ({
 });
 
 /**
- * What a reading was, written by it: which reading, what is written, how large, where it begins and the line it
- * stands on, how long it comes out, and the part of the picture it takes up.
+ * What a reading was, written by it: which reading, what is written, how large, where it begins and
+ * the line it stands on, how long it comes out, and the part of the picture it takes up.
  */
 export interface Written {
   of: number;
@@ -171,25 +192,34 @@ export interface Written {
 
 /** A chart as it is laid out on the board: where everything on it goes. */
 export interface Laid {
-  /** Where along the bottom so many months from the first is, and where up the side a share of the way up it is. */
+  /**
+   * Where along the bottom so many months from the first is, and where up the side a share of the
+   * way up it is.
+   */
   across: (along: number) => number;
   up: (share: number) => number;
   /** Of the months along the bottom, every so many are named; and every so many have a mark. */
   every: number;
   notch: number;
-  /** How far down the picture the line of what is made for is, if anything is; and whether the side has a mark at that height already, which says what it is. */
+  /**
+   * How far down the picture the line of what is made for is, if anything is; and whether the side
+   * has a mark at that height already, which says what it is.
+   */
   sought: number | null;
   marked: boolean;
   /** The parts of the picture that line takes up, and the flag at the end of it. */
   barred: Box[];
-  /** Where each reading is; which of them have a spot, which is not all of them where they come thick; and how large a spot is, as a share of its full size. */
+  /**
+   * Where each reading is; which of them have a spot, which is not all of them where they come
+   * thick; and how large a spot is, as a share of its full size.
+   */
   spots: Point[];
   dots: number[];
   spot: number;
   /**
-   * What the last reading was, which is written larger than the rest, with a ring round it: the part of the
-   * picture it takes up is the ring's. And whether it has that part to itself, as it has unless the readings
-   * leave no room anywhere near it.
+   * What the last reading was, which is written larger than the rest, with a ring round it: the
+   * part of the picture it takes up is the ring's. And whether it has that part to itself, as it
+   * has unless the readings leave no room anywhere near it.
    */
   last: Written & { clear: boolean };
   /** What the others were: those of them that there is room to say. */
@@ -199,18 +229,20 @@ export interface Laid {
 /**
  * Lays a chart out on the board. `span` says how long something comes out, written at a size.
  *
- * Nothing on it is written over anything else. What a reading was is written over it and to the left, where
- * there is room there, since that is clear of a line that is going up; and if not there, in one of the other
- * places round its spot. Where the readings come so close together that there is no room by one at all, what
- * it was is left to be read off the side. The last is always said, and is found its place before the rest.
+ * Nothing on it is written over anything else. What a reading was is written over it and to the
+ * left, where there is room there, since that is clear of a line that is going up; and if not
+ * there, in one of the other places round its spot. Where the readings come so close together that
+ * there is no room by one at all, what it was is left to be read off the side. The last is always
+ * said, and is found its place before the rest.
  */
 export function laid(
   chart: Charted,
   { k, corner, right, top, ceiling }: Frame,
   span: (says: string, size: number) => number,
 ): Laid {
-  // The first of the months stands well clear of the side, to leave room beside its reading for what that was:
-  // most of a month's width, or as much as it takes to write that in, where the months are narrower than that.
+  // The first of the months stands well clear of the side, to leave room beside its reading for
+  // what that was: most of a month's width, or as much as it takes to write that in, where the
+  // months are narrower than that.
   const months = chart.months.length;
   const size = 72 * k;
   const needed = Math.min(170 * k, span(`${chart.points[0]!.value}`, size) + 46 * k);
@@ -219,9 +251,9 @@ export function laid(
   const start = corner[0] + lead;
   const across = (along: number) => start + along * apart;
   const up = (share: number) => corner[1] - share * (corner[1] - top - 52 * k);
-  // Where there are a great many months, not all of them are named: every second, or third, or so on, by a
-  // number that goes into a year, so that the same months are named in every year. And where there are more
-  // than there is room to mark, not all of them are marked.
+  // Where there are a great many months, not all of them are named: every second, or third, or so
+  // on, by a number that goes into a year, so that the same months are named in every year. And
+  // where there are more than there is room to mark, not all of them are marked.
   const every = [1, 2, 3, 4, 6, 12, 24, 36, 60].find((step) => (months - 1) / step < 7) ?? 120;
   const notch = months <= 40 ? 1 : months <= 120 ? Math.min(every, 3) : every;
   const sought = chart.goal ? up(chart.goal.up) : null;
@@ -239,8 +271,9 @@ export function laid(
   const spots = chart.points.map(({ along, up: share }): Point => [across(along), up(share)]);
   const end = spots.length - 1;
   const [ex, ey] = spots[end]!;
-  // The spots are smaller where the readings come thick, and a reading that is all but on top of the one before
-  // it has none, so that they stay spots and do not run into a rope. The last always has one.
+  // The spots are smaller where the readings come thick, and a reading that is all but on top of
+  // the one before it has none, so that they stay spots and do not run into a rope. The last always
+  // has one.
   const thick = end > 0 ? (ex - spots[0]![0]) / end : Infinity;
   const spot = Math.min(1, Math.max(0.56, thick / (52 * k)));
   const room = 29 * k * spot;
@@ -269,7 +302,10 @@ export function laid(
     ]);
   });
   const taken: Box[] = [...barred];
-  /** How much is wrong with writing something in a part of the picture: nothing, if it is inside the chart's two sides and has nothing else in it. */
+  /**
+   * How much is wrong with writing something in a part of the picture: nothing, if it is inside the
+   * chart's two sides and has nothing else in it.
+   */
   const wrong = (box: Box) =>
     (box[0] > corner[0] + 18 * k &&
     box[2] < right + 10 * k &&
@@ -281,10 +317,11 @@ export function laid(
     8 * dots.filter((dot) => by(spots[dot]!, box, 20 * k, 19 * k)).length +
     run.filter((place) => by(place, box, 9 * k)).length;
 
-  // The last: its ring is tried over its spot and to the left, then in the other places round the spot, and then
-  // in the same places further off. Each is given by the middle of the ring, which is moved in from the chart's
-  // sides if it would go over one. If there is room in none of them, it goes wherever on the chart there is
-  // room for it, as near its spot as that is: and only if there is none anywhere, where the least is in its way.
+  // The last: its ring is tried over its spot and to the left, then in the other places round the
+  // spot, and then in the same places further off. Each is given by the middle of the ring, which
+  // is moved in from the chart's sides if it would go over one. If there is room in none of them,
+  // it goes wherever on the chart there is room for it, as near its spot as that is: and only if
+  // there is none anywhere, where the least is in its way.
   const large = 96 * k;
   const most = `${chart.points[end]!.value}`;
   const length = span(most, large);
@@ -347,8 +384,8 @@ export function laid(
   };
   taken.push(last.box);
 
-  // And the rest, from the first: each where there is room for it, if there is any, and none within a little
-  // way of the one before, nor of the last, which says nearly the same.
+  // And the rest, from the first: each where there is room for it, if there is any, and none within
+  // a little way of the one before, nor of the last, which says nearly the same.
   const said: Written[] = [];
   let was = -Infinity;
   for (const dot of dots) {

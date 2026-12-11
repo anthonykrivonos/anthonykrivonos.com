@@ -7,8 +7,8 @@
  */
 const entry = (document.currentScript as HTMLScriptElement | null)?.dataset.room;
 
-// A browser that has not been to the site before is a visitor it has not counted. It says so, once: the count is
-// written on a note in the room (see `src/tally.ts`).
+// A browser that has not been to the site before is a visitor it has not counted. It says so, once:
+// the count is written on a note in the room (see `src/tally.ts`).
 try {
   if (!localStorage.getItem("site.seen")) {
     localStorage.setItem("site.seen", "1");
@@ -26,11 +26,13 @@ function supported(): boolean {
     connection?: { saveData?: boolean; effectiveType?: string };
     deviceMemory?: number;
   };
-  // Nor where it would be a long time coming: it is a few hundred kilobytes, and the slowest connections are slower than that is worth.
+  // Nor where it would be a long time coming: it is a few hundred kilobytes, and the slowest
+  // connections are slower than that is worth.
   if (told.connection?.saveData || (told.connection?.effectiveType ?? "").endsWith("2g")) {
     return false;
   }
-  // Nor on a machine with too little to draw a room with: a single core, or under two gigabytes (see `means` in stage.ts).
+  // Nor on a machine with too little to draw a room with: a single core, or under two gigabytes
+  // (see `means` in stage.ts).
   if ((navigator.hardwareConcurrency ?? 8) < 2 || (told.deviceMemory ?? 8) < 2) {
     return false;
   }

@@ -27,9 +27,10 @@ export function shelf(): Shelf | null {
 }
 
 /**
- * The game's saves, kept on a shelf: or nowhere, if there is none, in which case the game is played all the
- * same and nothing of it is found again. What is read back is checked by the game's own rules before it is
- * believed, since anything may have been put there, and a newer game may not know an older one's run.
+ * The game's saves, kept on a shelf: or nowhere, if there is none, in which case the game is played
+ * all the same and nothing of it is found again. What is read back is checked by the game's own
+ * rules before it is believed, since anything may have been put there, and a newer game may not
+ * know an older one's run.
  */
 export function savesOn(kept: Shelf | null): SaveIo {
   const read = (key: string): unknown => {

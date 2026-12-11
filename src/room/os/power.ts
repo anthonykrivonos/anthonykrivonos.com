@@ -1,4 +1,7 @@
-/** Shutting the computer down and starting it up again. The room is lit by the screen, so it follows along. */
+/**
+ * Shutting the computer down and starting it up again. The room is lit by the screen, so it follows
+ * along.
+ */
 import { icon } from "../icons.ts";
 import { el, escape } from "./dom.ts";
 import { COMPUTER, OS_NAME } from "./files.ts";

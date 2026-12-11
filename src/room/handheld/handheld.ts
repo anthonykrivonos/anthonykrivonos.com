@@ -16,7 +16,10 @@ import { draw, typeFor, type Type } from "./paint.ts";
 import { savesOn, shelf } from "./saves.ts";
 import { BUTTONS, buttonFor, bytesFor, fitted, plain, read, type Struck } from "./terminal.ts";
 
-/** The most pixels across that the picture shown in the room itself is given: it is never seen there at more. */
+/**
+ * The most pixels across that the picture shown in the room itself is given: it is never seen there
+ * at more.
+ */
 const ACROSS = 1024;
 
 export function createHandheld(host: HandheldHost): Handheld {
@@ -44,7 +47,8 @@ export function createHandheld(host: HandheldHost): Handheld {
   };
   /** Draws what the game last printed: sharp, and then smaller for the room. */
   const paint = () => {
-    // A frame that is a few rows short of the screen, as the largest is, stands in the middle of it.
+    // A frame that is a few rows short of the screen, as the largest is, stands in the middle of
+    // it.
     draw(
       pen,
       read(printed),
@@ -111,8 +115,8 @@ export function createHandheld(host: HandheldHost): Handheld {
       if (next.width !== size.width || next.height !== size.height || !same) {
         size = next;
         lay();
-        // Given more room or less, the game prints itself afresh to fit. Given the same room in more pixels, what
-        // it last printed is drawn again.
+        // Given more room or less, the game prints itself afresh to fit. Given the same room in
+        // more pixels, what it last printed is drawn again.
         if (same || !running) {
           if (printed) {
             paint();

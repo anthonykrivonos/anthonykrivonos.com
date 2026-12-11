@@ -118,7 +118,10 @@ const shortcut = (title: string, url: string): Entry => ({
   opens: { url },
 });
 
-/** Reads a page of the site as plain text: its paragraphs, headings and lists, a blank line between each. */
+/**
+ * Reads a page of the site as plain text: its paragraphs, headings and lists, a blank line between
+ * each.
+ */
 export function pageText(html: string): string {
   const main =
     new DOMParser().parseFromString(html, "text/html").querySelector("main") ??
@@ -256,7 +259,10 @@ export function buildFiles(site: SiteFiles): Entry {
   };
 }
 
-/** The entries along a path such as `C:\My Documents`, or null if it leads nowhere. Names are matched without regard to case. */
+/**
+ * The entries along a path such as `C:\My Documents`, or null if it leads nowhere. Names are
+ * matched without regard to case.
+ */
 export function walk(root: Entry, path: string[]): Entry[] | null {
   const trail: Entry[] = [];
   let at = root;

@@ -48,7 +48,10 @@ const inside = ([x, y, z]: Vec3, by = 0) =>
   z > ROOM.back + by &&
   z < ROOM.front - by;
 
-/** The camera in the room, as it is from where the room is looked at: turned a little, as a pointer turns it. */
+/**
+ * The camera in the room, as it is from where the room is looked at: turned a little, as a pointer
+ * turns it.
+ */
 function inRoom(w = 1440, h = 900, look = { yaw: -0.3, pitch: 0.05 }) {
   const layout = solveLayout(w, h, 2);
   return { layout, home: poseAt(layout, layout.far + ROOM_SPAN, w, h, { look }) };
@@ -56,7 +59,8 @@ function inRoom(w = 1440, h = 900, look = { yaw: -0.3, pitch: 0.05 }) {
 
 describe("the posters", () => {
   test("each hangs flat on a wall, facing into the room, and clear of the floor and the ceiling", () => {
-    // Three of them, and after them the whiteboard on the shelf, which is gone up to as they are (see board.test.ts).
+    // Three of them, and after them the whiteboard on the shelf, which is gone up to as they are
+    // (see board.test.ts).
     expect(POSTERS.length).toBe(4);
     for (const { at, size, faces, askew } of POSTERS.slice(0, 3)) {
       expect(long(faces)).toBeCloseTo(1, 12);
@@ -85,7 +89,8 @@ describe("standing in front of a poster", () => {
     (poster, w, h) => {
       const shot = before(poster, w / h);
       const { at, size, faces } = POSTERS[poster]!;
-      // Square on: the camera is straight out from the middle of the poster, looking back at that middle, and level.
+      // Square on: the camera is straight out from the middle of the poster, looking back at that
+      // middle, and level.
       const off = sub(shot.position, at);
       const back = long(off);
       unit(off).forEach((value, i) => expect(value).toBeCloseTo(faces[i]!, 12));
@@ -98,13 +103,15 @@ describe("standing in front of a poster", () => {
       const wide = size[0] / (2 * back * half * (w / h));
       expect(tall).toBeLessThanOrEqual(0.8 + 1e-9);
       expect(wide).toBeLessThanOrEqual(0.9 + 1e-9);
-      // Four fifths of the height, where the window is wide enough to hold that; and all the width it is allowed, where it is not.
+      // Four fifths of the height, where the window is wide enough to hold that; and all the width
+      // it is allowed, where it is not.
       if (w / h > 1.2) {
         expect(tall).toBeCloseTo(0.8, 9);
       } else {
         expect(Math.max(tall / 0.8, wide / 0.9)).toBeCloseTo(1, 9);
       }
-      // The lens is on the poster, it is let in the light to see it by, and nothing is closed round it.
+      // The lens is on the poster, it is let in the light to see it by, and nothing is closed round
+      // it.
       expect(shot.focus).toBeCloseTo(back, 12);
       expect(shot.lift).toBe(1);
       expect(shot.dark).toBe(0);
@@ -136,7 +143,8 @@ describe("the way to a poster", () => {
       expect(first.fov).toBe(home.fov);
       expect(first.roll).toBeCloseTo(0, 12);
       expect(first.lift).toBe(0);
-      // The lens starts on the screen, where the room keeps it: nothing is seen to change as the camera sets off.
+      // The lens starts on the screen, where the room keeps it: nothing is seen to change as the
+      // camera sets off.
       expect(first.focus).toBeCloseTo(far(home), 12);
       last.position.forEach((value, i) => expect(value).toBeCloseTo(to.position[i]!, 12));
       expect(last.target).toEqual(to.target);
@@ -185,14 +193,16 @@ describe("the way to a poster", () => {
         speed = now;
         before_ = shot;
       }
-      // Slowly away and slowly to arrive: never much faster than its average, and never changing speed at a stroke.
+      // Slowly away and slowly to arrive: never much faster than its average, and never changing
+      // speed at a stroke.
       expect(most).toBeLessThan((whole / steps) * 1.6);
       expect(change).toBeLessThan((whole / steps) * 0.04);
       expect(speed).toBeLessThan((whole / steps) * 0.05);
       // It leans into the turn, a little, and is upright again at the end.
       expect(lean).toBeGreaterThan(0);
       expect(lean).toBeLessThan(0.04);
-      // Three quarters of the way through, it is already looking at the poster, and has still to get there.
+      // Three quarters of the way through, it is already looking at the poster, and has still to
+      // get there.
       const nearly = glide(home, to, 0.75);
       expect(nearly.target).toEqual(to.target);
       expect(long(sub(nearly.position, to.position))).toBeGreaterThan(0.1);
@@ -248,11 +258,13 @@ describe("the way to the telescope", () => {
     let dark = 0;
     for (let seconds = frame; seconds <= FLIGHT_SECONDS + 1e-9; seconds += frame) {
       const shot = flight(home, seconds);
-      // It crosses the room in a second and a half, and is never going faster than six metres a second; nor does it turn its head at a stroke.
+      // It crosses the room in a second and a half, and is never going faster than six metres a
+      // second; nor does it turn its head at a stroke.
       expect(long(sub(shot.position, before_.position)) / frame).toBeLessThan(6);
       expect(turned(before_, shot)).toBeLessThan(0.05);
       expect(inside(shot.position, 0.1)).toBe(true);
-      // The eyepiece is lower than the desk's top, and in front of the desk: the camera is never as low as that over it.
+      // The eyepiece is lower than the desk's top, and in front of the desk: the camera is never as
+      // low as that over it.
       expect(shot.position[1]).toBeGreaterThan(0.6);
       if (shot.position[1] < DESK_TOP + 0.03) {
         expect(shot.position[2]).toBeGreaterThan(DESK.front + 0.03);
@@ -325,7 +337,8 @@ describe("whether the monitor can be seen", () => {
       expect(inSight(poseOf(layout, before(poster, w / h), w, h), layout, w, h)).toBe(false),
     );
     expect(inSight(poseOf(layout, flight(home, FLIGHT_SECONDS), w, h), layout, w, h)).toBe(false);
-    // The poster on the right-hand wall is looked at with the monitor behind the camera, whatever the window.
+    // The poster on the right-hand wall is looked at with the monitor behind the camera, whatever
+    // the window.
     for (const [a, b] of WINDOWS) {
       expect(
         inSight(poseOf(solveLayout(a, b, 2), before(2, a / b), a, b), solveLayout(a, b, 2), a, b),
@@ -336,23 +349,24 @@ describe("whether the monitor can be seen", () => {
   test("beside the camera it is in sight as far as what is in front of the camera is in the picture, and on the way out of the room until it has left it", () => {
     const [w, h] = [1440, 900];
     const { layout, home } = inRoom(w, h);
-    // Close in front of the glass and looking across it: some of it is behind the camera, and what is in front is in the picture.
+    // Close in front of the glass and looking across it: some of it is behind the camera, and what
+    // is in front is in the picture.
     const across: Shot = {
       position: [0.05, MONITOR.centre[1], MONITOR.centre[2] + 0.04],
       target: [-1, MONITOR.centre[1], MONITOR.centre[2] - 0.3],
       fov: 0.7,
     };
     expect(inSight(poseOf(layout, across, w, h), layout, w, h)).toBe(true);
-    // Level with the glass and looking along it from further off: half of it is in front of the camera, but away
-    // to one side of anything it sees.
+    // Level with the glass and looking along it from further off: half of it is in front of the
+    // camera, but away to one side of anything it sees.
     const beside: Shot = {
       position: [0, MONITOR.centre[1], MONITOR.centre[2] + 0.3],
       target: [1, MONITOR.centre[1], MONITOR.centre[2] + 0.3],
       fov: 0.7,
     };
     expect(inSight(poseOf(layout, beside, w, h), layout, w, h)).toBe(false);
-    // And from over the visitors' book, which looks straight down past it: some of the glass is lower than the
-    // camera, and so in front of it, but none of that is in the picture.
+    // And from over the visitors' book, which looks straight down past it: some of the glass is
+    // lower than the camera, and so in front of it, but none of that is in the picture.
     for (const [a, b] of WINDOWS) {
       expect(
         inSight(poseOf(solveLayout(a, b, 2), reading(a, b), a, b), solveLayout(a, b, 2), a, b),
@@ -360,7 +374,8 @@ describe("whether the monitor can be seen", () => {
     }
     const to = before(0, w / h);
     expect(inSight(poseOf(layout, glide(home, to, 0.1), w, h), layout, w, h)).toBe(true);
-    // Once it is out of sight on the way to a poster it stays out, and what was drawn of the page does not come and go.
+    // Once it is out of sight on the way to a poster it stays out, and what was drawn of the page
+    // does not come and go.
     let gone = false;
     for (let part = 0; part <= 1; part += 0.01) {
       const seen = inSight(poseOf(layout, glide(home, to, part), w, h), layout, w, h);

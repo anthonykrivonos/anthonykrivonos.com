@@ -36,14 +36,15 @@ const homeSections = await loadHomeSections();
 const cv = await loadCv();
 const cvPdf = await renderCvPdf(cv);
 
-// What is heard in the room: the music its speakers play, the rain, the click of the speakers' switch, the tape
-// in the radio-cassette player on its shelf, and what the monitor's picture tube says for itself as its display
-// is switched on and off. Each is a recording kept in public/audio under its name here, in whichever of these
-// forms it comes. The room is built without any of them: without the music the speakers play a short tune of
-// their own, without the rain there is none to hear, without the click the switch is a silent one, without the
-// tape the player is one that does not play, and without the tube's the monitor's button only clicks. And what
-// the visitors' book on the desk is heard by: a leaf of it going over, a pencil going over its paper, and an
-// eraser. Without those it is a quiet book.
+// What is heard in the room: the music its speakers play, the rain, the click of the speakers'
+// switch, the tape in the radio-cassette player on its shelf, and what the monitor's picture tube
+// says for itself as its display is switched on and off. Each is a recording kept in public/audio
+// under its name here, in whichever of these forms it comes. The room is built without any of them:
+// without the music the speakers play a short tune of their own, without the rain there is none to
+// hear, without the click the switch is a silent one, without the tape the player is one that does
+// not play, and without the tube's the monitor's button only clicks. And what the visitors' book on
+// the desk is heard by: a leaf of it going over, a pencil going over its paper, and an eraser.
+// Without those it is a quiet book.
 const ROOM_AUDIO = {
   music: "music",
   rain: "rain",
@@ -55,13 +56,16 @@ const ROOM_AUDIO = {
   pencil: "pencil",
   eraser: "eraser",
 } as const;
-// How the music goes round. It is played from its first sound, and what it plays in its first `lead` seconds is
-// its way in. From there it is `round` seconds to where it goes back to the end of them: the recording runs a
-// little past that, and what it plays there is the same as what it goes back to. Both go with the recording, and
-// have to be found again for another (see docs/room.md). A piece that simply goes from its first sound to its
-// last and back needs neither.
+// How the music goes round. It is played from its first sound, and what it plays in its first
+// `lead` seconds is its way in. From there it is `round` seconds to where it goes back to the end
+// of them: the recording runs a little past that, and what it plays there is the same as what it
+// goes back to. Both go with the recording, and have to be found again for another (see
+// docs/room.md). A piece that simply goes from its first sound to its last and back needs neither.
 const ROOM_MUSIC: { lead?: number; round?: number } = { lead: 6, round: 53.8317649 };
-/** Where a recording is, to be asked for under an address that changes when it does: it is served to be kept. */
+/**
+ * Where a recording is, to be asked for under an address that changes when it does: it is served to
+ * be kept.
+ */
 async function kept(name: string): Promise<string | null> {
   for (const kind of ["mp3", "m4a", "ogg", "opus", "wav", "flac", "webm"]) {
     const path = `/audio/${name}.${kind}`;
@@ -88,8 +92,9 @@ const roomAudio = {
   },
 };
 
-// The hand the sticky note on the room's monitor is written in: a font, kept in public/fonts, and asked for under
-// an address that changes when it does. Without it the note is written in whatever hand the visitor's machine has.
+// The hand the sticky note on the room's monitor is written in: a font, kept in public/fonts, and
+// asked for under an address that changes when it does. Without it the note is written in whatever
+// hand the visitor's machine has.
 async function hand(): Promise<string | null> {
   const path = "/fonts/note.woff2";
   const file = Bun.file(`public${path}`);
@@ -100,9 +105,10 @@ async function hand(): Promise<string | null> {
     : null;
 }
 
-// What the room's telescope shows is made beforehand from public data (`bun run sky:catalog`), and described in
-// public/sky/sky.json. The room is told what there is and where each file of it is, under an address that
-// changes when the file does. Built without it, the telescope is a telescope and nothing more.
+// What the room's telescope shows is made beforehand from public data (`bun run sky:catalog`), and
+// described in public/sky/sky.json. The room is told what there is and where each file of it is,
+// under an address that changes when the file does. Built without it, the telescope is a telescope
+// and nothing more.
 async function roomSky(): Promise<object | null> {
   const described = Bun.file("public/sky/sky.json");
   if (!(await described.exists())) {
@@ -123,11 +129,13 @@ async function roomSky(): Promise<object | null> {
   };
 }
 
-// What the whiteboard on the room's shelf keeps count of is a log that is kept by hand, in content/elo.md: what
-// the chart of it is called, what it is making for, and each reading of it with its date (see docs/room.md).
+// What the whiteboard on the room's shelf keeps count of is a log that is kept by hand, in
+// content/elo.md: what the chart of it is called, what it is making for, and each reading of it
+// with its date (see docs/room.md).
 const elo = await loadElo();
 
-// The computer in the room keeps the site's writing, links and CV in its folders, so it is built from them.
+// The computer in the room keeps the site's writing, links and CV in its folders, so it is built
+// from them.
 const room =
   siteData.room === false
     ? null

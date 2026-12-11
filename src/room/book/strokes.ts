@@ -21,32 +21,42 @@ export const UNIT = 20;
 /** How wide a page is and how long, in millimetres. */
 export const SHEET = { wide: 148, long: 210 } as const;
 /**
- * How many pages the book has to write on: the two sides of each of its five leaves that turn, and the page that
- * is come to after the last of them, which is the uppermost of the leaves that do not.
+ * How many pages the book has to write on: the two sides of each of its five leaves that turn, and
+ * the page that is come to after the last of them, which is the uppermost of the leaves that do
+ * not.
  */
 export const PAGES = 11;
 
-/** A line drawn with the pencil, `p`, or a rubbing with the eraser, `e`: its number, and its points. */
+/**
+ * A line drawn with the pencil, `p`, or a rubbing with the eraser, `e`: its number, and its points.
+ */
 export interface Stroke {
   i: number;
   t: "p" | "e";
   d: number[];
 }
-/** What one visitor has put on one page: who, by a mark that says nothing else of them; when they began; and all of it, in the order they did it. */
+/**
+ * What one visitor has put on one page: who, by a mark that says nothing else of them; when they
+ * began; and all of it, in the order they did it.
+ */
 export interface Entry {
   id: string;
   at: number;
   ops: Stroke[];
 }
-/** A page as the keeper gives it out: what each visitor has put there, and whether there is room on it for more. */
+/**
+ * A page as the keeper gives it out: what each visitor has put there, and whether there is room on
+ * it for more.
+ */
 export interface Leafful {
   entries: Entry[];
   full: boolean;
 }
 
 /**
- * The most that is taken: points to a line; lines and rubbings to what one visitor puts on one page, and numbers
- * in all of that; visitors to a page; and numbers on a page altogether, after which the page is full.
+ * The most that is taken: points to a line; lines and rubbings to what one visitor puts on one
+ * page, and numbers in all of that; visitors to a page; and numbers on a page altogether, after
+ * which the page is full.
  */
 export const LIMITS = {
   points: 2000,
@@ -59,7 +69,10 @@ export const LIMITS = {
 /** Whether something is a number that a line or a rubbing could have for its own. */
 export const numbered = (i: unknown): i is number => Number.isSafeInteger(i) && (i as number) > 0;
 
-/** Whether something is a line or a rubbing that could be on a page: every point of it on the page, and not too many of them. */
+/**
+ * Whether something is a line or a rubbing that could be on a page: every point of it on the page,
+ * and not too many of them.
+ */
 export function sound(op: unknown): op is Stroke {
   if (typeof op !== "object" || op === null) {
     return false;
@@ -108,7 +121,10 @@ export function sound(op: unknown): op is Stroke {
 /** How many numbers there are in a list of lines and rubbings: what it weighs. */
 export const weigh = (ops: readonly Stroke[]) => ops.reduce((sum, op) => sum + op.d.length, 0);
 
-/** The points of a line or a rubbing, each as [across, down, hard] with nothing left to add up: across and down in millimetres, and hard from 0 to 1. */
+/**
+ * The points of a line or a rubbing, each as [across, down, hard] with nothing left to add up:
+ * across and down in millimetres, and hard from 0 to 1.
+ */
 export function* points(op: Stroke): Generator<[number, number, number]> {
   let x = 0;
   let y = 0;
@@ -119,7 +135,10 @@ export function* points(op: Stroke): Generator<[number, number, number]> {
   }
 }
 
-/** The corners of the box a line or a rubbing lies in, as [left, top, right, bottom], in millimetres. */
+/**
+ * The corners of the box a line or a rubbing lies in, as [left, top, right, bottom], in
+ * millimetres.
+ */
 export function reach(op: Stroke): [number, number, number, number] {
   let left = Infinity;
   let top = Infinity;
@@ -135,8 +154,9 @@ export function reach(op: Stroke): [number, number, number, number] {
 }
 
 /**
- * A number for something made now: when, to the millisecond, and a little more that two things made in the same
- * millisecond will not share. It is never less than `after`, the number of the last thing before it.
+ * A number for something made now: when, to the millisecond, and a little more that two things made
+ * in the same millisecond will not share. It is never less than `after`, the number of the last
+ * thing before it.
  */
 export const stamp = (now: number, after = 0) =>
   Math.max(Math.floor(now) * 1024 + Math.floor(Math.random() * 1024), after + 1);

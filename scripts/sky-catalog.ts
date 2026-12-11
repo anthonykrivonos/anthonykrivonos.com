@@ -137,7 +137,10 @@ interface Culture {
   }[];
 }
 const culture = JSON.parse(await text("stellarium-modern.json")) as Culture;
-/** The groups of stars that are known by sight, of the many that have been given names; and what each is called here. */
+/**
+ * The groups of stars that are known by sight, of the many that have been given names; and what
+ * each is called here.
+ */
 const GROUPS: Record<string, string> = {
   "Big Dipper (Plough)": "Big Dipper",
   "Little Dipper": "Little Dipper",
@@ -184,7 +187,10 @@ const constellations = [...culture.constellations].sort((a, b) => a.id.localeCom
 const abbreviation = (id: string) => id.split(" ").pop()!;
 const conIndex = new Map(constellations.map((figure, index) => [abbreviation(figure.id), index]));
 let missing = 0;
-/** A figure's lines, from star to star, as places in the list of stars. A star that is not in the catalogue breaks the line there. */
+/**
+ * A figure's lines, from star to star, as places in the list of stars. A star that is not in the
+ * catalogue breaks the line there.
+ */
 const traced = (lines: number[][]) =>
   lines.flatMap((line) => {
     const pieces: number[][] = [[]];
@@ -231,7 +237,8 @@ const figures = {
     const lines = traced(figure.lines);
     return { name: GROUPS[figure.common_name!.english!]!, at: middle(lines), lines };
   }),
-  // The lines that lead the eye from one group of stars to the next: from the Plough's pointers to the Pole Star, and the like.
+  // The lines that lead the eye from one group of stars to the next: from the Plough's pointers to
+  // the Pole Star, and the like.
   hops: hops.flatMap((figure) => traced(figure.lines)),
 };
 
@@ -243,17 +250,20 @@ bright.forEach((star, index) => {
   const at = index * 18;
   starFile.setFloat32(at, star.ra, true);
   starFile.setFloat32(at + 4, star.dec, true);
-  // How it moves across the sky, in quarters of a thousandth of a second of arc a year: east, as seen, and north.
+  // How it moves across the sky, in quarters of a thousandth of a second of arc a year: east, as
+  // seen, and north.
   starFile.setInt16(at + 8, scaled(star.pmra * 4, -32767, 32767), true);
   starFile.setInt16(at + 10, scaled(star.pmdec * 4, -32767, 32767), true);
   starFile.setInt16(at + 12, scaled(star.mag * 100, -32767, 32767), true);
-  // How far, as ten thousand times the logarithm of its distance in parsecs; nothing, if that is not known.
+  // How far, as ten thousand times the logarithm of its distance in parsecs; nothing, if that is
+  // not known.
   starFile.setUint16(
     at + 14,
     star.parsecs ? scaled(10000 * Math.log10(star.parsecs), 1, 65535) : 0,
     true,
   );
-  // Its colour, as fifty times how much brighter it is in yellow light than in blue; 127 if that is not known.
+  // Its colour, as fifty times how much brighter it is in yellow light than in blue; 127 if that is
+  // not known.
   starFile.setInt8(at + 16, star.bv === null ? 127 : scaled(star.bv * 50, -126, 126));
   starFile.setUint8(at + 17, conIndex.get(star.con) ?? 255);
 });
@@ -298,7 +308,10 @@ const GREEK: Record<string, string> = {
   Ome: "ω",
 };
 const RAISED = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-/** What a star is called by its place in its constellation: its Greek letter if it has one, or its number. */
+/**
+ * What a star is called by its place in its constellation: its Greek letter if it has one, or its
+ * number.
+ */
 function designation(star: Star): string {
   if (star.bayer) {
     const [letter = "", number] = star.bayer.split("-");
@@ -320,7 +333,10 @@ interface Series {
   C: number;
 }
 type Theory = Series[][][];
-/** Reads a planet's theory: for each of its longitude, latitude and distance, and each power of the time, a list of waves. */
+/**
+ * Reads a planet's theory: for each of its longitude, latitude and distance, and each power of the
+ * time, a list of waves.
+ */
 async function theory(planet: string): Promise<Theory> {
   const parts: Theory = [[], [], []];
   let into: Series[] | null = null;
@@ -336,7 +352,9 @@ async function theory(planet: string): Promise<Theory> {
   }
   return parts;
 }
-/** A planet's longitude, latitude and distance at a time, in thousands of years from the year 2000. */
+/**
+ * A planet's longitude, latitude and distance at a time, in thousands of years from the year 2000.
+ */
 const placed = (parts: Theory, tau: number) =>
   parts.map((powers) =>
     powers.reduce(
@@ -345,7 +363,10 @@ const placed = (parts: Theory, tau: number) =>
       0,
     ),
   );
-/** The waves of a theory that are larger than `least`, in the years 1900 to 2100, for each of longitude, latitude and distance. */
+/**
+ * The waves of a theory that are larger than `least`, in the years 1900 to 2100, for each of
+ * longitude, latitude and distance.
+ */
 const larger = (parts: Theory, least: number[]) =>
   parts.map((powers, part) =>
     powers.map((waves, power) => waves.filter((wave) => wave.A * 0.1 ** power >= least[part]!)),
@@ -360,13 +381,17 @@ const PLANETS = {
   uranus: "ura",
   neptune: "nep",
 } as const;
-/** How far the shortened theory may be from the whole of it, in radians, as the Sun sees it: a second of arc. */
+/**
+ * How far the shortened theory may be from the whole of it, in radians, as the Sun sees it: a
+ * second of arc.
+ */
 const CLOSE = RAD / 3600;
 const planets: Record<string, number[][][]> = {};
 const kept = { waves: 0, of: 0, worst: 0 };
 for (const [name, file] of Object.entries(PLANETS)) {
   const whole = await theory(file);
-  // Fewer and fewer waves are left out until what is left is close enough, at every tenth day of two hundred years.
+  // Fewer and fewer waves are left out until what is left is close enough, at every tenth day of
+  // two hundred years.
   let least = [4e-6, 4e-6, 4e-6];
   let short = larger(whole, least);
   let worst = Infinity;
@@ -397,7 +422,10 @@ for (const [name, file] of Object.entries(PLANETS)) {
 }
 
 // ------------------------------------------------------------------ the Moon
-/** The waves of the Moon's motion that are larger than `least`: each as how many times four angles enter into it, and its size. */
+/**
+ * The waves of the Moon's motion that are larger than `least`: each as how many times four angles
+ * enter into it, and its size.
+ */
 async function lunar(file: string, least: number) {
   const waves: number[][] = [];
   for (const line of (await text(file)).split("\n").slice(1)) {
@@ -435,7 +463,9 @@ const countries = new Map(
     .filter((line) => line && !line.startsWith("#"))
     .map((line) => line.split("\t") as [string, string]),
 );
-/** A place as the time zones give it: degrees and minutes, and sometimes seconds, north and east. */
+/**
+ * A place as the time zones give it: degrees and minutes, and sometimes seconds, north and east.
+ */
 function coordinates(written: string): [number, number] {
   const match = /^([+-])(\d{2})(\d{2})(\d{2})?([+-])(\d{3})(\d{2})(\d{2})?$/.exec(written);
   if (!match) {
@@ -485,12 +515,14 @@ function ffmpeg(args: string[], given?: Uint8Array) {
   return done.stdout;
 }
 await source("milkyway_2020_4k.exr");
-// The map is kept as light is counted, which is far darker than it looks, and in more shades than a picture has.
-// It is made smaller as light, and then written as a picture is: each shade the 2.2th root of the light it stands
-// for, which gives the dark parts of it the shades they need. Whoever draws it raises it to that power again.
+// The map is kept as light is counted, which is far darker than it looks, and in more shades than a
+// picture has. It is made smaller as light, and then written as a picture is: each shade the 2.2th
+// root of the light it stands for, which gives the dark parts of it the shades they need. Whoever
+// draws it raises it to that power again.
 const MILKY = [2048, 1024] as const;
 const pixels = MILKY[0] * MILKY[1];
-// It is blurred a little on the way: its faintest stars are specks in it, and it is wanted as the glow they make together.
+// It is blurred a little on the way: its faintest stars are specks in it, and it is wanted as the
+// glow they make together.
 const light = ffmpeg([
   "-i",
   `${CACHE}milkyway_2020_4k.exr`,

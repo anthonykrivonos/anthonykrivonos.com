@@ -49,7 +49,10 @@ const unit = (a: Vec3): Vec3 => {
   const l = long(a);
   return [a[0] / l, a[1] / l, a[2] / l];
 };
-/** Whether two places, or two ways, are the same: to within what the arithmetic that got there can tell. */
+/**
+ * Whether two places, or two ways, are the same: to within what the arithmetic that got there can
+ * tell.
+ */
 const same = (a: readonly number[] | undefined, b: readonly number[]) => {
   expect(a).toBeDefined();
   b.forEach((value, i) => expect(a![i]).toBeCloseTo(value, 9));
@@ -80,7 +83,10 @@ const refusing: Shelf = {
   },
 };
 
-/** The game, run as the handheld runs it: with a terminal of so many columns and rows, and somewhere to keep a run. */
+/**
+ * The game, run as the handheld runs it: with a terminal of so many columns and rows, and somewhere
+ * to keep a run.
+ */
 function played(cols: number, rows: number, kept: Shelf | null = shelfOf()) {
   const printed: string[] = [];
   let typed: ((chunk: Uint8Array) => void) | null = null;
@@ -188,8 +194,8 @@ describe("what the game prints, read as a terminal reads it", () => {
     // Out of range, it is the nearest that is in it.
     expect(colourOf(-3)).toEqual(colourOf(0));
     expect(colourOf(999)).toEqual(colourOf(255));
-    // And every colour the game asks for comes out near the one it meant: it picks the nearest of the 256 itself,
-    // which are never more than half a step of the cube from anything.
+    // And every colour the game asks for comes out near the one it meant: it picks the nearest of
+    // the 256 itself, which are never more than half a step of the cube from anything.
     for (const hex of Object.values(C)) {
       const meant = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
       const got = colourOf(hexToAnsi256(hex));
@@ -238,8 +244,8 @@ describe("what a key says to the game", () => {
     ]) {
       expect(bytesFor({ key })).toBeNull();
     }
-    // With Control, Alt or Command it is a shortcut, and somebody else's: so nothing here can quit the game the
-    // way Control and C does in a terminal.
+    // With Control, Alt or Command it is a shortcut, and somebody else's: so nothing here can quit
+    // the game the way Control and C does in a terminal.
     for (const held of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }]) {
       for (const key of ["c", "r", "w", "0", "Enter", "ArrowLeft"]) {
         expect(bytesFor({ key, ...held })).toBeNull();
@@ -304,13 +310,15 @@ describe("how much room the game is given", () => {
       expect(Number.isInteger(cell)).toBe(true);
       expect(cell).toBeGreaterThanOrEqual(1);
       expect(width).toBe(cols * cell);
-      // Never wider than it was asked to be, and by less than a letter's width of each row narrower: unless it is too
-      // small for the game at a pixel a letter, when it is as small as that is.
+      // Never wider than it was asked to be, and by less than a letter's width of each row
+      // narrower: unless it is too small for the game at a pixel a letter, when it is as small as
+      // that is.
       if (wide * dpr >= cols) {
         expect(width).toBeLessThanOrEqual(wide * dpr);
         expect(width).toBeGreaterThan(wide * dpr - cols);
       }
-      // Ten wide to nine tall, which is the shape of the screen it is on: and tall enough for every row.
+      // Ten wide to nine tall, which is the shape of the screen it is on: and tall enough for every
+      // row.
       expect(height / width).toBeCloseTo(0.9, 2);
       expect(height).toBeGreaterThanOrEqual(rows * cell * 2);
       expect(height - rows * cell * 2).toBeLessThan(cell * 2);
@@ -500,7 +508,8 @@ describe("the camera over the handheld", () => {
       expect(bottom).toBeLessThan(h);
       expect((left + right) / 2).toBeCloseTo(w / 2, 6);
       expect((top + bottom) / 2).toBeCloseTo(h / 2, 6);
-      // It fills about three quarters of the height, unless the window is too narrow for that: then most of the width.
+      // It fills about three quarters of the height, unless the window is too narrow for that: then
+      // most of the width.
       const tall = (bottom - top) / h;
       const wide = (right - left) / w;
       expect(Math.max(tall / 0.72, wide / 0.8)).toBeCloseTo(1, 1);
@@ -575,7 +584,8 @@ describe("the camera over the handheld", () => {
       expect(now.fov).toBeLessThanOrEqual(before.fov);
       before = now;
     }
-    // Asked for nearer than nearest, or further than furthest, it is at the nearest and the furthest.
+    // Asked for nearer than nearest, or further than furthest, it is at the nearest and the
+    // furthest.
     expect(over(w, h, -1, wide)).toEqual(over(w, h, 0, wide));
     expect(over(w, h, 2, wide)).toEqual(over(w, h, 1, wide));
   });
@@ -607,7 +617,8 @@ describe("the camera over the handheld", () => {
           const up = unit(shot.up!);
           // Which way is up is never the way it is looking, so there is always a picture to be had.
           expect(Math.abs(dot(ahead, up))).toBeLessThan(0.985);
-          // The room stays level in the picture: the camera's own right never tips more than a few degrees.
+          // The room stays level in the picture: the camera's own right never tips more than a few
+          // degrees.
           const right = unit(cross(ahead, up));
           expect(Math.abs(right[1])).toBeLessThan(0.06);
           // It stays inside the room, above the desk, and does not go through the lamp.

@@ -50,8 +50,9 @@ import { NOTEBOOK } from "./plan.ts";
 import * as paint from "./textures.ts";
 
 /**
- * How far over a leaf is, from 0, lying on the right, to 1, lying on the left; which end of it leads, from -1, its
- * top, to 1, its bottom; and whether it is being carried over by the cover, flat against it, and not turned.
+ * How far over a leaf is, from 0, lying on the right, to 1, lying on the left; which end of it
+ * leads, from -1, its top, to 1, its bottom; and whether it is being carried over by the cover,
+ * flat against it, and not turned.
  */
 export interface Leafed {
   turn: number;
@@ -59,10 +60,11 @@ export interface Leafed {
   carried?: boolean;
 }
 /**
- * Where a pencil or an eraser is, in a hand: the point of the page its tip is over, as [across, up] from the
- * middle of the spine; how high above the desk the paper is there; how far above the paper it is held, in metres;
- * which way it leans, as how far its other end is carried across and down the page for each metre it stands up;
- * and how far it has come from where it is kept to be there, from 0, which is not at all, to 1.
+ * Where a pencil or an eraser is, in a hand: the point of the page its tip is over, as [across, up]
+ * from the middle of the spine; how high above the desk the paper is there; how far above the paper
+ * it is held, in metres; which way it leans, as how far its other end is carried across and down
+ * the page for each metre it stands up; and how far it has come from where it is kept to be there,
+ * from 0, which is not at all, to 1.
  */
 export interface Held {
   at: [number, number];
@@ -72,8 +74,9 @@ export interface Held {
   taken: number;
 }
 /**
- * The book as it is at a moment: how far open its cover is, from 0 to 1; each of its leaves; its pencil and its
- * eraser, each in a hand or lying where it is kept; and which of the two, lying there, are there to be taken up.
+ * The book as it is at a moment: how far open its cover is, from 0 to 1; each of its leaves; its
+ * pencil and its eraser, each in a hand or lying where it is kept; and which of the two, lying
+ * there, are there to be taken up.
  */
 export interface Posed {
   cover: number;
@@ -84,27 +87,41 @@ export interface Posed {
 }
 
 export interface Notebook {
-  /** Where it lies, and the box it fills there, shut, in its own terms: for telling whether a press has landed on it. */
+  /**
+   * Where it lies, and the box it fills there, shut, in its own terms: for telling whether a press
+   * has landed on it.
+   */
   body: Object3D;
   bounds: Box3;
   /** The sign that it can be pressed, which lies on its cover. */
   sign: Beacon;
-  /** The signs that its pencil can be taken up, and its eraser: over each. And whether each is there to be. */
+  /**
+   * The signs that its pencil can be taken up, and its eraser: over each. And whether each is there
+   * to be.
+   */
   offers: { pencil: Beacon; eraser: Beacon };
   offering: { pencil: boolean; eraser: boolean };
   /** Shows it as it is. */
   pose: (posed: Posed) => void;
-  /** Gives a page its picture: the paper, with what is written on it, drawn on a canvas. Or none, and it is blank paper. Pages are counted from 0. */
+  /**
+   * Gives a page its picture: the paper, with what is written on it, drawn on a canvas. Or none,
+   * and it is blank paper. Pages are counted from 0.
+   */
   show: (page: number, picture: HTMLCanvasElement | null) => void;
-  /** A page's picture has been drawn on afresh, within so much of it, in the canvas's own pixels. */
+  /**
+   * A page's picture has been drawn on afresh, within so much of it, in the canvas's own pixels.
+   */
   wrote: (page: number, x: number, y: number, wide: number, tall: number) => void;
   /**
-   * Sends the graphics card whatever of the pages' pictures has been drawn on since it was last sent them, and
-   * draws the shadow of whatever leaves are in the air: which takes the desk `lamp`'s light from what it falls
-   * on, and leaves the `lava` lamp's.
+   * Sends the graphics card whatever of the pages' pictures has been drawn on since it was last
+   * sent them, and draws the shadow of whatever leaves are in the air: which takes the desk
+   * `lamp`'s light from what it falls on, and leaves the `lava` lamp's.
    */
   flush: (renderer: WebGLRenderer, lamp: SpotLight, lava: PointLight) => void;
-  /** Writes on its cover, and inside it, what is written there, in `hand`: when there is that hand to write it in. */
+  /**
+   * Writes on its cover, and inside it, what is written there, in `hand`: when there is that hand
+   * to write it in.
+   */
   title: (hand: string) => void;
 }
 
@@ -123,13 +140,16 @@ const {
 } = NOTEBOOK;
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
 /**
- * How much its paper and the insides of its covers give back, open under the camera, beyond what the room's
- * lamps give them: as a share of all they could. A page read in the half dark is seen better than the half dark
- * lets a camera see it, by whoever is reading it; and this is that.
+ * How much its paper and the insides of its covers give back, open under the camera, beyond what
+ * the room's lamps give them: as a share of all they could. A page read in the half dark is seen
+ * better than the half dark lets a camera see it, by whoever is reading it; and this is that.
  */
 const FILL = 0.1;
 
-/** Works out which way each point of a sheet faces, from where its neighbours are: up, when it lies on the right. */
+/**
+ * Works out which way each point of a sheet faces, from where its neighbours are: up, when it lies
+ * on the right.
+ */
 function facing(position: Float32Array, normal: Float32Array, back: Float32Array) {
   const row = ACROSS + 1;
   const at = (i: number, j: number) => (j * row + i) * 3;
@@ -160,7 +180,10 @@ function facing(position: Float32Array, normal: Float32Array, back: Float32Array
   }
 }
 
-/** A sheet that can be bent: its two faces, each a shape of its own with its own picture, sharing where they are. */
+/**
+ * A sheet that can be bent: its two faces, each a shape of its own with its own picture, sharing
+ * where they are.
+ */
 function sheet(parent: Object3D, front: MeshStandardMaterial, back: MeshStandardMaterial) {
   const count = (ACROSS + 1) * (ALONG + 1);
   const position = new BufferAttribute(new Float32Array(count * 3), 3);
@@ -173,7 +196,8 @@ function sheet(parent: Object3D, front: MeshStandardMaterial, back: MeshStandard
   for (let j = 0; j <= ALONG; j++) {
     for (let i = 0; i <= ACROSS; i++) {
       const k = (j * (ACROSS + 1) + i) * 2;
-      // The front has the spine on its left, and the back has it on its right. Pictures are kept top row first.
+      // The front has the spine on its left, and the back has it on its right. Pictures are kept
+      // top row first.
       across[k] = i / ACROSS;
       mirrored[k] = 1 - i / ACROSS;
       across[k + 1] = mirrored[k + 1] = j / ALONG;
@@ -199,7 +223,8 @@ function sheet(parent: Object3D, front: MeshStandardMaterial, back: MeshStandard
     geometry.setAttribute("uv", new BufferAttribute(uv, 2));
     geometry.setIndex(index);
     const mesh = place(parent, new Mesh(geometry, material), { shadow: false });
-    // It is never where it was made, so it is never left out for being out of sight; and nothing is hidden behind it.
+    // It is never where it was made, so it is never left out for being out of sight; and nothing is
+    // hidden behind it.
     mesh.frustumCulled = false;
     mesh.raycast = () => {};
     return mesh;
@@ -215,10 +240,16 @@ function sheet(parent: Object3D, front: MeshStandardMaterial, back: MeshStandard
   };
 }
 
-/** How many pixels of a picture there are to a metre of the paper it is of, for the paper as it comes: blank. */
+/**
+ * How many pixels of a picture there are to a metre of the paper it is of, for the paper as it
+ * comes: blank.
+ */
 const BLANK = 4000;
 
-/** A picture that is kept top row first, as the pictures of pages are, so that a part of one can be sent for by where it is. */
+/**
+ * A picture that is kept top row first, as the pictures of pages are, so that a part of one can be
+ * sent for by where it is.
+ */
 function pictured(canvas: HTMLCanvasElement): CanvasTexture {
   const texture = new CanvasTexture(canvas);
   texture.flipY = false;
@@ -255,7 +286,10 @@ function card(
   }
   return { canvas, ctx };
 }
-/** The edges of a great many leaves, one on another: no two quite the same white. It is laid end to end, so many leaves to the piece. */
+/**
+ * The edges of a great many leaves, one on another: no two quite the same white. It is laid end to
+ * end, so many leaves to the piece.
+ */
 function edged(): CanvasTexture {
   const canvas = canvasOf(8, 128);
   const ctx = canvas.getContext("2d")!;
@@ -269,7 +303,8 @@ function edged(): CanvasTexture {
   texture.colorSpace = SRGBColorSpace;
   texture.wrapS = texture.wrapT = RepeatWrapping;
   texture.anisotropy = 8;
-  // A box's faces are measured in metres: this is so many of them to one piece of it, which is six millimetres of leaves.
+  // A box's faces are measured in metres: this is so many of them to one piece of it, which is six
+  // millimetres of leaves.
   texture.repeat.set(1 / 0.01, 1 / 0.006);
   return texture;
 }
@@ -283,7 +318,10 @@ export function notebook(scene: Object3D): Notebook {
   // What it is made of. Its pages all show the same blank paper until one of them is written on.
   const blank = pictured(paper(BLANK));
   const lit: MeshStandardMaterial[] = [];
-  /** Something that gives back a little more than it is lit with, when the book is open: its paper, and the inside of its cover. */
+  /**
+   * Something that gives back a little more than it is lit with, when the book is open: its paper,
+   * and the inside of its cover.
+   */
   const lifted = (picture: Texture, roughness: number) => {
     const material = new MeshStandardMaterial({
       map: picture,
@@ -295,7 +333,8 @@ export function notebook(scene: Object3D): Notebook {
     lit.push(material);
     return material;
   };
-  // Its pages: the two faces of each of its leaves that turn, and after them the uppermost of those that do not.
+  // Its pages: the two faces of each of its leaves that turn, and after them the uppermost of those
+  // that do not.
   const pages = Array.from({ length: LEAVES * 2 + 1 }, () => lifted(blank, 0.93));
   const outside = card("#b48a5c", 11);
   const inside = card("#bd9566", 29);
@@ -318,8 +357,8 @@ export function notebook(scene: Object3D): Notebook {
   };
   const kraft = plain(0xb48a5c, 0.9);
   const tape = plain(0x26282c, 0.92);
-  // The edges of its leaves stand over a white desk with a lamp on it, and are lit by that from below: which
-  // nothing in the room works out, so they are given a little light of their own.
+  // The edges of its leaves stand over a white desk with a lamp on it, and are lit by that from
+  // below: which nothing in the room works out, so they are given a little light of their own.
   const leafy = edged();
   const edges = new MeshStandardMaterial({
     map: leafy,
@@ -338,8 +377,9 @@ export function notebook(scene: Object3D): Notebook {
     radius: 0.0009,
     shadow: false,
   });
-  // Its leaves, seen by their edges: all of them, while it is shut; and those that are never turned, which the
-  // ones that are lie on, once it is open. The uppermost of those is a page like the rest, and the last of them.
+  // Its leaves, seen by their edges: all of them, while it is shut; and those that are never
+  // turned, which the ones that are lie on, once it is open. The uppermost of those is a page like
+  // the rest, and the last of them.
   const paged = (tall: number) =>
     box(group, [W - 0.0008, tall, L - 0.0012], edges, {
       x: W / 2 - 0.0002,
@@ -353,8 +393,9 @@ export function notebook(scene: Object3D): Notebook {
   const topmost = new PlaneGeometry(W - 0.0008, L - 0.0012);
   const across = topmost.getAttribute("uv");
   const where = topmost.getAttribute("position");
-  // Its picture is kept top row first, as the pictures of all the pages are: and is of a whole page, of which
-  // this is all but the very edges, so that what is written on it is drawn where the pencil was.
+  // Its picture is kept top row first, as the pictures of all the pages are: and is of a whole
+  // page, of which this is all but the very edges, so that what is written on it is drawn where the
+  // pencil was.
   for (let i = 0; i < across.count; i++) {
     across.setXY(i, (where.getX(i) + aside) / W, 0.5 - where.getY(i) / L);
   }
@@ -364,10 +405,11 @@ export function notebook(scene: Object3D): Notebook {
     rx: -Math.PI / 2,
     shadow: false,
   });
-  // The board that covers it, shut: which has some thickness to it, as the sheet that is opened has not. It
-  // throws no shadow of its own. The room's shadows are worked out once, with the book shut, and whatever threw
-  // one then goes on throwing it: the last of the book's paper lies lower than that board did, and would be in
-  // the shadow of it, in stripes, with the book open at its end and the board gone over to the other side.
+  // The board that covers it, shut: which has some thickness to it, as the sheet that is opened has
+  // not. It throws no shadow of its own. The room's shadows are worked out once, with the book
+  // shut, and whatever threw one then goes on throwing it: the last of the book's paper lies lower
+  // than that board did, and would be in the shadow of it, in stripes, with the book open at its
+  // end and the board gone over to the other side.
   const lid = box(group, [W, BOARD, L], kraft, {
     x: W / 2,
     y: THICK - BOARD / 2 - 0.0002,
@@ -382,12 +424,13 @@ export function notebook(scene: Object3D): Notebook {
   );
   const shadow = cast(group, [front.shape, ...leaves.map((leaf) => leaf.shape)]);
 
-  // The pencil: six-sided, of bare cedar, sharpened to a long point. It is made standing on its point.
+  // The pencil: six-sided, of bare cedar, sharpened to a long point. It is made standing on its
+  // point.
   const pencil = new Group();
   group.add(pencil);
-  // Its lead is the blue that whoever holds it is shown their own writing in (see `../book/ink.ts`): the very
-  // same. It is a coloured pencil, and has the thick core of one: there is a good deal of it to be seen at the
-  // point, and it shows at the other end.
+  // Its lead is the blue that whoever holds it is shown their own writing in (see
+  // `../book/ink.ts`): the very same. It is a coloured pencil, and has the thick core of one: there
+  // is a good deal of it to be seen at the point, and it shows at the other end.
   const [red, green, blue] = NOTEBOOK.pencil.lead;
   const cedar = plain(0xcfa772, 0.6);
   const bare = plain(0xe3c79a, 0.8);
@@ -424,8 +467,9 @@ export function notebook(scene: Object3D): Notebook {
     shadow: false,
   });
 
-  // Neither casts a shadow that would have to be worked out again every time it moved: each has a smudge of
-  // one under it instead, which goes where it goes, and is fainter the further above the paper it is held.
+  // Neither casts a shadow that would have to be worked out again every time it moved: each has a
+  // smudge of one under it instead, which goes where it goes, and is fainter the further above the
+  // paper it is held.
   const smudge = paint.softShadow();
   const shade = (wide: number, far: number) => {
     const under = place(
@@ -446,14 +490,14 @@ export function notebook(scene: Object3D): Notebook {
     return under;
   };
   const shades = { pencil: shade(0.016, long * 1.04), eraser: shade(broad * 1.7, reach * 1.35) };
-  // And the cover has one under it when it lies open, which is too thin for the lamp's shadow of it to be made
-  // out: it lies a little to the side the lamp is not on.
+  // And the cover has one under it when it lies open, which is too thin for the lamp's shadow of it
+  // to be made out: it lies a little to the side the lamp is not on.
   const beneath = shade(W * 1.2, L * 1.15);
   beneath.position.set(-W / 2 + 0.002, 0.0002, 0.002);
   beneath.updateMatrix();
 
-  // Where each lies when nobody has it, and how it is turned there: the pencil on one of its six sides, its point
-  // towards the top of the page; the eraser flat.
+  // Where each lies when nobody has it, and how it is turned there: the pencil on one of its six
+  // sides, its point towards the top of the page; the eraser flat.
   const upright = new Vector3(0, 1, 0);
   const level = new Vector3(1, 0, 0);
   const along = new Vector3(0, 0, 1);
@@ -477,8 +521,9 @@ export function notebook(scene: Object3D): Notebook {
   };
   const held = { at: new Vector3(), turned: new Quaternion() };
   /**
-   * Puts a pencil or an eraser where it is: lying where it is kept, in a hand, or on its way between the two.
-   * `standing` says where it is and how it is turned in a hand. Its smudge of a shadow goes with it.
+   * Puts a pencil or an eraser where it is: lying where it is kept, in a hand, or on its way
+   * between the two. `standing` says where it is and how it is turned in a hand. Its smudge of a
+   * shadow goes with it.
    */
   const hold = (
     tool: Group,
@@ -501,8 +546,8 @@ export function notebook(scene: Object3D): Notebook {
       tool.quaternion.copy(lying.turned);
     }
     tool.updateMatrix();
-    // The smudge lies along it where it lies; and under its point in a hand, drawn out the way it leans, and
-    // fainter the further above the paper it is held.
+    // The smudge lies along it where it lies; and under its point in a hand, drawn out the way it
+    // leans, and fainter the further above the paper it is held.
     if (hand && ease > 0.5) {
       const far = Math.hypot(hand.lean[0], hand.lean[1]);
       under.position.set(
@@ -525,7 +570,8 @@ export function notebook(scene: Object3D): Notebook {
   const queued: { page: number; region: Box2 }[] = [];
   const sources = new Map<number, Texture>();
   let written: string | null = null;
-  // They are seen from close to, and are small for that: a sign made to be seen from across the room would cover what it is a sign on.
+  // They are seen from close to, and are small for that: a sign made to be seen from across the
+  // room would cover what it is a sign on.
   const offers = {
     pencil: beacon(
       group,
@@ -552,13 +598,15 @@ export function notebook(scene: Object3D): Notebook {
       new Vector3(-0.004, 0, -L / 2 - 0.004),
       new Vector3(W + 0.004, THICK + 0.003, L / 2 + 0.004),
     ),
-    // Its sign lies on its cover, as the speakers' are on their cones: it is seen from above wherever it is seen from.
+    // Its sign lies on its cover, as the speakers' are on their cones: it is seen from above
+    // wherever it is seen from.
     sign: beacon(group, { x: W / 2, y: shut + 0.0012, rx: -Math.PI / 2 }, 0.4),
     offers,
     offering: { pencil: false, eraser: false },
 
     pose({ cover: open, leaves: turned, pencil: writing, eraser: rubbing, offered }) {
-      // Shut, there is a block of paper between two boards and nothing more. Open at all, each leaf is itself.
+      // Shut, there is a block of paper between two boards and nothing more. Open at all, each leaf
+      // is itself.
       const apart = open > 0;
       const ease = open * open * (3 - 2 * open);
       block.visible = lid.visible = !apart;
@@ -573,8 +621,9 @@ export function notebook(scene: Object3D): Notebook {
       beneath.visible = apart;
       beneath.material.opacity = 0.34 * ease;
 
-      // What is in the air, and throws a shadow: and what the shadow falls on, which is the leaf that is
-      // uppermost on the right, whether or not it lies quite flat, and whatever is under that.
+      // What is in the air, and throws a shadow: and what the shadow falls on, which is the leaf
+      // that is uppermost on the right, whether or not it lies quite flat, and whatever is under
+      // that.
       const aloft = [apart && open < 1];
       let ground = -1;
       let under = -1;
@@ -583,7 +632,8 @@ export function notebook(scene: Object3D): Notebook {
           mesh.visible = apart;
         }
         const { turn, lead, carried = false } = turned[i] ?? { turn: 0, lead: 0 };
-        // A leaf that only rests a little off the page throws no shadow that the book itself does not throw already.
+        // A leaf that only rests a little off the page throws no shadow that the book itself does
+        // not throw already.
         aloft.push(apart && turn > 0.012 && turn < 0.988);
         if (!apart) {
           continue;
@@ -606,7 +656,8 @@ export function notebook(scene: Object3D): Notebook {
         fill: FILL * ease,
       });
 
-      // The pencil stands on its point, leaning. The eraser stands on one end, leaning: the corner of that end is what rubs.
+      // The pencil stands on its point, leaning. The eraser stands on one end, leaning: the corner
+      // of that end is what rubs.
       hold(pencil, shades.pencil, writing, kept.pencil, NOTEBOOK.pencil, (hand) => {
         held.turned.setFromUnitVectors(
           upright,
@@ -659,7 +710,8 @@ export function notebook(scene: Object3D): Notebook {
       if (region.max.x <= region.min.x || region.max.y <= region.min.y) {
         return;
       }
-      // What is waiting to be sent for the same page is sent as one piece: a line being drawn is all in one place.
+      // What is waiting to be sent for the same page is sent as one piece: a line being drawn is
+      // all in one place.
       const waiting = queued.find((other) => other.page === page);
       if (waiting) {
         waiting.region.union(region);
@@ -701,7 +753,8 @@ export function notebook(scene: Object3D): Notebook {
       ctx.fillText("open me", 0, height * 0.075);
       ctx.restore();
       faces.outside.needsUpdate = true;
-      // And inside it, a word to whoever opens it. The inside of the cover is seen with the spine on its right.
+      // And inside it, a word to whoever opens it. The inside of the cover is seen with the spine
+      // on its right.
       const inner = inside.ctx;
       inner.save();
       inner.fillStyle = `rgba(${pencilled}, 0.8)`;

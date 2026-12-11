@@ -57,7 +57,8 @@ describe("what is written on the sticky note", () => {
       "12,849 visitors",
       "so far",
     ]);
-    // They go down the note in the order they are read, none off the bottom of it, and the labels smaller than what they label.
+    // They go down the note in the order they are read, none off the bottom of it, and the labels
+    // smaller than what they label.
     for (let i = 1; i < both.length; i++) {
       expect(both[i]!.at).toBeGreaterThan(both[i - 1]!.at);
     }
@@ -211,7 +212,8 @@ describe("the numbers on it", () => {
       await welcome("203.0.113.7", "Mozilla/5.0 (Macintosh)", KEPT, ask, NOW + 24 * 3600_000),
     ).toBe(3);
     expect(await visitors(KEPT, ask)).toBe(3);
-    // The store is spoken to with its key, and is never told an address: only a mark made from one, which says nothing of it.
+    // The store is spoken to with its key, and is never told an address: only a mark made from one,
+    // which says nothing of it.
     for (const { url, init } of calls) {
       expect(url).toBe("https://store.example");
       expect(new Headers(init!.headers).get("authorization")).toBe("Bearer key");
@@ -288,7 +290,8 @@ describe("the monitor's tube, switched off and on", () => {
       expect(now.wide).toBeGreaterThan(0.01);
       before = now;
     }
-    // A third of the way out it is a line across the glass, full width and brighter than the picture was.
+    // A third of the way out it is a line across the glass, full width and brighter than the
+    // picture was.
     const line = tube(0.7, false);
     expect(line.tall).toBeLessThan(0.02);
     expect(line.wide).toBe(1);

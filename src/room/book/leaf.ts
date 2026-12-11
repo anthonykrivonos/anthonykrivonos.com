@@ -17,19 +17,32 @@ const { wide: W, long: L } = NOTEBOOK;
 /** How finely a leaf is cut up to be bent: across it, and along the spine. */
 export const ACROSS = 22;
 export const ALONG = 12;
-/** How much sooner the end of a leaf that leads is over than its middle, at the most, as a share of the whole way. */
+/**
+ * How much sooner the end of a leaf that leads is over than its middle, at the most, as a share of
+ * the whole way.
+ */
 const LEADS = 0.42;
-/** How much the paper by the spine lags the edge that is held: at 1 not at all, and the leaf goes over flat as a board. */
+/**
+ * How much the paper by the spine lags the edge that is held: at 1 not at all, and the leaf goes
+ * over flat as a board.
+ */
 const LAG = 1.9;
-/** The rise of the paper where it comes out of the binding, in metres, and how far from the spine it is highest. */
+/**
+ * The rise of the paper where it comes out of the binding, in metres, and how far from the spine it
+ * is highest.
+ */
 const GUTTER = { rise: 0.0011, at: 0.009 };
 /**
- * How far over a line of a leaf is before the foot of it starts down, from the paper it lay on to the paper it is
- * going to lie on, which in a book open near its beginning is a good deal lower. Not before: until then the paper
- * by the spine still leans over the leaves it has left, and has them under it.
+ * How far over a line of a leaf is before the foot of it starts down, from the paper it lay on to
+ * the paper it is going to lie on, which in a book open near its beginning is a good deal lower.
+ * Not before: until then the paper by the spine still leans over the leaves it has left, and has
+ * them under it.
  */
 const DROPS = 0.7;
-/** How high above the desk the line is that the cover turns about, and whatever lies flat against the cover with it. */
+/**
+ * How high above the desk the line is that the cover turns about, and whatever lies flat against
+ * the cover with it.
+ */
 const PIVOT = (NOTEBOOK.shut + NOTEBOOK.opened) / 2;
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
@@ -39,13 +52,16 @@ const smooth = (t: number) => {
 };
 
 /**
- * How far over one line of a sheet is, across it at `along` of the way down the spine, from 0, its top, to 1, when
- * the sheet is `turn` over and `lead` says which end of it leads.
+ * How far over one line of a sheet is, across it at `along` of the way down the spine, from 0, its
+ * top, to 1, when the sheet is `turn` over and `lead` says which end of it leads.
  */
 export const overAt = (turn: number, lead: number, along: number) =>
   clamp(turn + lead * (along - 0.5) * LEADS * Math.sin(Math.PI * clamp(turn)));
 
-/** Which way the sheet runs at `share` of the way from the spine to its edge, as an angle up from lying on the right, when that line of it is `over`. */
+/**
+ * Which way the sheet runs at `share` of the way from the spine to its edge, as an angle up from
+ * lying on the right, when that line of it is `over`.
+ */
 function angleAt(over: number, share: number): number {
   const spine = over ** LAG;
   const edge = 1 - (1 - over) ** LAG;
@@ -53,10 +69,11 @@ function angleAt(over: number, share: number): number {
 }
 
 /**
- * Lays a sheet out as it is `turn` of the way over, from 0, lying on the right, to 1, lying on the left: into
- * `position`, as a row of points for each step along the spine, each point three numbers. `lead` is which end of
- * it leads, from -1, its top, to 1, its bottom. A `stiff` sheet is a board, which does not bend. `right` and
- * `left` are how high it lies at rest on either side, in metres.
+ * Lays a sheet out as it is `turn` of the way over, from 0, lying on the right, to 1, lying on the
+ * left: into `position`, as a row of points for each step along the spine, each point three
+ * numbers. `lead` is which end of it leads, from -1, its top, to 1, its bottom. A `stiff` sheet is
+ * a board, which does not bend. `right` and `left` are how high it lies at rest on either side, in
+ * metres.
  */
 export function bend(
   position: Float32Array,
@@ -68,8 +85,9 @@ export function bend(
 ) {
   const step = W / ACROSS;
   if (stiff) {
-    // A board, and whatever lies flat against it, goes over as one thing about one line: so that nothing of it
-    // passes through anything else of it on the way. It ends as high as it should, by a hair's breadth of slip.
+    // A board, and whatever lies flat against it, goes over as one thing about one line: so that
+    // nothing of it passes through anything else of it on the way. It ends as high as it should, by
+    // a hair's breadth of slip.
     const part = smooth(turn);
     const angle = Math.PI * part;
     const cos = Math.cos(angle);
@@ -110,8 +128,8 @@ export function bend(
 }
 
 /**
- * Where the edge of a leaf is, along a line of it that is `over`: how far across the book, in metres from the
- * spine and to the right of it, and how far above where the leaf is fastened.
+ * Where the edge of a leaf is, along a line of it that is `over`: how far across the book, in
+ * metres from the spine and to the right of it, and how far above where the leaf is fastened.
  */
 export function edgeAt(over: number): [across: number, above: number] {
   const step = W / ACROSS;
@@ -126,7 +144,10 @@ export function edgeAt(over: number): [across: number, above: number] {
   return [x, y];
 }
 
-/** Something that only ever goes down as what it is given goes from 0 to 1, turned about: what it has to be given to come to `wanted`. */
+/**
+ * Something that only ever goes down as what it is given goes from 0 to 1, turned about: what it
+ * has to be given to come to `wanted`.
+ */
 function solve(falling: (t: number) => number, wanted: number): number {
   let low = 0;
   let high = 1;
@@ -141,9 +162,15 @@ function solve(falling: (t: number) => number, wanted: number): number {
   return (low + high) / 2;
 }
 
-/** How far over a line of a leaf has to be for its edge to be `across` metres to the right of the spine. */
+/**
+ * How far over a line of a leaf has to be for its edge to be `across` metres to the right of the
+ * spine.
+ */
 export const overFor = (across: number) => solve((over) => edgeAt(over)[0], across);
 
-/** How far over a leaf has to be, whose `lead` says which end of it leads, for the line of it at `along` to be `over`: `overAt`, turned about. */
+/**
+ * How far over a leaf has to be, whose `lead` says which end of it leads, for the line of it at
+ * `along` to be `over`: `overAt`, turned about.
+ */
 export const turnFor = (over: number, lead: number, along: number) =>
   solve((turn) => -overAt(turn, lead, along), -clamp(over));

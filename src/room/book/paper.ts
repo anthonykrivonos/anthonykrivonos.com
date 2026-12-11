@@ -13,8 +13,8 @@ export function steady(seed: number) {
 }
 
 /**
- * A page of it: a warm white, with a faint grey dot every five millimetres, and the little unevenness of
- * something made of pulp. `scale` is how many pixels there are to a metre of it.
+ * A page of it: a warm white, with a faint grey dot every five millimetres, and the little
+ * unevenness of something made of pulp. `scale` is how many pixels there are to a metre of it.
  */
 export function paper(scale: number): HTMLCanvasElement {
   const canvas = document.createElement("canvas");

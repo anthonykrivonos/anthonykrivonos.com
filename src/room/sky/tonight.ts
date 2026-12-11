@@ -38,7 +38,9 @@ const roundly = (value: number) => {
 /** How far a star is, in light-years, from its distance in parsecs. */
 export const lightYears = (parsecs: number) => parsecs * PARSEC;
 export const far = (years: number) => `${roundly(years)} light-years`;
-/** When the light now arriving left, for something so many light-years off, seen in a given year. */
+/**
+ * When the light now arriving left, for something so many light-years off, seen in a given year.
+ */
 export function lightLeft(years: number, now: number): string {
   if (years < 60) {
     return `in ${Math.round(now - years)}`;
@@ -94,7 +96,10 @@ export function kindOf(letters: string): string | null {
   return size ? `${colour}, ${size[1]}.` : `${colour}.`;
 }
 
-/** How far round its month the Moon is, in words. `angle` is from the Sun to it along the Earth's path, and a month is 29.53 days. */
+/**
+ * How far round its month the Moon is, in words. `angle` is from the Sun to it along the Earth's
+ * path, and a month is 29.53 days.
+ */
 export function phase(angle: number): { name: string; age: number } {
   const degrees = (((angle / RAD) % 360) + 360) % 360;
   const age = (degrees / 360) * 29.530589;
@@ -215,7 +220,10 @@ export const WANDERERS: Record<Planet | "moon", { name: string; story: string }>
   },
 };
 
-/** Something that is not a star but is worth turning a telescope to: where it is, in degrees on the equator of 2000; how bright; how far; and how wide a view shows it well. */
+/**
+ * Something that is not a star but is worth turning a telescope to: where it is, in degrees on the
+ * equator of 2000; how bright; how far; and how wide a view shows it well.
+ */
 export interface Piece {
   name: string;
   kind: string;
@@ -431,7 +439,11 @@ export const PIECES: Piece[] = [
   },
 ];
 
-/** A shower of meteors: where the Sun is along its path when the shower is at its best, in degrees; where in the sky the meteors seem to come from; how many an hour, at best, under a dark sky; and what left the dust. */
+/**
+ * A shower of meteors: where the Sun is along its path when the shower is at its best, in degrees;
+ * where in the sky the meteors seem to come from; how many an hour, at best, under a dark sky; and
+ * what left the dust.
+ */
 export interface Shower {
   name: string;
   peak: number;
@@ -459,9 +471,9 @@ export const SHOWERS: Shower[] = [
   { name: "Ursids", peak: 270.7, ra: 217, dec: 76, rate: 10, from: "Comet Tuttle" },
 ];
 /**
- * The shower that is nearest its best, if one is within a week of it. `sun` is where the Sun is along its path, in
- * degrees, measured as the showers' tables measure it, from where it crossed the equator in the year 2000. It
- * moves about a degree a day.
+ * The shower that is nearest its best, if one is within a week of it. `sun` is where the Sun is
+ * along its path, in degrees, measured as the showers' tables measure it, from where it crossed the
+ * equator in the year 2000. It moves about a degree a day.
  */
 export function shower(sun: number): { shower: Shower; days: number } | null {
   let best: { shower: Shower; days: number } | null = null;
@@ -487,7 +499,10 @@ export function within(days: number): string {
           : `${-whole} nights ago`;
 }
 
-/** Something worth looking at tonight: what it is called, a line about it, and where to turn the telescope and how wide to open it. */
+/**
+ * Something worth looking at tonight: what it is called, a line about it, and where to turn the
+ * telescope and how wide to open it.
+ */
 export interface Sight {
   id: string;
   name: string;

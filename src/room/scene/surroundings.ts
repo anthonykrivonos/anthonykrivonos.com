@@ -19,7 +19,9 @@ import {
 } from "three";
 import { canvasFor } from "./pipeline.ts";
 
-/** Pixels along each side of each photograph. The light of a room is soft; it does not need many. */
+/**
+ * Pixels along each side of each photograph. The light of a room is soft; it does not need many.
+ */
 const SIZE = 128;
 /** The six ways the photographs face, and which way is up in each. */
 const WAYS: [towards: [number, number, number], up: [number, number, number]][] = [
@@ -77,8 +79,8 @@ export class Surroundings {
       this.box.add(side);
       return view;
     });
-    // Until the room has been photographed it gives no light. But there is a picture of none, so that every shader
-    // is compiled expecting one.
+    // Until the room has been photographed it gives no light. But there is a picture of none, so
+    // that every shader is compiled expecting one.
     this.filtered = this.filter.fromScene(new Scene());
   }
 

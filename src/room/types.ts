@@ -44,7 +44,9 @@ export interface Rect {
   h: number;
 }
 
-/** The parts of the Navigation API used here, which TypeScript's DOM library does not describe yet. */
+/**
+ * The parts of the Navigation API used here, which TypeScript's DOM library does not describe yet.
+ */
 export interface NavigateEvent extends Event {
   readonly canIntercept: boolean;
   readonly hashChange: boolean;

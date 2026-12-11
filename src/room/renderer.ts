@@ -130,7 +130,10 @@ export interface Frame {
   exact: boolean;
   /** The page's background colour. */
   glow: [number, number, number];
-  /** The picture as the tube has it: which is not all of the glass while the display is going out or coming on, and none of it once it is out. */
+  /**
+   * The picture as the tube has it: which is not all of the glass while the display is going out or
+   * coming on, and none of it once it is out.
+   */
   tube: Tube;
 }
 
@@ -248,7 +251,9 @@ export class ScreenRenderer {
     });
   }
 
-  /** Gets ready to draw over the room, which has been drawn: or in place of it, if `over` is false. */
+  /**
+   * Gets ready to draw over the room, which has been drawn: or in place of it, if `over` is false.
+   */
   private begin(over: boolean) {
     const gl = this.gl;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -274,9 +279,9 @@ export class ScreenRenderer {
   }
 
   /**
-   * Does to the room what drawing the glass over it does besides, when the glass is nowhere in the view to be
-   * drawn: darkens it towards the corners of the view. A room that was darker there only while the monitor was in
-   * sight would be seen to change as the monitor left it.
+   * Does to the room what drawing the glass over it does besides, when the glass is nowhere in the
+   * view to be drawn: darkens it towards the corners of the view. A room that was darker there only
+   * while the monitor was in sight would be seen to change as the monitor left it.
    */
   dusk(fx: number) {
     const gl = this.gl;

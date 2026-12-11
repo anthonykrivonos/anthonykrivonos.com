@@ -18,7 +18,8 @@ describe("the chart on the whiteboard", () => {
       { along: 1, up: 0.4, value: 400 },
       { along: 4, up: 0.8, value: 800 },
     ]);
-    // Its side is marked in round numbers, and goes a mark higher than the highest reading: there is room over that to write what it was.
+    // Its side is marked in round numbers, and goes a mark higher than the highest reading: there
+    // is room over that to write what it was.
     expect([chart.step, chart.top]).toEqual([200, 1000]);
   });
 
@@ -110,7 +111,8 @@ describe("the chart on the whiteboard", () => {
   });
 
   test("the site's own readings make a chart, if it has any", async () => {
-    // They are kept in a log that its owner adds to by hand (content/elo.md): with none, there is no chart, and no whiteboard.
+    // They are kept in a log that its owner adds to by hand (content/elo.md): with none, there is
+    // no chart, and no whiteboard.
     const elo = await loadElo();
     const chart = elo ? charted(elo.readings, elo.goal) : null;
     if (!elo?.readings.length) {
@@ -142,7 +144,8 @@ describe("the whiteboard on the shelf", () => {
     expect(board.size).toEqual(BOARD.size);
     expect(board.faces).toEqual([0, 0, 1]);
     expect(board.at).toEqual(BOARD.at);
-    // Half way up it, on the side of it that faces the room: which is out from the wall by about as much as its foot is.
+    // Half way up it, on the side of it that faces the room: which is out from the wall by about as
+    // much as its foot is.
     expect(board.at[0]).toBe(BOARD.x);
     expect(board.at[1]).toBeGreaterThan(SHELF.top + tall / 2 - 0.003);
     expect(board.at[1]).toBeLessThan(SHELF.top + tall / 2 + 0.003);

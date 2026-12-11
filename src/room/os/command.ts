@@ -27,7 +27,10 @@ export function shortName(name: string): [string, string] {
   return [fits ? base : `${base.slice(0, 6)}~1`, extension];
 }
 
-/** A size to list a file at. Text that is at hand is measured; the rest get a steady, plausible figure. */
+/**
+ * A size to list a file at. Text that is at hand is measured; the rest get a steady, plausible
+ * figure.
+ */
 function sizeOf(entry: Entry): number {
   if (typeof entry.text === "string") {
     return entry.text.length;
@@ -99,7 +102,10 @@ export class Command {
     return `${OS_NAME}\n   (C) Copyright ${COMPUTER} 1997.\n`;
   }
 
-  /** Turns what was typed into the parts of a path, starting from the current directory unless it names a drive. */
+  /**
+   * Turns what was typed into the parts of a path, starting from the current directory unless it
+   * names a drive.
+   */
   private resolve(typed: string): string[] {
     const cleaned = typed.trim().replace(/^"|"$/g, "").replace(/\//g, "\\");
     const absolute = /^[a-z]:/i.test(cleaned) || cleaned.startsWith("\\");

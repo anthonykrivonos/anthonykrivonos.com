@@ -147,12 +147,13 @@ Bun.serve({
   port: PORT,
   async fetch(req, server) {
     const { pathname } = new URL(req.url);
-    // The one thing the site asks of a server: the numbers on the room's sticky note. Here it is answered as it is there.
+    // The one thing the site asks of a server: the numbers on the room's sticky note. Here it is
+    // answered as it is there.
     if (pathname === "/api/note") {
       return (await import("../api/note.ts")).default(req);
     }
-    // And the other: the visitors' book. There it is kept in a store of blobs, and here in a folder, with a key
-    // that anybody may know. It is answered by the same thing.
+    // And the other: the visitors' book. There it is kept in a store of blobs, and here in a
+    // folder, with a key that anybody may know. It is answered by the same thing.
     if (pathname === "/api/book") {
       const [{ answer }, { folder }] = await Promise.all([
         import("../src/guestbook.ts"),

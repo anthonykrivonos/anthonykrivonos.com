@@ -47,9 +47,9 @@ import * as paint from "./textures.ts";
 import { whiteboard, type Whiteboard } from "./whiteboard.ts";
 
 /**
- * A black desk chair without arms, of the kind that is sat in for hours: a deep seat cushion with nothing square
- * about it, plump at its edges and rolling off at the front, and a back that is all cushion and curves round the
- * sitter. Pushed back from the desk.
+ * A black desk chair without arms, of the kind that is sat in for hours: a deep seat cushion with
+ * nothing square about it, plump at its edges and rolling off at the front, and a back that is all
+ * cushion and curves round the sitter. Pushed back from the desk.
  */
 export function chair(scene: Object3D): Group {
   const group = new Group();
@@ -84,8 +84,8 @@ export function chair(scene: Object3D): Group {
   cylinder(group, 0.046, 0.05, shell, { y: 0.1 });
   cylinder(group, 0.03, 0.16, shell, { y: 0.19 });
   cylinder(group, 0.019, 0.14, steel, { y: 0.33 }, 20);
-  // Under the seat: the works that let it tilt, the lever that frees them, and a shallow pan the cushion sits in
-  // and hides all but the rim of.
+  // Under the seat: the works that let it tilt, the lever that frees them, and a shallow pan the
+  // cushion sits in and hides all but the rim of.
   box(group, [0.2, 0.032, 0.22], shell, { y: 0.396, radius: 0.012 });
   rod(group, [0.085, 0.396, 0.04], [0.262, 0.389, 0.064], 0.0045, steel, 10);
   box(group, [0.052, 0.009, 0.024], shell, {
@@ -95,8 +95,9 @@ export function chair(scene: Object3D): Group {
     ry: -0.13,
     radius: 0.004,
   });
-  // A cushion's outline with its corners drawn in towards its middle: by nothing if `much` is 0, and until it is an
-  // oval if it is 1. `a` and `b` are a point of it, seen flat on, and `wide` and `tall` half its width and height.
+  // A cushion's outline with its corners drawn in towards its middle: by nothing if `much` is 0,
+  // and until it is an oval if it is 1. `a` and `b` are a point of it, seen flat on, and `wide` and
+  // `tall` half its width and height.
   const drawn = (
     a: number,
     b: number,
@@ -111,9 +112,9 @@ export function chair(scene: Object3D): Group {
     [p.x, p.z] = drawn(p.x, p.z, 0.185, 0.18, 0.8);
   });
   place(group, new Mesh(pan, shell), { y: 0.421 });
-  // The seat: a cushion as deep as a hand is wide, with nothing square about it. It is fullest all round where
-  // nobody sits, and dished a little where somebody does; it narrows to the back, and rises there; and it rolls off
-  // at the front, so that it does not press behind the knees.
+  // The seat: a cushion as deep as a hand is wide, with nothing square about it. It is fullest all
+  // round where nobody sits, and dished a little where somebody does; it narrows to the back, and
+  // rises there; and it rolls off at the front, so that it does not press behind the knees.
   const seat = reshape(cushion([0.5, 0.11, 0.49], [0.07, 0.047, 0.07], 24), (p) => {
     [p.x, p.z] = drawn(p.x, p.z, 0.25, 0.245, 0.72);
     const across = p.x / 0.25;
@@ -130,10 +131,10 @@ export function chair(scene: Object3D): Group {
   });
   boxed(seat, "x");
   place(group, new Mesh(seat, cloth), { y: 0.478 });
-  // The back: a cushion too, nearly as thick, with as little square about it. It is curved round the sitter, full
-  // on both its faces and fullest in the small of the back, a little narrower at the shoulders, and rolled back at
-  // its top edge. Its top stays below the line from any camera to the screen, and it is no wider than the way to
-  // the telescope leaves room for.
+  // The back: a cushion too, nearly as thick, with as little square about it. It is curved round
+  // the sitter, full on both its faces and fullest in the small of the back, a little narrower at
+  // the shoulders, and rolled back at its top edge. Its top stays below the line from any camera to
+  // the screen, and it is no wider than the way to the telescope leaves room for.
   const round = (x: number) => x * x * 0.95;
   const pad = reshape(cushion([0.44, 0.41, 0.085], [0.06, 0.06, 0.04], 24), (p) => {
     [p.x, p.y] = drawn(p.x, p.y, 0.22, 0.205, 0.66);
@@ -150,7 +151,8 @@ export function chair(scene: Object3D): Group {
   });
   boxed(pad, "x");
   place(group, new Mesh(pad, cloth), { y: 0.78, z: -0.236, rx: -0.1 });
-  // It is held by one bent tube, which comes from under the seat and up behind it to a plate let into its back.
+  // It is held by one bent tube, which comes from under the seat and up behind it to a plate let
+  // into its back.
   const plate = reshape(cushion([0.17, 0.2, 0.022], [0.04, 0.04, 0.0105], 8), (p) => {
     [p.x, p.y] = drawn(p.x, p.y, 0.085, 0.1, 0.7);
     p.z += round(p.x);
@@ -180,7 +182,9 @@ const COVERS = [
 ];
 
 interface Row {
-  /** Where the row starts and where it must stop. It runs right to left when `to` is the smaller. */
+  /**
+   * Where the row starts and where it must stop. It runs right to left when `to` is the smaller.
+   */
   from: number;
   to: number;
   /** The top of the board the books stand on, and the front edge their spines line up near. */
@@ -199,7 +203,10 @@ interface Pile {
   count: number;
 }
 
-/** A book a unit each way, spine towards +z: two boards and a spine. Its pages are a block of their own, set in a little. */
+/**
+ * A book a unit each way, spine towards +z: two boards and a spine. Its pages are a block of their
+ * own, set in a little.
+ */
 function binding(): BufferGeometry {
   const board = (x: number) => new BoxGeometry(0.09, 1, 1).translate(x, 0, 0);
   return mergeGeometries([
@@ -209,7 +216,10 @@ function binding(): BufferGeometry {
   ]);
 }
 
-/** Stands a row of books on each shelf and stacks the piles. Every book is its own shape, drawn together in a few goes. */
+/**
+ * Stands a row of books on each shelf and stacks the piles. Every book is its own shape, drawn
+ * together in a few goes.
+ */
 function shelve(parent: Object3D, rows: Row[], piles: Pile[], seed: number) {
   const rand = paint.random(seed);
   const pick = <T>(from: readonly T[]) => from[Math.floor(rand() * from.length)]!;
@@ -349,7 +359,10 @@ function shelve(parent: Object3D, rows: Row[], piles: Pile[], seed: number) {
   });
 }
 
-/** A lens for the camera, standing on its end with its axis up. `profile` is its outline from the axis outwards, in bands of one finish each. */
+/**
+ * A lens for the camera, standing on its end with its axis up. `profile` is its outline from the
+ * axis outwards, in bands of one finish each.
+ */
 function lens(
   parent: Object3D,
   bands: [Material, [number, number][]][],
@@ -365,7 +378,8 @@ function lens(
     lathe(group, profile, material, {}, 40);
     top = Math.max(top, ...profile.map(([, y]) => y));
   }
-  // The front element, set back in its rim: dark, with the bloom of its coating where it catches a light.
+  // The front element, set back in its rim: dark, with the bloom of its coating where it catches a
+  // light.
   cylinder(
     group,
     glass,
@@ -384,9 +398,9 @@ function lens(
 }
 
 /**
- * A Leica M3, a few lenses for it, and a photograph that might have been taken with it: on top of the bookshelf,
- * which is above the eye, so they are seen from a little below. `x` and `z` are the middle of the shelf's top
- * and `y` its height; `deep` is how far back the wall is.
+ * A Leica M3, a few lenses for it, and a photograph that might have been taken with it: on top of
+ * the bookshelf, which is above the eye, so they are seen from a little below. `x` and `z` are the
+ * middle of the shelf's top and `y` its height; `deep` is how far back the wall is.
  */
 function rangefinder(
   scene: Object3D,
@@ -437,8 +451,8 @@ function rangefinder(
   slab(camera, [wide, base, thick], chrome, { y: 0 });
   slab(camera, [wide - 0.0012, tall - plate - base, thick - 0.0012], covering, { y: base });
   slab(camera, [wide, plate, thick], chrome, { y: tall - plate });
-  // The three windows in the front of the top plate: the rangefinder's, the frosted one that lights the frame
-  // lines, and the viewfinder's, each in a black surround.
+  // The three windows in the front of the top plate: the rangefinder's, the frosted one that lights
+  // the frame lines, and the viewfinder's, each in a black surround.
   const windows: [number, number, number, Material][] = [
     [-0.0335, 0.011, 0.0075, glass],
     [0.0035, 0.017, 0.0095, plain(0xbfc4c6, 0.9)],
@@ -460,8 +474,8 @@ function rangefinder(
       shadow: false,
     });
   }
-  // On top: the rewind knob, the shoe for a flash, the shutter speed dial, and the release in the hub of the
-  // lever that winds the film on.
+  // On top: the rewind knob, the shoe for a flash, the shutter speed dial, and the release in the
+  // hub of the lever that winds the film on.
   cylinder(camera, 0.0095, 0.0075, bright, { x: -0.052, y: tall + 0.00375 }, 28);
   cylinder(camera, 0.0045, 0.0025, chrome, { x: -0.052, y: tall + 0.0085, shadow: false }, 16);
   box(camera, [0.019, 0.0028, 0.017], black, {
@@ -735,7 +749,10 @@ export interface Deck {
   bounds: Box3;
   /** The sign on its front that it can be pressed, which it shows while it is silent. */
   sign: Beacon;
-  /** Shows it as it is at `time`: `on` is how far down its key is, from 0 to 1, and `loud` how loud it is playing, from 0 to 1. */
+  /**
+   * Shows it as it is at `time`: `on` is how far down its key is, from 0 to 1, and `loud` how loud
+   * it is playing, from 0 to 1.
+   */
   play: (time: number, on: number, loud: number) => void;
 }
 
@@ -785,7 +802,8 @@ export function bookshelf(scene: Object3D, photograph: Promise<Texture | null>) 
     31,
   );
 
-  // A radio-cassette player, in the space the books leave. It has a tape in it, and plays it when its key is pressed.
+  // A radio-cassette player, in the space the books leave. It has a tape in it, and plays it when
+  // its key is pressed.
   const black = plastic(0x1c1c22, 0.45);
   const grey = plastic(0x4a4d57, 0.42);
   const chrome = metal(0xb8bcc4, 0.25);
@@ -793,7 +811,8 @@ export function bookshelf(scene: Object3D, photograph: Promise<Texture | null>) 
   player.position.set(x + 0.2, 0.79 + 0.012, z);
   scene.add(player);
   box(player, [0.34, 0.15, 0.1], grey, { y: 0.075, radius: 0.012 });
-  // Its two speakers: a cone each, in a bright ring, and the sound that leaves it, which has a shelf to stay clear of.
+  // Its two speakers: a cone each, in a bright ring, and the sound that leaves it, which has a
+  // shelf to stay clear of.
   const cones = [-1, 1].map((side) => {
     const at = { x: side * 0.108, y: 0.07, z: 0.0505, rx: Math.PI / 2, shadow: false };
     const cone = lathe(
@@ -949,9 +968,10 @@ export function bed(scene: Object3D, blanket: Promise<Texture | null>) {
   box(scene, [0.96, 0.26, length], walnut, { x, y: 0.13, z: z0 + length / 2, grain: "z" });
   box(scene, [0.96, 0.74, 0.04], walnut, { x, y: 0.37, z: z0 - 0.02, grain: "x" });
   box(scene, [0.92, 0.18, length - 0.04], linen, { x, y: 0.35, z: z0 + length / 2, radius: 0.04 });
-  // A blanket thrown over it, not quite straight, and a pillow with a head's dent in it. The blanket's print is
-  // laid on once, the right way up for someone at the foot of the bed, and a little larger than the blanket, so
-  // that the picture's own edges are tucked out of sight underneath.
+  // A blanket thrown over it, not quite straight, and a pillow with a head's dent in it. The
+  // blanket's print is laid on once, the right way up for someone at the foot of the bed, and a
+  // little larger than the blanket, so that the picture's own edges are tucked out of sight
+  // underneath.
   const fleece = fabric(0xffffff, { map: paint.blank(150, 196, 232) });
   void blanket.then((print) => {
     if (!print) {
@@ -980,8 +1000,8 @@ export function bed(scene: Object3D, blanket: Promise<Texture | null>) {
 }
 
 /**
- * A poster, taped up by its corners. Paper never lies flat against a wall: it bellies between the tape and curls
- * at its lower edge, and it leaves a soft shadow where it stands off.
+ * A poster, taped up by its corners. Paper never lies flat against a wall: it bellies between the
+ * tape and curls at its lower edge, and it leaves a soft shadow where it stands off.
  */
 function poster(
   parent: Object3D,
@@ -1046,22 +1066,24 @@ function poster(
 }
 
 /**
- * A table tennis paddle, red side up, resting on its ball: the end of its handle is on what it lies on, and its
- * blade is on the ball, which holds it up off that. It is made with the end of its handle at the origin and its
- * blade away along z. `at` is where the end of its handle is, and how high what it lies on is; `turn` is which
- * way its blade points from there, as an angle round from z; and `reach` is how far along it from the end of
- * its handle the ball is under it, in metres.
+ * A table tennis paddle, red side up, resting on its ball: the end of its handle is on what it lies
+ * on, and its blade is on the ball, which holds it up off that. It is made with the end of its
+ * handle at the origin and its blade away along z. `at` is where the end of its handle is, and how
+ * high what it lies on is; `turn` is which way its blade points from there, as an angle round from
+ * z; and `reach` is how far along it from the end of its handle the ball is under it, in metres.
  */
 function paddle(scene: Object3D, at: [number, number, number], turn: number, reach: number) {
   const flat = new Group();
-  // The handle is thicker than the blade, which runs through the middle of it: wood, with a sheet of rubber glued to each face.
+  // The handle is thicker than the blade, which runs through the middle of it: wood, with a sheet
+  // of rubber glued to each face.
   const grip = { length: 0.1, width: 0.034, thick: 0.023 };
   const ply = 0.0055;
   const rubber = 0.003;
   const middle = grip.thick / 2;
   const head = { half: 0.083, neck: 0.0135, from: grip.length - 0.004, rise: 0.096, crown: 0.078 };
   const widest = head.from + head.rise;
-  // One side of the blade: out of the handle by a shoulder, and round to the tip in a quarter of an ellipse.
+  // One side of the blade: out of the handle by a shoulder, and round to the tip in a quarter of an
+  // ellipse.
   const side: [number, number][] = [];
   for (let i = 0; i <= 16; i++) {
     side.push([
@@ -1097,7 +1119,8 @@ function paddle(scene: Object3D, at: [number, number, number], turn: number, rea
     );
   };
   layer(both([[head.neck - 0.003, 0.02], ...side]), ply, middle + ply / 2, wood(0xd8b680));
-  // The rubber stops short of the handle, straight across, and leaves a crescent of the wood showing.
+  // The rubber stops short of the handle, straight across, and leaves a crescent of the wood
+  // showing.
   const edge = grip.length + 0.014;
   const first = side.findIndex(([, pz]) => pz > edge);
   const [ax, az] = side[first - 1]!;
@@ -1105,7 +1128,8 @@ function paddle(scene: Object3D, at: [number, number, number], turn: number, rea
   const sheet = both([[ax + ((bx - ax) * (edge - az)) / (bz - az), edge], ...side.slice(first)]);
   layer(sheet, rubber, middle + ply / 2 + rubber, plain(0xc4211c, 0.5));
   layer(sheet, rubber, middle - ply / 2, plain(0x161616, 0.55));
-  // The handle: two scales of a darker wood, flared towards its end, with the maker's badge let into it.
+  // The handle: two scales of a darker wood, flared towards its end, with the maker's badge let
+  // into it.
   const scales = reshape(
     cushion([grip.width, grip.thick, grip.length], [0.007, 0.007, 0.004], 8, "z"),
     (p) => {
@@ -1122,10 +1146,11 @@ function paddle(scene: Object3D, at: [number, number, number], turn: number, rea
     shadow: false,
   });
 
-  // It rests on two things: the lower edge of the end of its handle, and its ball, which the rubber on the
-  // underside of its blade lies on the top of. How far that tips it up is found, and not said: tipped up so far,
-  // the lowest of its handle is so far under where the handle ends, and the ball has then to be so far along it
-  // for its blade to touch the ball and no more. The further it is tipped, the nearer the ball.
+  // It rests on two things: the lower edge of the end of its handle, and its ball, which the rubber
+  // on the underside of its blade lies on the top of. How far that tips it up is found, and not
+  // said: tipped up so far, the lowest of its handle is so far under where the handle ends, and the
+  // ball has then to be so far along it for its blade to touch the ball and no more. The further it
+  // is tipped, the nearer the ball.
   const round = 0.02;
   const under = middle - ply / 2 - rubber;
   const grasped = scales.getAttribute("position");
@@ -1167,7 +1192,10 @@ function paddle(scene: Object3D, at: [number, number, number], turn: number, rea
   );
 }
 
-/** The ball on the floor: what holds it where it is, the ball itself, which turns in that, and its radius in metres. */
+/**
+ * The ball on the floor: what holds it where it is, the ball itself, which turns in that, and its
+ * radius in metres.
+ */
 export interface Ball {
   held: Group;
   skin: Mesh;
@@ -1180,7 +1208,8 @@ export function decor(
   interstellar: Promise<Texture | null>,
 ): { ball: Ball; telescope: Telescope; posters: Beacon[]; board: Whiteboard | null } {
   const shadow = paint.softShadow();
-  // Three posters, each with a sign that it can be gone up to: in the middle of it, just clear of the paper, which bellies there.
+  // Three posters, each with a sign that it can be gone up to: in the middle of it, just clear of
+  // the paper, which bellies there.
   const signs = [finals, interstellar, paint.posterWeb()].map((picture, index) => {
     const { at, size, faces, askew } = POSTERS[index]!;
     const ry = faces[0] < 0 ? -Math.PI / 2 : 0;
@@ -1193,9 +1222,10 @@ export function decor(
     );
   });
 
-  // A shelf over the desk, with what has been won on it, and how the winning has gone: a trophy; the table
-  // tennis paddle that won it, left resting on its ball, along the shelf and a little askew; and between the
-  // two a whiteboard that the score is kept on, which can be gone up to as the posters can.
+  // A shelf over the desk, with what has been won on it, and how the winning has gone: a trophy;
+  // the table tennis paddle that won it, left resting on its ball, along the shelf and a little
+  // askew; and between the two a whiteboard that the score is kept on, which can be gone up to as
+  // the posters can.
   const oak = wood(0x8f5f38);
   const shelfTop = SHELF.top;
   box(scene, [SHELF.wide, 0.024, SHELF.deep], oak, {
@@ -1250,8 +1280,9 @@ export function decor(
   const girth = 2 * Math.PI * 0.12;
   ball.wrapS = RepeatWrapping;
   ball.repeat.set(1 / girth, 2 / girth);
-  // Left lying with the place where its channels cross turned up and towards the room, which is how a ball is known.
-  // It can be bounced. What holds it is what goes up and down, and is flattened against the floor; the ball turns in that.
+  // Left lying with the place where its channels cross turned up and towards the room, which is how
+  // a ball is known. It can be bounced. What holds it is what goes up and down, and is flattened
+  // against the floor; the ball turns in that.
   const held = new Group();
   held.position.set(1.02, 0.12, 0.2);
   scene.add(held);
@@ -1264,14 +1295,18 @@ export function decor(
   return { ball: bounced, telescope: telescope(scene), posters, board };
 }
 
-/** The telescope: the sign that it can be looked through, which is held beside it wherever it is seen from. */
+/**
+ * The telescope: the sign that it can be looked through, which is held beside it wherever it is
+ * seen from.
+ */
 export interface Telescope {
   sign: Beacon;
 }
 
 /**
- * A telescope by the window, on a wooden tripod, pointed up and out at the sky: a white tube with its glass at
- * the top, and at the bottom a drawtube, an eyepiece, and a rubber cup for the eye. It can be looked through.
+ * A telescope by the window, on a wooden tripod, pointed up and out at the sky: a white tube with
+ * its glass at the top, and at the bottom a drawtube, an eyepiece, and a rubber cup for the eye. It
+ * can be looked through.
  */
 function telescope(scene: Object3D): Telescope {
   const { along, back, front, lens, cup } = TELESCOPE;
@@ -1304,13 +1339,15 @@ function telescope(scene: Object3D): Telescope {
   for (const at of [-0.12, 0.2]) {
     rod(scene, along(at), along(at + 0.012), 0.036 + (0.3 + at) * 0.0153, brass, 32);
   }
-  // The eye's end: the tube's back, the drawtube that is racked in and out to focus it, the eyepiece, and its cup.
+  // The eye's end: the tube's back, the drawtube that is racked in and out to focus it, the
+  // eyepiece, and its cup.
   rod(scene, along(back - 0.004), along(back), 0.0345, blackened, 32);
   rod(scene, along(back - 0.034), along(back - 0.004), 0.021, chrome, 28);
   rod(scene, along(back - 0.04), along(back - 0.034), 0.0235, blackened, 28);
   rod(scene, along(lens - 0.004), along(back - 0.04), 0.0165, blackened, 24);
-  // The cup is a cone of soft rubber, open at the eye's end, with the eyepiece's bright rim inside it at the bottom,
-  // and in that the glass. The glass is coated, as a lens is, and shows the room in the colours of its coating.
+  // The cup is a cone of soft rubber, open at the eye's end, with the eyepiece's bright rim inside
+  // it at the bottom, and in that the glass. The glass is coated, as a lens is, and shows the room
+  // in the colours of its coating.
   rod(
     scene,
     along(cup),

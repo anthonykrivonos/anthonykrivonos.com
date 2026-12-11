@@ -18,12 +18,16 @@
 import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
 import { answer, type Told, type Vault } from "../src/guestbook.ts";
 
-/** Where a page is kept in the store. The number in the middle is for the day the way pages are kept has to change. */
+/**
+ * Where a page is kept in the store. The number in the middle is for the day the way pages are kept
+ * has to change.
+ */
 const kept = (page: number) => `book/v1/page-${page}.json`;
 
 const vault: Vault = {
   async read(page) {
-    // As it is this moment, and not as some copy of it was a moment ago: it is about to be changed and put back.
+    // As it is this moment, and not as some copy of it was a moment ago: it is about to be changed
+    // and put back.
     const found = await get(kept(page), { access: "private", useCache: false });
     return found?.statusCode === 200
       ? { body: await new Response(found.stream).text(), tag: found.blob.etag }
@@ -31,7 +35,8 @@ const vault: Vault = {
   },
   async write(page, body, tag) {
     try {
-      // Put back only if it is still what was read: or, if there was nothing to read, only if there is still nothing.
+      // Put back only if it is still what was read: or, if there was nothing to read, only if there
+      // is still nothing.
       await put(kept(page), body, {
         access: "private",
         addRandomSuffix: false,
@@ -57,5 +62,7 @@ function keeper(request: Request): Promise<Response> {
   return answer(request, told.BLOB_READ_WRITE_TOKEN || told.BLOB_STORE_ID ? vault : null, told);
 }
 
-/** A page is asked for: and something written on one is told of. Nothing else is asked of the book. */
+/**
+ * A page is asked for: and something written on one is told of. Nothing else is asked of the book.
+ */
 export { keeper as GET, keeper as POST };

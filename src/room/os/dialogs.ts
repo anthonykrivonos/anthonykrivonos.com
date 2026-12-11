@@ -67,7 +67,9 @@ export function message(
   });
 }
 
-/** A dialog with one line to type into. Resolves with what was typed, or null if it was cancelled. */
+/**
+ * A dialog with one line to type into. Resolves with what was typed, or null if it was cancelled.
+ */
 export function ask(
   os: Os,
   options: {

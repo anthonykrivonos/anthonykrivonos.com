@@ -91,7 +91,8 @@ export function createShell(host: Host): Software {
     },
     browse: (path) => browser.open(path),
     leave(url) {
-      // A page of this site is shown here. Anything else opens in a new tab: this computer has only the one site.
+      // A page of this site is shown here. Anything else opens in a new tab: this computer has only
+      // the one site.
       const target = new URL(url, location.href);
       if (
         target.origin === location.origin &&
@@ -352,7 +353,8 @@ export function createShell(host: Host): Software {
     }
   });
 
-  // On the desktop itself the right button brings up the desktop's own menu. Over the page it is left to the browser.
+  // On the desktop itself the right button brings up the desktop's own menu. Over the page it is
+  // left to the browser.
   desk.addEventListener("contextmenu", (event) => {
     const target = event.target as Element;
     if (host.site.contains(target) || target.closest("input, textarea")) {

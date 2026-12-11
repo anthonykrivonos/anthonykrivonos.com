@@ -29,34 +29,53 @@ import { beacon, box, cylinder, lathe, panel, place, type Beacon } from "./parts
 import { HANDHELD } from "./plan.ts";
 import * as paint from "./textures.ts";
 
-/** How bright its screen is when it is on, beside the picture on it: kept under what glows on film, as the monitor's is. */
+/**
+ * How bright its screen is when it is on, beside the picture on it: kept under what glows on film,
+ * as the monitor's is.
+ */
 const BACKLIGHT = 0.92;
-/** How far each kind of button goes down when it is pressed, in metres; and how far the cross tips, in radians. */
+/**
+ * How far each kind of button goes down when it is pressed, in metres; and how far the cross tips,
+ * in radians.
+ */
 const TRAVEL = { round: 0.0013, small: 0.0006, cross: 0.085 } as const;
 
 export interface Console {
-  /** Where it lies, and the box it fills there, in its own terms: for telling whether a press has landed on it. */
+  /**
+   * Where it lies, and the box it fills there, in its own terms: for telling whether a press has
+   * landed on it.
+   */
   body: Object3D;
   bounds: Box3;
   /** Its screen, as a box in its own terms. */
   screen: Box3;
-  /** Each of its buttons, as a box in its own terms, a little larger than the button: a finger is not a point. */
+  /**
+   * Each of its buttons, as a box in its own terms, a little larger than the button: a finger is
+   * not a point.
+   */
   buttons: Record<Button, Box3>;
   /** Gives its screen a picture to show, which is drawn on a canvas: or none. */
   show: (picture: HTMLCanvasElement | null) => void;
   /** The picture has been drawn on afresh. */
   refresh: () => void;
-  /** Shows it as it is: its screen lit so far, from 0, which is off, to 1; and each button so far down, from 0 to 1. */
+  /**
+   * Shows it as it is: its screen lit so far, from 0, which is off, to 1; and each button so far
+   * down, from 0 to 1.
+   */
   pose: (lit: number, down: Record<Button, number>) => void;
   /**
-   * The sign that it can be pressed, and the point of its screen that the sign is held over: it lies on its back,
-   * and a sign that lay on it would be seen edge on from across the room, so this one is turned to whoever looks.
+   * The sign that it can be pressed, and the point of its screen that the sign is held over: it
+   * lies on its back, and a sign that lay on it would be seen edge on from across the room, so this
+   * one is turned to whoever looks.
    */
   sign: Beacon;
   marked: Vector3;
 }
 
-/** A rectangle with its corners rounded, each by its own radius, clockwise from the top left as it is looked at: as a shape. */
+/**
+ * A rectangle with its corners rounded, each by its own radius, clockwise from the top left as it
+ * is looked at: as a shape.
+ */
 function rounded(
   wide: number,
   tall: number,
@@ -91,7 +110,8 @@ export function handheld(scene: Object3D): Console {
     z: -up,
   });
 
-  // The case: one moulding, its edges softened, and the corner under the right thumb rounder than the rest.
+  // The case: one moulding, its edges softened, and the corner under the right thumb rounder than
+  // the rest.
   const edge = 0.0018;
   const corners: [number, number, number, number] = [0.004, 0.004, 0.015, 0.004];
   const shell = new ExtrudeGeometry(rounded(wide - 2 * edge, long - 2 * edge, corners), {
@@ -134,10 +154,10 @@ export function handheld(scene: Object3D): Console {
   );
   glass.rotateX(-Math.PI / 2);
   place(group, new Mesh(glass, plate), { ...on(lens.at, 0.0005), shadow: false });
-  // The screen itself. Off, it is the dull green-grey of glass with nothing behind it; on, it is lit from behind,
-  // and shows whatever picture it is given.
-  // It has a picture of nothing until it is given one, so that the graphics card is not kept waiting, when one
-  // comes, for a screen that shows pictures to be worked out afresh.
+  // The screen itself. Off, it is the dull green-grey of glass with nothing behind it; on, it is
+  // lit from behind, and shows whatever picture it is given. It has a picture of nothing until it
+  // is given one, so that the graphics card is not kept waiting, when one comes, for a screen that
+  // shows pictures to be worked out afresh.
   const nothing = paint.blank(0, 0, 0);
   const lit = new MeshStandardMaterial({
     color: 0x1d211c,
@@ -157,7 +177,8 @@ export function handheld(scene: Object3D): Console {
   const power = glow(0xff3b24, 0);
   cylinder(group, 0.00095, 0.0006, power, { ...on(lamp, 0.0007), shadow: false }, 16);
 
-  // The cross. It rocks on its middle: pressed at one arm, that arm goes down and the one across from it comes up.
+  // The cross. It rocks on its middle: pressed at one arm, that arm goes down and the one across
+  // from it comes up.
   const dark = plastic(0x232428, 0.42);
   const steer = new Group();
   steer.position.set(cross.at[0], thick, -cross.at[1]);

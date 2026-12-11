@@ -68,7 +68,10 @@ export function metric<T extends BufferGeometry>(geometry: T, u: number, v: numb
 
 const AXES: Axis[] = ["x", "y", "z"];
 
-/** Maps each face of a box by its own two directions, in metres, with `grain` running along the texture where it can. */
+/**
+ * Maps each face of a box by its own two directions, in metres, with `grain` running along the
+ * texture where it can.
+ */
 export function boxed(geometry: BufferGeometry, grain: Axis) {
   const position = geometry.getAttribute("position");
   const uv = geometry.getAttribute("uv");
@@ -83,8 +86,8 @@ export function boxed(geometry: BufferGeometry, grain: Axis) {
 }
 
 /**
- * Bends a shape: `warp` moves each of its points. The way each part of the surface faces is carried along with
- * it, so that a smooth shape stays smooth however it is bent.
+ * Bends a shape: `warp` moves each of its points. The way each part of the surface faces is carried
+ * along with it, so that a smooth shape stays smooth however it is bent.
  */
 export function reshape<T extends BufferGeometry>(geometry: T, warp: (point: Vector3) => void): T {
   const position = geometry.getAttribute("position");
@@ -100,7 +103,8 @@ export function reshape<T extends BufferGeometry>(geometry: T, warp: (point: Vec
   for (let i = 0; i < position.count; i++) {
     p.fromBufferAttribute(position, i);
     n.fromBufferAttribute(normal, i);
-    // Two directions lying in the surface here. Where they end up says which way the surface faces afterwards.
+    // Two directions lying in the surface here. Where they end up says which way the surface faces
+    // afterwards.
     along
       .set(Math.abs(n.x) < 0.9 ? 1 : 0, Math.abs(n.x) < 0.9 ? 0 : 1, 0)
       .cross(n)
@@ -120,9 +124,9 @@ export function reshape<T extends BufferGeometry>(geometry: T, warp: (point: Vec
 }
 
 /**
- * A padded shape: a box rounded off by `round` along each of its directions, and divided finely all over, so
- * that it can be dented and plumped with `reshape`. (The box below keeps all its divisions for its edges, and
- * has flat faces that cannot be bent.)
+ * A padded shape: a box rounded off by `round` along each of its directions, and divided finely all
+ * over, so that it can be dented and plumped with `reshape`. (The box below keeps all its divisions
+ * for its edges, and has flat faces that cannot be bent.)
  */
 export function cushion(
   [w, h, d]: [number, number, number],
@@ -140,7 +144,8 @@ export function cushion(
     p[0] = position.getX(i);
     p[1] = position.getY(i);
     p[2] = position.getZ(i);
-    // How far the point lies outside the box that is left when the rounding is taken off, measured in roundings.
+    // How far the point lies outside the box that is left when the rounding is taken off, measured
+    // in roundings.
     let length = 0;
     for (let k = 0; k < 3; k++) {
       const flat = half[k]! - round[k]!;
@@ -162,8 +167,9 @@ export function cushion(
 }
 
 /**
- * Maps a padded shape as a cloth laid over it lies: across it and along it in metres, as seen from above, and on
- * down its sides by as much as they drop. A picture printed on the cloth then runs over the edge without a break.
+ * Maps a padded shape as a cloth laid over it lies: across it and along it in metres, as seen from
+ * above, and on down its sides by as much as they drop. A picture printed on the cloth then runs
+ * over the edge without a break.
  */
 export function draped(geometry: BufferGeometry) {
   const position = geometry.getAttribute("position");
@@ -260,7 +266,10 @@ export function sheet(
   return place(parent, new Mesh(metric(new PlaneGeometry(w, h), w, h), material), at);
 }
 
-/** A shape turned on a lathe: `profile` is its outline as [radius, height] pairs, from the bottom up. */
+/**
+ * A shape turned on a lathe: `profile` is its outline as [radius, height] pairs, from the bottom
+ * up.
+ */
 export function lathe(
   parent: Object3D,
   profile: [number, number][],
@@ -281,7 +290,9 @@ export function lathe(
   return place(parent, new Mesh(geometry, material), at);
 }
 
-/** A hanging cloth, gathered at the top: a sheet with `folds` pleats that open out towards the hem. */
+/**
+ * A hanging cloth, gathered at the top: a sheet with `folds` pleats that open out towards the hem.
+ */
 export function drape(
   parent: Object3D,
   [w, h]: [number, number],
@@ -294,7 +305,8 @@ export function drape(
   for (let i = 0; i < position.count; i++) {
     const across = position.getX(i) / w + 0.5;
     const down = 0.5 - position.getY(i) / h;
-    // Pleats are tight where the cloth hangs from its rings and loosen, a little unevenly, as it falls.
+    // Pleats are tight where the cloth hangs from its rings and loosen, a little unevenly, as it
+    // falls.
     const depth = 0.012 + 0.016 * down + 0.004 * Math.sin(across * 9.1 + 0.7);
     const wave = Math.sin(across * folds * Math.PI * 2 + Math.sin(down * 2.6 + across * 4) * 0.5);
     position.setZ(i, wave * depth + Math.sin(across * 23.7 + 1.3 + down * 3) * 0.004 * down);
@@ -304,7 +316,10 @@ export function drape(
   return place(parent, new Mesh(geometry, material), at);
 }
 
-/** A rod between two points: lamp arms, legs, a telescope. Its grain, if it has one, runs along it. `open` leaves its ends off, which makes a tube of it. */
+/**
+ * A rod between two points: lamp arms, legs, a telescope. Its grain, if it has one, runs along it.
+ * `open` leaves its ends off, which makes a tube of it.
+ */
 export function rod(
   parent: Object3D,
   from: [number, number, number],
@@ -326,7 +341,10 @@ export function rod(
   return mesh;
 }
 
-/** A cable, lying through the points given: or a bent tube, which is the same thing made thicker, and rounder for it by having more `sides`. */
+/**
+ * A cable, lying through the points given: or a bent tube, which is the same thing made thicker,
+ * and rounder for it by having more `sides`.
+ */
 export function cable(
   parent: Object3D,
   points: [number, number, number][],
@@ -349,7 +367,9 @@ export function cable(
   return place(parent, new Mesh(geometry, material), at);
 }
 
-/** Points around a rounded rectangle centred on (cx, cy), anticlockwise from the right-hand edge. */
+/**
+ * Points around a rounded rectangle centred on (cx, cy), anticlockwise from the right-hand edge.
+ */
 export function roundedLoop(
   cx: number,
   cy: number,
@@ -408,7 +428,8 @@ export function loft(
   geometry.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  // The loop closes on itself: where it does, the two ends must agree about which way the surface faces.
+  // The loop closes on itself: where it does, the two ends must agree about which way the surface
+  // faces.
   const normal = geometry.getAttribute("normal");
   for (const side of [0, 1]) {
     const first = side;
@@ -429,17 +450,20 @@ export interface Beacon {
   show: (time: number, shown: number) => void;
 }
 
-/** A ring small enough to sit on what it marks, and thick enough for its size to be seen from across the room; and the light it is made of. */
+/**
+ * A ring small enough to sit on what it marks, and thick enough for its size to be seen from across
+ * the room; and the light it is made of.
+ */
 const SPOT = new RingGeometry(0.74, 1, 40);
 const LIGHT = new Color(0xcfe6ff).multiplyScalar(1.5);
 /** A thinner ring, for sound as it is drawn. */
 const WAVE = new RingGeometry(0.9, 1, 56);
 
 /**
- * Sound, as it is drawn: rings that leave a speaker's cone, widen and fade. They add their light to what is
- * behind. The cone faces along z from `at`; each ring goes from `small` across to `large`, in metres from its
- * middle to its edge, and `far` forwards on the way. What is given back shows them as they are at `time`, for a
- * sound that is `loud`, from 0 to 1.
+ * Sound, as it is drawn: rings that leave a speaker's cone, widen and fade. They add their light to
+ * what is behind. The cone faces along z from `at`; each ring goes from `small` across to `large`,
+ * in metres from its middle to its edge, and `far` forwards on the way. What is given back shows
+ * them as they are at `time`, for a sound that is `loud`, from 0 to 1.
  */
 export function ripples(
   parent: Object3D,
@@ -475,10 +499,11 @@ export function ripples(
 }
 
 /**
- * A sign that a thing can be pressed: a small ring of light on it, facing along z, and another that widens from
- * it and fades. They add their light to what is behind them. The first breathes and never goes out, so that seen
- * at a moment when nothing is moving it is still there. `beat` puts one sign out of step with the next, and
- * `size` makes one smaller than the rest, for a thing too small to carry a whole one.
+ * A sign that a thing can be pressed: a small ring of light on it, facing along z, and another that
+ * widens from it and fades. They add their light to what is behind them. The first breathes and
+ * never goes out, so that seen at a moment when nothing is moving it is still there. `beat` puts
+ * one sign out of step with the next, and `size` makes one smaller than the rest, for a thing too
+ * small to carry a whole one.
  */
 export function beacon(parent: Object3D, at: Place = {}, beat = 0, size = 1): Beacon {
   const sign = new Group();

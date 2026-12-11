@@ -34,7 +34,10 @@ export interface Recipe {
   relief: number;
   /** True if its colour varies. Otherwise the material's own colour is all there is. */
   colour?: boolean;
-  /** GLSL defining `void surface(vec2 uv, out vec3 colour, out float height, out float rough, out float shade)`. */
+  /**
+   * GLSL defining `void surface(vec2 uv, out vec3 colour, out float height, out float rough, out
+   * float shade)`.
+   */
   code: string;
 }
 
@@ -194,8 +197,8 @@ export class Baker {
   }
 
   /**
-   * Works out every surface in `recipes`. Their programs are compiled together first, without holding the page
-   * up, and `pause` is waited for between one surface and the next.
+   * Works out every surface in `recipes`. Their programs are compiled together first, without
+   * holding the page up, and `pause` is waited for between one surface and the next.
    */
   async bake<Name extends string>(
     recipes: Record<Name, Recipe>,
@@ -205,7 +208,8 @@ export class Baker {
     const names = Object.keys(recipes) as Name[];
     const meshes = names.map((name) => {
       const recipe = recipes[name];
-      // Height is a share of the relief; one pixel is this many millimetres. Their ratio is the slope a step makes.
+      // Height is a share of the relief; one pixel is this many millimetres. Their ratio is the
+      // slope a step makes.
       const texel = (recipe.tile * 1000) / recipe.size;
       return program(fragment(recipe), {
         uSize: { value: recipe.size },
@@ -215,7 +219,8 @@ export class Baker {
     const all = new Scene();
     all.add(...meshes, this.embosser);
     renderer.resetState();
-    // Compiled with a picture in place, since pictures are what these draw into: a shader is compiled for where it draws.
+    // Compiled with a picture in place, since pictures are what these draw into: a shader is
+    // compiled for where it draws.
     const scratch = new WebGLRenderTarget(4, 4, { depthBuffer: false });
     renderer.setRenderTarget(scratch);
     await renderer.compileAsync(all, flat);
@@ -254,8 +259,8 @@ export class Baker {
   }
 
   /**
-   * The lie of a surface from a drawn picture of its heights. `slope` is how steep the step from black to white
-   * is, when it happens between one pixel and the next.
+   * The lie of a surface from a drawn picture of its heights. `slope` is how steep the step from
+   * black to white is, when it happens between one pixel and the next.
    */
   emboss(height: Texture, width: number, heightPx: number, slope: number): Texture {
     const { renderer } = this;

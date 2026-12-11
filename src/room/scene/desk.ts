@@ -67,7 +67,10 @@ function outline(points: [number, number][]) {
   return shape;
 }
 
-/** The button that switches the monitor's display off and on: where it is in the room, the light beside it, and the sign that it can be pressed. */
+/**
+ * The button that switches the monitor's display off and on: where it is in the room, the light
+ * beside it, and the sign that it can be pressed.
+ */
 export interface Power {
   at: Vector3;
   lamp: MeshStandardMaterial;
@@ -75,9 +78,9 @@ export interface Power {
 }
 
 /**
- * The face of the monitor's tube, as it is when it shows no picture: the grey of its phosphor, seen through glass
- * that is tinted to keep it dark; how smooth the glass is, and how much it bends light, which is how much of the
- * room it gives back; and the radius it is bowed to, in metres.
+ * The face of the monitor's tube, as it is when it shows no picture: the grey of its phosphor, seen
+ * through glass that is tinted to keep it dark; how smooth the glass is, and how much it bends
+ * light, which is how much of the room it gives back; and the radius it is bowed to, in metres.
  */
 const TUBE = { phosphor: 0x3d433e, polish: 0.3, glass: 1.5, bow: 0.55 } as const;
 
@@ -133,9 +136,10 @@ export function monitor(scene: Object3D) {
   loft(group, inner, front, outer, front - chamfer, band);
   loft(group, outer, front - chamfer, outer, front - depth, band);
   loft(group, opening, front, glass, 0, plastic(0x2a2823, 0.5, { side: DoubleSide }));
-  // The face of the tube: glass, with the grey of its phosphor behind it, which is all a tube shows of itself when
-  // it shows no picture. It is flat, as the picture drawn over it is; but it takes the room's light and gives the
-  // room back as the bowed face of a tube does, each part of it leaning a little its own way.
+  // The face of the tube: glass, with the grey of its phosphor behind it, which is all a tube shows
+  // of itself when it shows no picture. It is flat, as the picture drawn over it is; but it takes
+  // the room's light and gives the room back as the bowed face of a tube does, each part of it
+  // leaning a little its own way.
   const pane = new PlaneGeometry(
     2 * (halfW + MONITOR.margin),
     2 * (halfH + MONITOR.margin),
@@ -167,9 +171,9 @@ export function monitor(scene: Object3D) {
     ),
     { z: -0.002, shadow: false },
   );
-  // And the picture's stand-in: the light of the picture, added to the glass, for the floor's varnish to mirror
-  // and the room to be lit by. The camera itself is shown the real picture, which is drawn over the room, and
-  // none of this unless the picture is all there (see `Pipeline.bare`).
+  // And the picture's stand-in: the light of the picture, added to the glass, for the floor's
+  // varnish to mirror and the room to be lit by. The camera itself is shown the real picture, which
+  // is drawn over the room, and none of this unless the picture is all there (see `Pipeline.bare`).
   const screen = new MeshBasicMaterial({
     color: 0xffffff,
     transparent: true,
@@ -246,9 +250,9 @@ export function monitor(scene: Object3D) {
     { x: outerW - 0.068, y: chinY, z: front, rx: Math.PI / 2, shadow: false },
     16,
   );
-  // The button can be pressed, and switches the display off and on. Where it is in the room is worked out from
-  // where it is on the monitor, which leans back.
-  // Its sign is small enough to sit on the face of it.
+  // The button can be pressed, and switches the display off and on. Where it is in the room is
+  // worked out from where it is on the monitor, which leans back. Its sign is small enough to sit
+  // on the face of it.
   const power: Power = {
     at: new Vector3(outerW - 0.04, chinY, front + 0.0035)
       .applyEuler(group.rotation)
@@ -265,9 +269,10 @@ export function monitor(scene: Object3D) {
       shadow: false,
     });
   }
-  // A note stuck under the screen, its free edge curling away. It is written on: the date, and what else there is
-  // to say (see scene.ts). It is stuck by its top to the plastic, just under the opening, and hangs a little over
-  // the bottom of the monitor. It has to stay clear of the opening: the picture is drawn over anything inside that.
+  // A note stuck under the screen, its free edge curling away. It is written on: the date, and what
+  // else there is to say (see scene.ts). It is stuck by its top to the plastic, just under the
+  // opening, and hangs a little over the bottom of the monitor. It has to stay clear of the
+  // opening: the picture is drawn over anything inside that.
   const side = 0.062;
   const slip = new PlaneGeometry(side, side, 1, 10);
   const corner = slip.getAttribute("position");
@@ -291,7 +296,10 @@ export interface Speaker {
   /** Where it stands, and the box it fills there: for telling whether a click has landed on it. */
   cabinet: Object3D;
   bounds: Box3;
-  /** Moves its cone, and the rings of sound that leave it. `loud` is how loud the music is, from 0 to 1. */
+  /**
+   * Moves its cone, and the rings of sound that leave it. `loud` is how loud the music is, from 0
+   * to 1.
+   */
   sound: (time: number, loud: number) => void;
   /** The sign on its cone that it can be pressed, which it shows while it is silent. */
   sign: Beacon;
@@ -368,7 +376,8 @@ export function computer(scene: Object3D, monitorBottom: number) {
     z: -0.1,
   });
 
-  // Keyboard: a wedge of plastic and about a hundred keys, on the shelf that pulls out from under the desk.
+  // Keyboard: a wedge of plastic and about a hundred keys, on the shelf that pulls out from under
+  // the desk.
   const keyboard = new Group();
   keyboard.position.set(-0.15, TRAY.top, TRAY.front - 0.125);
   keyboard.rotation.x = 0.09;
@@ -474,9 +483,9 @@ export function computer(scene: Object3D, monitorBottom: number) {
   body.position.set(mouse.x - 0.005, TRAY.top + 0.004, mouse.z);
   body.rotation.y = 0.12;
   scene.add(body);
-  // A two-button mouse of its day: a rounded bar, highest under the palm and sloping away under the fingers, a
-  // little narrower at the front. Its buttons and the join between its two mouldings are drawn on its skin, which
-  // is laid over it as a cloth would be, so that they follow its curves.
+  // A two-button mouse of its day: a rounded bar, highest under the palm and sloping away under the
+  // fingers, a little narrower at the front. Its buttons and the join between its two mouldings are
+  // drawn on its skin, which is laid over it as a cloth would be, so that they follow its curves.
   const size: [number, number, number] = [0.062, 0.036, 0.106];
   const rounding: [number, number, number] = [0.017, 0.014, 0.027];
   const [mw, mh, md] = size;
@@ -495,8 +504,9 @@ export function computer(scene: Object3D, monitorBottom: number) {
     const c = Math.min(1, Math.max(0, t));
     return c * c * (3 - 2 * c);
   };
-  // It is the top half of a shape twice as tall. The lower half is pressed flat, which leaves it standing on the
-  // mat by a square edge, as a mouse does, where a shape rounded underneath as well would seem to float.
+  // It is the top half of a shape twice as tall. The lower half is pressed flat, which leaves it
+  // standing on the mat by a square edge, as a mouse does, where a shape rounded underneath as well
+  // would seem to float.
   const hump = reshape(draped(cushion([mw, mh * 2, md], rounding, 16, "z")), (p) => {
     const along = p.z / (md / 2);
     const rise =
@@ -619,8 +629,8 @@ function lamp(scene: Object3D) {
   head.position.set(...LAMP.head);
   head.quaternion.setFromUnitVectors(new Vector3(0, -1, 0), towards);
   scene.add(head);
-  // The shade opens wider than the lamp's beam, so it never needs to cast a shadow of its own. Its inside is
-  // white, and lit by the bulb it holds.
+  // The shade opens wider than the lamp's beam, so it never needs to cast a shadow of its own. Its
+  // inside is white, and lit by the bulb it holds.
   const profile: [number, number][] = [
     [0.09, -0.076],
     [0.088, -0.072],
@@ -748,10 +758,12 @@ function lavaLamp(scene: Object3D, x: number, z: number) {
   return { blobs, light, y: y + 0.22 };
 }
 
-/** A computer desk of its time: black, with a white top and a shelf that pulls out for the keyboard. */
+/**
+ * A computer desk of its time: black, with a white top and a shelf that pulls out for the keyboard.
+ */
 export function desk(scene: Object3D, photograph: Promise<Texture | null>) {
-  // What is under the desk is in the desk's own shadow. The light gathered from the whole room knows nothing of
-  // that, and would have it shine, so there it is all but left out.
+  // What is under the desk is in the desk's own shadow. The light gathered from the whole room
+  // knows nothing of that, and would have it shine, so there it is all but left out.
   const black = laminate(0x17171b, 0.6, { envMapIntensity: 0.3 });
   const hidden = laminate(0x17171b, 0.6, { envMapIntensity: 0.04 });
   const white = laminate(0xeeebe2, 0.48);

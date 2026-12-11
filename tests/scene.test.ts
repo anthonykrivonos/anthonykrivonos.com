@@ -35,7 +35,10 @@ function spread(geometry: BufferGeometry) {
   return { u: u1 - u0, v: v1 - v0 };
 }
 
-/** The furthest any corner of any triangle's own facing lies from the facing stored for it, as a cosine. */
+/**
+ * The furthest any corner of any triangle's own facing lies from the facing stored for it, as a
+ * cosine.
+ */
 function worstFacing(geometry: BufferGeometry) {
   const position = geometry.getAttribute("position");
   const normal = geometry.getAttribute("normal");
@@ -141,7 +144,8 @@ describe("shapes measured in metres", () => {
   });
 
   test("bending a shape turns the way its surface faces along with it", () => {
-    // A slab leant over sideways. Its top stays level; its sides lean with it, by exactly as much as geometry says.
+    // A slab leant over sideways. Its top stays level; its sides lean with it, by exactly as much
+    // as geometry says.
     const before = cushion([1, 0.2, 1], [0.02, 0.02, 0.02], 6);
     const flat = before.getAttribute("position").clone();
     const faced = before.getAttribute("normal").clone();
@@ -202,7 +206,8 @@ describe("shapes measured in metres", () => {
     const normal = band.geometry.getAttribute("normal");
     const uv = band.geometry.getAttribute("uv");
     const last = position.count - 2;
-    // The loop's first points are repeated at its end, so that the texture can run on; they face the same way.
+    // The loop's first points are repeated at its end, so that the texture can run on; they face
+    // the same way.
     for (const side of [0, 1]) {
       expect(position.getX(side)).toBeCloseTo(position.getX(last + side), 9);
       expect(position.getY(side)).toBeCloseTo(position.getY(last + side), 9);
@@ -225,7 +230,8 @@ describe("surfaces", () => {
       expect(label + Number.isInteger(Math.log2(recipe.size))).toBe(label + true);
       expect(recipe.tile).toBeGreaterThan(0);
       expect(recipe.relief).toBeGreaterThan(0);
-      // A pixel no coarser than a millimetre or two: nothing in the room is seen from close enough for that to show.
+      // A pixel no coarser than a millimetre or two: nothing in the room is seen from close enough
+      // for that to show.
       expect(label + ((recipe.tile * 1000) / recipe.size <= 1.6)).toBe(label + true);
       expect(recipe.code).toContain(
         "void surface(vec2 uv, out vec3 colour, out float height, out float rough, out float shade)",
@@ -241,8 +247,8 @@ describe("surfaces", () => {
   });
 
   test("the pictures the room hangs are files the site serves", async () => {
-    // The photograph on the desk, the two posters, the print on the blanket and the photograph on the bookshelf.
-    // What they are called may change; that they are there may not.
+    // The photograph on the desk, the two posters, the print on the blanket and the photograph on
+    // the bookshelf. What they are called may change; that they are there may not.
     const wanted = Object.values(PICTURES);
     expect(wanted.length).toBe(5);
     for (const path of wanted) {
@@ -262,7 +268,8 @@ describe("surfaces", () => {
 
 describe("what is heard", () => {
   test("a recording of rain is made to go round with no silence in it and no join", () => {
-    // A recording as an mp3 holds it: a silence packed at either end, and between them rain, which is noise.
+    // A recording as an mp3 holds it: a silence packed at either end, and between them rain, which
+    // is noise.
     const rate = 8000;
     const length = rate * 12;
     const begins = 530;
@@ -280,7 +287,8 @@ describe("what is heard", () => {
       getChannelData: (side: number) => sides[side]!,
     } as unknown as AudioBuffer);
 
-    // It goes round within the part that sounds, from two seconds short of its end to its beginning.
+    // It goes round within the part that sounds, from two seconds short of its end to its
+    // beginning.
     const from = Math.round(made.from * rate);
     const to = Math.round(made.to * rate);
     const lap = 2 * rate;
@@ -295,7 +303,8 @@ describe("what is heard", () => {
       for (let i = from + lap; i < to; i += 97) {
         expect(side[i]).toBe(was[i]);
       }
-      // The first of them takes up exactly where the last of what goes round leaves off, as the recording itself went on.
+      // The first of them takes up exactly where the last of what goes round leaves off, as the
+      // recording itself went on.
       expect(side[from]).toBeCloseTo(was[to]!, 6);
       expect(side[from + 1]).toBeCloseTo(was[to + 1]!, 3);
       // And all the way through them it is as loud as it is anywhere, neither dipping nor swelling.
@@ -375,7 +384,10 @@ describe("what is heard", () => {
 });
 
 describe("keeping up", () => {
-  /** Draws `count` frames, each `ms` after the last, and says how many times the step changed. `clock` is kept between runs. */
+  /**
+   * Draws `count` frames, each `ms` after the last, and says how many times the step changed.
+   * `clock` is kept between runs.
+   */
   const clock = { now: 100 };
   function run(
     keeping: Keeping,
@@ -392,7 +404,10 @@ describe("keeping up", () => {
     }
     return changes;
   }
-  /** One that has drawn its first frame, which is not counted: there was nothing before it to have been waited for since. */
+  /**
+   * One that has drawn its first frame, which is not counted: there was nothing before it to have
+   * been waited for since.
+   */
   const fresh = (steps = 6, best = 0) => {
     const keeping = new Keeping(steps, best);
     expect(run(keeping, 1, 16.7)).toBe(0);
@@ -447,10 +462,11 @@ describe("keeping up", () => {
     const keeping = fresh();
     // Coming back to the room after a while, over and over.
     expect(run(keeping, 200, (i) => (i % 2 ? 16.7 : 5000))).toBe(0);
-    // At rest in the room every other frame is left undrawn, and the frames that are drawn are twice as far apart.
+    // At rest in the room every other frame is left undrawn, and the frames that are drawn are
+    // twice as far apart.
     expect(run(keeping, 2000, 33.3, true)).toBe(0);
-    // The first frame after that was waited for as long, and is not counted either: so going in and out of rest
-    // is never mistaken for falling behind.
+    // The first frame after that was waited for as long, and is not counted either: so going in and
+    // out of rest is never mistaken for falling behind.
     for (let i = 0; i < 60; i++) {
       run(keeping, 3, 33.3, true);
       run(keeping, 1, 33.3);
@@ -500,7 +516,10 @@ describe("keeping up", () => {
   });
 
   test("a step that is given back and cannot be held is taken away at once, and not offered again for a long while", () => {
-    /** Falls behind for as long as it is asked for more than it can do: until something is given up. Says how many frames that took. */
+    /**
+     * Falls behind for as long as it is asked for more than it can do: until something is given up.
+     * Says how many frames that took.
+     */
     const struggle = (keeping: Keeping, ms = 33.3) => {
       for (let i = 1; i <= 400; i++) {
         if (run(keeping, 1, ms)) {
@@ -550,7 +569,8 @@ describe("keeping up", () => {
     recover(keeping);
     expect(keeping.step).toBe(0);
     expect(clock.now - second).toBeLessThan(1204);
-    // A step that stands its trial is kept on the usual terms: a few slow frames afterwards cost nothing.
+    // A step that stands its trial is kept on the usual terms: a few slow frames afterwards cost
+    // nothing.
     run(keeping, 400, 16.7);
     expect(run(keeping, 400, (i) => (i % 4 ? 16.7 : 33.3))).toBe(0);
     expect(keeping.step).toBe(0);

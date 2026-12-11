@@ -16,11 +16,20 @@
  * something.
  */
 
-/** What the server has been told, in its environment. All of it is optional: what is missing is done without. */
+/**
+ * What the server has been told, in its environment. All of it is optional: what is missing is done
+ * without.
+ */
 export interface Told {
-  /** A GitHub token that can read its owner's contributions: with it, work in private is counted too. */
+  /**
+   * A GitHub token that can read its owner's contributions: with it, work in private is counted
+   * too.
+   */
   GITHUB_TOKEN?: string;
-  /** Where the count of visitors is kept, and the key to it: a Redis store spoken to over HTTP, as Upstash and Vercel provide. */
+  /**
+   * Where the count of visitors is kept, and the key to it: a Redis store spoken to over HTTP, as
+   * Upstash and Vercel provide.
+   */
   KV_REST_API_URL?: string;
   KV_REST_API_TOKEN?: string;
   UPSTASH_REDIS_REST_URL?: string;
@@ -35,7 +44,10 @@ export interface Tally {
 
 type Ask = (url: string, init?: RequestInit) => Promise<Response>;
 
-/** How long an answer from GitHub is believed, in milliseconds: its count of a week's work changes slowly. */
+/**
+ * How long an answer from GitHub is believed, in milliseconds: its count of a week's work changes
+ * slowly.
+ */
 const BELIEVED = 15 * 60 * 1000;
 /** What visitors are counted under in the store. */
 const COUNT = "site:visitors";
@@ -55,10 +67,10 @@ export function loginOf(links: { url: string }[]): string | null {
 }
 
 /**
- * How many commits someone has made in the week up to `now`. With a token, it is what GitHub counts as their
- * contributions by commit, and with those the contributions it will not itemise because they were made in
- * private, which for someone who writes code for a living are commits nearly all. Without one, it is the commits
- * of theirs that can be found in public.
+ * How many commits someone has made in the week up to `now`. With a token, it is what GitHub counts
+ * as their contributions by commit, and with those the contributions it will not itemise because
+ * they were made in private, which for someone who writes code for a living are commits nearly all.
+ * Without one, it is the commits of theirs that can be found in public.
  */
 export async function commits(
   login: string,
@@ -123,7 +135,8 @@ export async function commits(
   } catch {
     /* Then it is not known, and the note says nothing of it. */
   }
-  // An answer is kept for a while. A refusal is kept for a minute, and what was last known is said meanwhile.
+  // An answer is kept for a while. A refusal is kept for a minute, and what was last known is said
+  // meanwhile.
   const answered = count !== null;
   if (!answered && remembered?.login === login) {
     count = remembered.commits;
@@ -132,7 +145,10 @@ export async function commits(
   return count;
 }
 
-/** The store the count of visitors is kept in, if the server has been told of one: asked one thing at a time. */
+/**
+ * The store the count of visitors is kept in, if the server has been told of one: asked one thing
+ * at a time.
+ */
 function store(told: Told, ask: Ask) {
   const url = told.KV_REST_API_URL ?? told.UPSTASH_REDIS_REST_URL;
   const token = told.KV_REST_API_TOKEN ?? told.UPSTASH_REDIS_REST_TOKEN;
@@ -158,7 +174,10 @@ const whole = (value: unknown): number | null => {
   return Number.isFinite(number) && number >= 0 ? Math.floor(number) : null;
 };
 
-/** How many visitors there have been. Null if nowhere has been given to keep count in, or it cannot be reached. */
+/**
+ * How many visitors there have been. Null if nowhere has been given to keep count in, or it cannot
+ * be reached.
+ */
 export async function visitors(told: Told, ask: Ask): Promise<number | null> {
   const kept = store(told, ask);
   if (!kept) {
@@ -176,9 +195,10 @@ const NOBODY =
   /bot|crawl|spider|slurp|preview|headless|lighthouse|pingdom|monitor|curl|wget|python|http-client|facebookexternalhit/i;
 
 /**
- * Counts a visitor who says they are new, and says how many there have been. One is counted from any one address
- * in a day, whatever is said from it, and nothing that announces itself as a machine is counted at all. `address`
- * is where the request came from, and is kept only scrambled, and only for that day.
+ * Counts a visitor who says they are new, and says how many there have been. One is counted from
+ * any one address in a day, whatever is said from it, and nothing that announces itself as a
+ * machine is counted at all. `address` is where the request came from, and is kept only scrambled,
+ * and only for that day.
  */
 export async function welcome(
   address: string,
@@ -220,8 +240,9 @@ const json = (body: unknown, cache: string) =>
   });
 
 /**
- * Answers `/api/note`. Asked plainly, it says both numbers, and the answer may be kept by whatever is between
- * here and the asker for a few minutes. Told of a new visitor, by POST, it counts them, and says how many that makes.
+ * Answers `/api/note`. Asked plainly, it says both numbers, and the answer may be kept by whatever
+ * is between here and the asker for a few minutes. Told of a new visitor, by POST, it counts them,
+ * and says how many that makes.
  */
 export async function answer(
   request: Request,

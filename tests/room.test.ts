@@ -101,7 +101,8 @@ describe("the screen and the browser window", () => {
       const layout = solveLayout(w, h, dpr);
       expect(layout.screen).toBeGreaterThan(0.07);
       expect(layout.far - layout.screen).toBeGreaterThan(0.2);
-      // At that stop the screen touches two opposite edges of the viewport and is centred between the others.
+      // At that stop the screen touches two opposite edges of the viewport and is centred between
+      // the others.
       const view = viewAt(layout, layout.screen, w, h);
       const width = view.scale * layout.desk.w;
       const height = view.scale * layout.desk.h;
@@ -237,7 +238,8 @@ describe("camera", () => {
   });
 
   test("a window too narrow to see the room from side to side can be turned further to look at it", () => {
-    // A wide window loses nothing, and neither does one a little narrower, which is given a taller view instead.
+    // A wide window loses nothing, and neither does one a little narrower, which is given a taller
+    // view instead.
     for (const aspect of [2.4, 1.6, 1.5, 1.2]) {
       expect(unseen(aspect)).toBeCloseTo(0, 9);
     }
@@ -362,7 +364,8 @@ describe("zoom spring", () => {
     expect(zoom.target).toBe(0.6);
     zoom.pull(-0.3, 4000);
     expect(zoom.target).toBe(0.6);
-    // A pinch can stretch a little nearer, as it can past the last stop, and is put back when it is let go.
+    // A pinch can stretch a little nearer, as it can past the last stop, and is put back when it is
+    // let go.
     for (let i = 0; i < 40; i++) {
       zoom.nudge(-0.05, 6000 + i * 8);
     }
@@ -441,8 +444,8 @@ describe("scrolling the camera", () => {
   type Scroll = [ms: number, px: number][];
 
   /**
-   * A swipe on a trackpad: fingers get up to `speed` pixels a second and lift after 140 ms, and the trackpad
-   * carries on by itself from there, dying away as a trackpad does.
+   * A swipe on a trackpad: fingers get up to `speed` pixels a second and lift after 140 ms, and the
+   * trackpad carries on by itself from there, dying away as a trackpad does.
    */
   function swipe(speed: number, sign = 1): Scroll {
     const events: Scroll = [];
@@ -490,7 +493,8 @@ describe("scrolling the camera", () => {
   }
 
   test("a scroll that is let go comes to rest on a stop", () => {
-    // Hardly moved: put back. Moved: on to the next stop, however little. Further: the nearer stop, leaning the way it went.
+    // Hardly moved: put back. Moved: on to the next stop, however little. Further: the nearer stop,
+    // leaning the way it went.
     expect(landing(STOPS, 0, 0.04, true)).toBe(0);
     expect(landing(STOPS, 0, 0.08, true)).toBe(0.3);
     expect(landing(STOPS, 0, 0.42, true)).toBe(0.3);
@@ -502,7 +506,8 @@ describe("scrolling the camera", () => {
     // Nothing lies beyond the last stop, or before the page.
     expect(landing(STOPS, 1.65, 3, true)).toBe(1.65);
     expect(landing(STOPS, 0.3, -1, false)).toBe(0);
-    // A camera left between stops by a pinch is put back there by a scroll that goes nowhere, and taken to a stop by one that does.
+    // A camera left between stops by a pinch is put back there by a scroll that goes nowhere, and
+    // taken to a stop by one that does.
     expect(landing(STOPS, 0.5, 0.52, true)).toBe(0.5);
     expect(landing(STOPS, 0.5, 0.6, true)).toBe(0.7);
   });
@@ -549,11 +554,12 @@ describe("scrolling the camera", () => {
         zoom.tick(now, 0.016);
       }
     };
-    // However far it goes at once it is not a wheel's notch, which would send the camera on by itself.
+    // However far it goes at once it is not a wheel's notch, which would send the camera on by
+    // itself.
     lead(0.12, 1);
     expect(zoom.target).toBeCloseTo(0.12, 9);
-    // Fast, then slowly, then held still for a second: the camera is where the finger has it all the while, and
-    // does not take a finger that slows for a swipe let go of.
+    // Fast, then slowly, then held still for a second: the camera is where the finger has it all
+    // the while, and does not take a finger that slows for a swipe let go of.
     lead(0.02, 6);
     lead(0.001, 30);
     expect(zoom.target).toBeCloseTo(0.27, 9);
@@ -648,7 +654,8 @@ describe("scrolling the camera", () => {
   });
 
   test("fingers that slow down without leaving the trackpad are followed again", () => {
-    // Fast for a moment, then steadily at 360 pixels a second for a second more: further than a throw of that start would go.
+    // Fast for a moment, then steadily at 360 pixels a second for a second more: further than a
+    // throw of that start would go.
     const zoom = new Zoom(STOPS);
     const scroll: Scroll = Array.from({ length: 72 }, (_, i) => [i * 16.7, i < 12 ? 14 : 6]);
     expect(play(zoom, scroll).rest).toBe(0.7);
@@ -668,7 +675,8 @@ describe("scrolling the camera", () => {
       expect(play(zoom, [[0, -100]], at).rest).toBe(stop);
       at += 2000;
     }
-    // Three notches one after another are one turn of the wheel, and go as far as that many pixels would.
+    // Three notches one after another are one turn of the wheel, and go as far as that many pixels
+    // would.
     expect(
       play(
         zoom,
@@ -729,7 +737,8 @@ describe("scrolling the camera", () => {
     }
     expect(zoom.u).toBe(0);
 
-    // Thrown back in: the camera makes for the page at once, but the scroll is only spent when it has run that far.
+    // Thrown back in: the camera makes for the page at once, but the scroll is only spent when it
+    // has run that far.
     const thrown = new Zoom(STOPS);
     play(thrown, [[0, 100]]);
     const back = swipe(900, -1);
@@ -809,7 +818,8 @@ describe("raster plan", () => {
     expect(planWhole(0.52, given, half)).toBe(half);
     expect(planWhole(0.9, given, half)).not.toBe(half);
     expect(planWhole(40, given, null).scale).toBeLessThanOrEqual(dpr);
-    // A desktop that is behind the camera, or beside it, is seen at no size, or at one there is no number for.
+    // A desktop that is behind the camera, or beside it, is seen at no size, or at one there is no
+    // number for.
     for (const size of [0, -1, NaN, Infinity]) {
       const raster = planWhole(size, given, null);
       for (const value of [raster.w, raster.h, raster.scale]) {
@@ -874,7 +884,8 @@ describe("raster plan", () => {
         for (const zoomingIn of [false, true]) {
           const raster = planRaster(viewAt(layout, u, w, h), { ...moving, zoomingIn }, null);
           expect(raster.scale).toBe(dpr);
-          // The rectangle drawn starts and ends on whole pixels of the page, so nothing in it is resampled.
+          // The rectangle drawn starts and ends on whole pixels of the page, so nothing in it is
+          // resampled.
           expect(raster.x * dpr).toBeCloseTo(Math.round(raster.x * dpr), 6);
           expect(raster.y * dpr).toBeCloseTo(Math.round(raster.y * dpr), 6);
         }
@@ -919,7 +930,8 @@ describe("taking over a zoom-out", () => {
   });
 
   test("a browser that enlarges a page without saying so is believed only while the page is as wide as its window", () => {
-    // Safari's device pixel ratio is the display's whatever the page is zoomed to, and what is left to go by is the width.
+    // Safari's device pixel ratio is the display's whatever the page is zoomed to, and what is left
+    // to go by is the width.
     const safari = (outerWidth: number, innerWidth: number, dpr = 2) =>
       atDefaultZoom({ mac: true, brave: false, dpr, outerWidth, innerWidth, strict: true });
     expect(safari(1440, 1440)).toBe(true);
@@ -929,7 +941,8 @@ describe("taking over a zoom-out", () => {
     }
     // With a sidebar open there is no telling, and the answer is no.
     expect(safari(1440, 1200)).toBe(false);
-    // Firefox says how far it is zoomed, and is held to the same besides: half size on a sharp display reads as a plain one.
+    // Firefox says how far it is zoomed, and is held to the same besides: half size on a sharp
+    // display reads as a plain one.
     const firefox = (dpr: number, outerWidth: number, innerWidth: number, mac = true) =>
       atDefaultZoom({ mac, brave: false, dpr, outerWidth, innerWidth, strict: true });
     expect(firefox(2, 1440, 1440)).toBe(true);
@@ -981,7 +994,8 @@ describe("room build", () => {
     try {
       const room = await buildRoom(dir);
       expect(room.entry).toMatch(/^\/room\/stage-[a-z0-9]+\.js$/);
-      // It names the rest of the room's files, which the room sends for at once and runs when they are wanted.
+      // It names the rest of the room's files, which the room sends for at once and runs when they
+      // are wanted.
       const named = /^<script data-room="([^"]+)" data-ahead="([^"]+)">/.exec(room.gate);
       expect(named?.[1]).toBe(room.entry);
       const ahead = named![2]!.split(" ");
@@ -997,7 +1011,8 @@ describe("room build", () => {
       expect(room.gate.endsWith("</script>")).toBe(true);
       expect(room.gate.length).toBeLessThan(1024);
       expect(room.gate.match(/<\/script/g)).toHaveLength(1);
-      // It declines where there is no graphics card to draw with, and when the visitor asks for less motion or data.
+      // It declines where there is no graphics card to draw with, and when the visitor asks for
+      // less motion or data.
       for (const check of ["WebGL2RenderingContext", "prefers-reduced-motion", "saveData"]) {
         expect(room.gate).toContain(check);
       }
@@ -1005,15 +1020,18 @@ describe("room build", () => {
       for (const check of ["effectiveType", "hardwareConcurrency", "deviceMemory"]) {
         expect(room.gate).toContain(check);
       }
-      // Which way the page is shown in the room is not its business: every browser that can draw it is given it.
+      // Which way the page is shown in the room is not its business: every browser that can draw it
+      // is given it.
       for (const check of ["drawable", "maxTouchPoints", "GestureEvent"]) {
         expect(room.gate).not.toContain(check);
       }
-      // And it has a first-time visitor counted, once, for the note in the room: which marks the browser, and not the page.
+      // And it has a first-time visitor counted, once, for the note in the room: which marks the
+      // browser, and not the page.
       for (const check of ["sendBeacon", "/api/note", "site.seen"]) {
         expect(room.gate).toContain(check);
       }
-      // Where it does not decline it loads the room and nothing more: the page is not marked, nor changed at all.
+      // Where it does not decline it loads the room and nothing more: the page is not marked, nor
+      // changed at all.
       expect(room.gate).not.toContain("classList");
 
       const bundle = Bun.file(join(dir, room.entry));
@@ -1023,7 +1041,8 @@ describe("room build", () => {
       );
       expect(room.files.map((file) => file.path)).toContain(`${dir}${room.entry}`);
 
-      // The 3D room and the computer's software are fetched only when wanted, so each is a file of its own.
+      // The 3D room and the computer's software are fetched only when wanted, so each is a file of
+      // its own.
       const entry = await bundle.text();
       for (const [name, budget] of [
         ["scene", 220],
@@ -1039,13 +1058,15 @@ describe("room build", () => {
         ).toBeLessThan(budget * 1024);
       }
       expect(entry).not.toContain("WebGLRenderer");
-      // It carries what Firefox has to be told for the page to stay on the monitor while the camera moves (see desktop.css).
+      // It carries what Firefox has to be told for the page to stay on the monitor while the camera
+      // moves (see desktop.css).
       expect(entry).toMatch(
         /@supports \(-moz-appearance: ?none\) ?\{ ?\.rm-tilted > \.rm-scene \{ ?border-radius:/,
       );
 
-      // What the telescope shows is a file of its own too. Few who come will look through it, so it is not among
-      // those sent for ahead of time: it is fetched when someone goes to the telescope.
+      // What the telescope shows is a file of its own too. Few who come will look through it, so it
+      // is not among those sent for ahead of time: it is fetched when someone goes to the
+      // telescope.
       const sky = room.files.find((file) => /\/sky-[a-z0-9]+\.js$/.test(file.path));
       expect(sky).toBeDefined();
       expect(entry).toContain(sky!.path.split("/").pop()!);
@@ -1056,8 +1077,9 @@ describe("room build", () => {
       // It draws with what the room draws with, and brings no renderer of its own.
       expect(await Bun.file(sky!.path).text()).not.toContain("WebGLRenderer");
 
-      // The game the handheld plays is another, and the heaviest of them: it is somebody else's whole program. It
-      // is fetched when the handheld is reached for, and by nobody who does not reach for it.
+      // The game the handheld plays is another, and the heaviest of them: it is somebody else's
+      // whole program. It is fetched when the handheld is reached for, and by nobody who does not
+      // reach for it.
       const handheld = room.files.find((file) => /\/handheld-[a-z0-9]+\.js$/.test(file.path));
       expect(handheld).toBeDefined();
       expect(entry).toContain(handheld!.path.split("/").pop()!);
@@ -1066,7 +1088,8 @@ describe("room build", () => {
         Bun.gzipSync(new Uint8Array(await Bun.file(handheld!.path).arrayBuffer())).length,
       ).toBeLessThan(230 * 1024);
       expect(await Bun.file(handheld!.path).text()).not.toContain("WebGLRenderer");
-      // Nor is any of it in what everybody is sent: a word the game says, and nothing else here does.
+      // Nor is any of it in what everybody is sent: a word the game says, and nothing else here
+      // does.
       expect(await Bun.file(handheld!.path).text()).toContain("NEOW");
       for (const name of ["scene", "shell"]) {
         expect(
@@ -1077,9 +1100,10 @@ describe("room build", () => {
       }
       expect(entry).not.toContain("NEOW");
 
-      // What makes the visitors' book on the desk one that can be written in is another: the drawing of its pages,
-      // and the sending of what is written in them to be kept. It is fetched when someone goes to open the book,
-      // and is not much. The book itself, as a thing on the desk, is part of the room.
+      // What makes the visitors' book on the desk one that can be written in is another: the
+      // drawing of its pages, and the sending of what is written in them to be kept. It is fetched
+      // when someone goes to open the book, and is not much. The book itself, as a thing on the
+      // desk, is part of the room.
       const book = room.files.find((file) => /\/book-[a-z0-9]+\.js$/.test(file.path));
       expect(book).toBeDefined();
       expect(entry).toContain(book!.path.split("/").pop()!);
@@ -1099,7 +1123,8 @@ describe("room build", () => {
       }
       expect(entry).not.toContain("/api/book");
 
-      // The room is told where the site keeps what is heard in it, if it keeps any: the music, and the rain.
+      // The room is told where the site keeps what is heard in it, if it keeps any: the music, and
+      // the rain.
       const scene = room.files.find((file) => /\/scene-[a-z0-9]+\.js$/.test(file.path))!;
       expect(await Bun.file(scene.path).text()).not.toContain("/audio/");
       const musical = await buildRoom(dir, undefined, { music: { url: "/audio/some-tune.mp3" } });
@@ -1123,7 +1148,8 @@ describe("room build", () => {
       ]) {
         expect(await Bun.file(rained.path).text()).toContain(kept);
       }
-      // And the tape in the player on its shelf, which is another recording, and nothing to do with the speakers'.
+      // And the tape in the player on its shelf, which is another recording, and nothing to do with
+      // the speakers'.
       expect(await Bun.file(rained.path).text()).not.toContain("/audio/some-tape.mp3");
       const taped = await buildRoom(dir, undefined, { tape: "/audio/some-tape.mp3" });
       expect(
@@ -1131,7 +1157,8 @@ describe("room build", () => {
           taped.files.find((file) => /\/scene-[a-z0-9]+\.js$/.test(file.path))!.path,
         ).text(),
       ).toContain("/audio/some-tape.mp3");
-      // And what the monitor's picture tube says as it is switched on and off: either, or both, or neither.
+      // And what the monitor's picture tube says as it is switched on and off: either, or both, or
+      // neither.
       const tubed = await buildRoom(dir, undefined, { tube: { on: "/audio/some-tube-on.mp3" } });
       const said = await Bun.file(
         tubed.files.find((file) => /\/scene-[a-z0-9]+\.js$/.test(file.path))!.path,
@@ -1151,8 +1178,8 @@ describe("room build", () => {
         expect(rustled).toContain(kept);
       }
       expect(rustled).not.toContain("/audio/some-tube-on.mp3");
-      // And what is kept count of on the whiteboard on its shelf, which is the room's to draw: a room that is
-      // told of nothing has no whiteboard to draw it on.
+      // And what is kept count of on the whiteboard on its shelf, which is the room's to draw: a
+      // room that is told of nothing has no whiteboard to draw it on.
       const scored = await buildRoom(
         dir,
         undefined,
@@ -1172,7 +1199,8 @@ describe("room build", () => {
       const chalked = await Bun.file(
         scored.files.find((file) => /\/scene-[a-z0-9]+\.js$/.test(file.path))!.path,
       ).text();
-      // With what it is called, what the number is, what it is making for, and each reading by its day.
+      // With what it is called, what the number is, what it is making for, and each reading by its
+      // day.
       for (const kept of [
         "Some Score Or Other",
         "At Some Game",
@@ -1187,7 +1215,8 @@ describe("room build", () => {
         expect(rustled).not.toContain(kept);
       }
 
-      // And where the telescope's sky is kept, and whose sky to show a visitor of whom nothing is known.
+      // And where the telescope's sky is kept, and whose sky to show a visitor of whom nothing is
+      // known.
       const starry = await buildRoom(
         dir,
         undefined,
@@ -1205,9 +1234,10 @@ describe("room build", () => {
   });
 
   test("what everybody who draws back into the room is sent weighs no more than it was meant to", async () => {
-    // Each of these is fetched without being asked for, by the room as it is built or as it is first seen: so each
-    // has a weight it is not to go over, in kilobytes. What is only fetched when it is played, the music and the
-    // tape, is as long as its owner likes. A file the site does not have is one the room does without.
+    // Each of these is fetched without being asked for, by the room as it is built or as it is
+    // first seen: so each has a weight it is not to go over, in kilobytes. What is only fetched
+    // when it is played, the music and the tape, is as long as its owner likes. A file the site
+    // does not have is one the room does without.
     const budgets: [string, number][] = [
       ["audio/rain.mp3", 600],
       ["audio/switch.mp3", 24],
@@ -1235,8 +1265,8 @@ describe("room build", () => {
     expect(weighed).toBeGreaterThan(0);
     // And all of it together, which is what a visitor waits for, or pays for.
     expect(sum).toBeLessThan(1100 * 1024);
-    // What the visitors' book is heard by is sent for by whoever goes to open it: a leaf going over, a pencil
-    // and an eraser. They are short, and are small.
+    // What the visitors' book is heard by is sent for by whoever goes to open it: a leaf going
+    // over, a pencil and an eraser. They are short, and are small.
     let rustle = 0;
     for (const [path, budget] of [
       ["audio/page.mp3", 24],

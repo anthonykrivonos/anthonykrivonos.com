@@ -19,7 +19,10 @@ import site from "../data/site.json" with { type: "json" };
 import type { Held, Vault } from "../src/guestbook.ts";
 import { PAGES } from "../src/room/book/strokes.ts";
 
-/** A place to keep the book that is a folder: a page to a file. A page's tag is a mark made from all of its text. */
+/**
+ * A place to keep the book that is a folder: a page to a file. A page's tag is a mark made from all
+ * of its text.
+ */
 export function folder(path: string): Vault {
   const file = (page: number) => Bun.file(join(path, `page-${page}.json`));
   const tagOf = (body: string) => Bun.hash(body).toString(36);

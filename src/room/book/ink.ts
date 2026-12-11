@@ -49,16 +49,31 @@ export interface InkHost {
   wrote: (page: number, x: number, y: number, wide: number, tall: number) => void;
 }
 
-/** How wide the pencil's line is, in millimetres, pressed not at all and as hard as can be; and how dark. */
+/**
+ * How wide the pencil's line is, in millimetres, pressed not at all and as hard as can be; and how
+ * dark.
+ */
 const LINE = { fine: 0.3, broad: 0.76, faint: 0.4, dark: 0.95 };
-/** How wide the eraser rubs, in millimetres, pressed not at all and hard; and how much of the graphite under it one pass takes: nearly all. */
+/**
+ * How wide the eraser rubs, in millimetres, pressed not at all and hard; and how much of the
+ * graphite under it one pass takes: nearly all.
+ */
 const RUB = { fine: 7, broad: 12, takes: 0.97 };
-/** The colour of pencil on the page, as red, green and blue out of 255: everybody's, and the reader's own, which is the colour of the lead of the pencil they hold. */
+/**
+ * The colour of pencil on the page, as red, green and blue out of 255: everybody's, and the
+ * reader's own, which is the colour of the lead of the pencil they hold.
+ */
 const GRAPHITE = [58, 57, 62] as const;
 const OWN = NOTEBOOK.pencil.lead;
-/** How many pages are kept drawn at once: the two that are open, and those beyond them on either side. */
+/**
+ * How many pages are kept drawn at once: the two that are open, and those beyond them on either
+ * side.
+ */
 const KEPT = 6;
-/** How long drawing the pages that are waiting to be drawn may take out of one frame, in milliseconds. */
+/**
+ * How long drawing the pages that are waiting to be drawn may take out of one frame, in
+ * milliseconds.
+ */
 const SPARE = 6;
 
 type Tool = Stroke["t"];
@@ -71,7 +86,10 @@ interface Point {
 const canvasOf = (wide: number, tall: number) =>
   Object.assign(document.createElement("canvas"), { width: wide, height: tall });
 
-/** A soft round mark, to be laid down over and over: solid to `hard` of the way out from its middle, and gone at its edge. */
+/**
+ * A soft round mark, to be laid down over and over: solid to `hard` of the way out from its middle,
+ * and gone at its edge.
+ */
 function mark(hard: number): HTMLCanvasElement {
   const canvas = canvasOf(48, 48);
   const ctx = canvas.getContext("2d")!;
@@ -85,11 +103,15 @@ function mark(hard: number): HTMLCanvasElement {
 }
 
 /**
- * Something that goes along a line, leaving marks: a pencil or an eraser, on a layer, or on more than one at
- * once. It is given the line a point at a time, and keeps count of how much of the layer it has touched.
+ * Something that goes along a line, leaving marks: a pencil or an eraser, on a layer, or on more
+ * than one at once. It is given the line a point at a time, and keeps count of how much of the
+ * layer it has touched.
  */
 class Trail {
-  /** The last point it was given, and where it has drawn to: half way between that and the one before. */
+  /**
+   * The last point it was given, and where it has drawn to: half way between that and the one
+   * before.
+   */
   private last: Point | null = null;
   private reached: Point | null = null;
   /** How far it has gone since its last mark, in pixels. */
@@ -121,7 +143,8 @@ class Trail {
   private stamp(x: number, y: number, hard: number, every: number) {
     const wide = Math.max(1.7, this.wide(hard));
     const half = wide / 2 + 1;
-    // Marks that lie over one another add up: each is as faint as it takes for the line they make to be as dark as it should.
+    // Marks that lie over one another add up: each is as faint as it takes for the line they make
+    // to be as dark as it should.
     const dark = this.tool === "e" ? RUB.takes : LINE.faint + (LINE.dark - LINE.faint) * hard;
     const alpha = 1 - (1 - dark) ** Math.min(1, (every / wide) * 1.3);
     for (const ctx of this.layers) {
@@ -192,7 +215,10 @@ class Trail {
     }
   }
 
-  /** Goes on to a point, in pixels of the layer. What is drawn stops half way to it, until it is known where the line goes next. */
+  /**
+   * Goes on to a point, in pixels of the layer. What is drawn stops half way to it, until it is
+   * known where the line goes next.
+   */
   to(x: number, y: number, hard: number) {
     const next = { x, y, hard };
     if (!this.last || !this.reached) {
@@ -233,29 +259,45 @@ class Trail {
 export interface Ink {
   /** Says what is on a page: what others have written there, and what its reader has. */
   set: (page: number, others: Entry[], own: Stroke[]) => void;
-  /** Says which pages are to be seen, or are about to be: they are drawn, if they are not, and the rest may be let go. */
+  /**
+   * Says which pages are to be seen, or are about to be: they are drawn, if they are not, and the
+   * rest may be let go.
+   */
   need: (pages: number[]) => void;
-  /** Gets a page ready to be written on, if it is not. False until it is: which, on a page that many have written on, takes a moment. */
+  /**
+   * Gets a page ready to be written on, if it is not. False until it is: which, on a page that many
+   * have written on, takes a moment.
+   */
   ready: (page: number) => boolean;
-  /** Gets on with drawing whatever pages are waiting to be drawn, for a moment. True while there is more of it to do. */
+  /**
+   * Gets on with drawing whatever pages are waiting to be drawn, for a moment. True while there is
+   * more of it to do.
+   */
   tick: () => boolean;
   /** Whether a line or a rubbing is being made. */
   readonly going: boolean;
   /**
-   * Begins a line with the pencil, or a rubbing with the eraser, on a page that is ready: at a point of it in
-   * millimetres from its top left corner, pressed so hard, from 0 to 1. An eraser that rubs out `all` takes
-   * everybody's writing with it, and not only its own hand's. False if the page would not take it.
+   * Begins a line with the pencil, or a rubbing with the eraser, on a page that is ready: at a
+   * point of it in millimetres from its top left corner, pressed so hard, from 0 to 1. An eraser
+   * that rubs out `all` takes everybody's writing with it, and not only its own hand's. False if
+   * the page would not take it.
    */
   begin: (page: number, tool: Tool, x: number, y: number, hard: number, all?: boolean) => boolean;
-  /** Takes it on to another point. False if it is as long as a line may be, and can be taken no further. */
+  /**
+   * Takes it on to another point. False if it is as long as a line may be, and can be taken no
+   * further.
+   */
   extend: (x: number, y: number, hard: number) => boolean;
   /**
-   * Ends it, and says what it was: unless it was a rubbing that went over nothing the reader had written, which
-   * is nothing. And, if it rubbed out everybody's writing, whose it went over besides the reader's own, with the
-   * rubbing as it now stands among what each of them did.
+   * Ends it, and says what it was: unless it was a rubbing that went over nothing the reader had
+   * written, which is nothing. And, if it rubbed out everybody's writing, whose it went over
+   * besides the reader's own, with the rubbing as it now stands among what each of them did.
    */
   end: () => { page: number; op: Stroke | null; others: { id: string; op: Stroke }[] } | null;
-  /** Takes back the last thing the reader did to a page, and says what it was: or null, if there was nothing, or the page is not ready. */
+  /**
+   * Takes back the last thing the reader did to a page, and says what it was: or null, if there was
+   * nothing, or the page is not ready.
+   */
   undo: (page: number) => Stroke | null;
   /** Whether a page has room on it for more of the reader's writing. */
   room: (page: number) => boolean;
@@ -266,14 +308,18 @@ export function createInk(scale: number, host: InkHost): Ink {
   const each = scale / 1000;
   const wide = Math.round(SHEET.wide * each);
   const tall = Math.round(SHEET.long * each);
-  /** Something that is made when it is first wanted, and not before: the sheets here are large, and a book that is never written in needs few of them. */
+  /**
+   * Something that is made when it is first wanted, and not before: the sheets here are large, and
+   * a book that is never written in needs few of them.
+   */
   const once = <T>(make: () => T) => {
     let made: T | undefined;
     return () => (made ??= make());
   };
   const blank = once(() => paper(scale));
-  // The grain: graphite, more of it here and less there, as paper with a tooth takes it. It is one small piece
-  // of paper's worth, laid end to end: and it is the paper's, so it is the same for a pencil of either colour.
+  // The grain: graphite, more of it here and less there, as paper with a tooth takes it. It is one
+  // small piece of paper's worth, laid end to end: and it is the paper's, so it is the same for a
+  // pencil of either colour.
   const random = steady(907);
   const coarse = Array.from({ length: 24 * 24 }, () => random());
   const taken = Array.from({ length: 192 * 192 }, (_, i) =>
@@ -306,8 +352,8 @@ export function createInk(scale: number, host: InkHost): Ink {
       const canvas = canvasOf(wide, tall);
       return { canvas, ctx: canvas.getContext("2d")! };
     });
-  // Sheets to work on, each the size of a page: one for everybody's writing together, one for one visitor's by
-  // itself, and one for writing turned to graphite before it is laid on the paper.
+  // Sheets to work on, each the size of a page: one for everybody's writing together, one for one
+  // visitor's by itself, and one for writing turned to graphite before it is laid on the paper.
   const together = sheet();
   const alone = sheet();
   const tinted = sheet();
@@ -315,8 +361,9 @@ export function createInk(scale: number, host: InkHost): Ink {
     theirs: once(() => tinted().ctx.createPattern(grain(GRAPHITE), "repeat")!),
     mine: once(() => tinted().ctx.createPattern(grain(OWN), "repeat")!),
   };
-  // And for the page that is being written on: its writer's own writing, and what is under that, which is the
-  // paper with everybody else's on it. For one who rubs out everybody's it is everybody else's writing by itself.
+  // And for the page that is being written on: its writer's own writing, and what is under that,
+  // which is the paper with everybody else's on it. For one who rubs out everybody's it is
+  // everybody else's writing by itself.
   const own = sheet();
   const under = sheet();
 
@@ -330,7 +377,10 @@ export function createInk(scale: number, host: InkHost): Ink {
   >();
   let wanted: number[] = [];
   let clock = 0;
-  /** The page that is being written on; whether what is under its writer's writing is everybody else's by itself; and whether it is ready. */
+  /**
+   * The page that is being written on; whether what is under its writer's writing is everybody
+   * else's by itself; and whether it is ready.
+   */
   let live: { page: number; bare: boolean; ready: boolean } | null = null;
   /** The pages waiting to be drawn, and the one that is being. */
   const waiting: number[] = [];
@@ -342,10 +392,16 @@ export function createInk(scale: number, host: InkHost): Ink {
     last: [number, number];
     all: boolean;
   } | null = null;
-  /** What was said to be on a page while a line was being drawn on it: it is taken note of when the line is done. */
+  /**
+   * What was said to be on a page while a line was being drawn on it: it is taken note of when the
+   * line is done.
+   */
   const put = new Map<number, { others: Entry[]; own: Stroke[] }>();
 
-  /** Lays what is on a sheet on a page's picture as graphite, within so much of it: in the reader's own pencil, if it is `mine`. */
+  /**
+   * Lays what is on a sheet on a page's picture as graphite, within so much of it: in the reader's
+   * own pencil, if it is `mine`.
+   */
   const lay = (
     onto: CanvasRenderingContext2D,
     from: HTMLCanvasElement,
@@ -356,7 +412,8 @@ export function createInk(scale: number, host: InkHost): Ink {
     mine = false,
   ) => {
     const tint = tinted().ctx;
-    // Kept to the part that is wanted: some of what is done here would otherwise be done to the whole sheet.
+    // Kept to the part that is wanted: some of what is done here would otherwise be done to the
+    // whole sheet.
     tint.save();
     tint.beginPath();
     tint.rect(x, y, w, h);
@@ -372,7 +429,10 @@ export function createInk(scale: number, host: InkHost): Ink {
   /** What is on a page, in few enough words to tell whether it is what was there before. */
   const sign = (theirs: readonly Entry[], written: readonly Stroke[]) =>
     `${theirs.map((entry) => `${entry.id}:${entry.ops.length}:${entry.ops.at(-1)?.i ?? 0}`).join("|")}#${written.length}:${written.at(-1)?.i ?? 0}`;
-  /** Draws lines and rubbings on a sheet, in the order they are given: stopping now and then, so that it need not all be done at once. */
+  /**
+   * Draws lines and rubbings on a sheet, in the order they are given: stopping now and then, so
+   * that it need not all be done at once.
+   */
   function* write(ctx: CanvasRenderingContext2D, ops: readonly Stroke[]): Generator<void, void> {
     for (const op of ops) {
       const trail = new Trail([ctx], each, op.t, soft[op.t]);
@@ -413,7 +473,9 @@ export function createInk(scale: number, host: InkHost): Ink {
     host.page(page, null);
   };
 
-  /** Puts the page that is being written on together again from its two parts, within so much of it. */
+  /**
+   * Puts the page that is being written on together again from its two parts, within so much of it.
+   */
   const compose = (x: number, y: number, w: number, h: number) => {
     if (!live) {
       return;
@@ -430,13 +492,15 @@ export function createInk(scale: number, host: InkHost): Ink {
   };
 
   /**
-   * Draws a page from nothing: everybody else's writing first, a visitor at a time, then its reader's own. It
-   * is shown when all of it is done, and not before: a page is not seen to be written by nobody.
+   * Draws a page from nothing: everybody else's writing first, a visitor at a time, then its
+   * reader's own. It is shown when all of it is done, and not before: a page is not seen to be
+   * written by nobody.
    */
   function* draw(page: number): Generator<void, void> {
     const sheet = together().ctx;
     sheet.clearRect(0, 0, wide, tall);
-    // Those who rubbed nothing out can share a sheet: nothing of theirs takes anything of anybody's away.
+    // Those who rubbed nothing out can share a sheet: nothing of theirs takes anything of anybody's
+    // away.
     const plain = others[page]!.filter((entry) => entry.ops.every((op) => op.t === "p"));
     const rubbed = others[page]!.filter((entry) => !plain.includes(entry));
     for (const entry of plain) {
@@ -475,7 +539,10 @@ export function createInk(scale: number, host: InkHost): Ink {
       host.wrote(page, 0, 0, wide, tall);
     }
   }
-  /** Draws a page from nothing, all of it, now: whatever page was being drawn a little at a time is begun again afterwards. */
+  /**
+   * Draws a page from nothing, all of it, now: whatever page was being drawn a little at a time is
+   * begun again afterwards.
+   */
   const redraw = (page: number) => {
     const was = drawing?.page;
     drawing = null;
@@ -571,13 +638,15 @@ export function createInk(scale: number, host: InkHost): Ink {
       live = { page, bare: false, ready: false };
       rewrite(page);
       const has = drawn.get(page);
-      // A page that is still to be drawn, or to be drawn again, is ready when it has been: and it is seen to first.
+      // A page that is still to be drawn, or to be drawn again, is ready when it has been: and it
+      // is seen to first.
       if (queued(page) || (!has && !empty(page))) {
         queue(page, true);
         return false;
       }
       if (!mine[page]!.length) {
-        // The reader has written nothing here: what is under what they are about to write is the page as it is.
+        // The reader has written nothing here: what is under what they are about to write is the
+        // page as it is.
         under().ctx.drawImage(has?.picture ?? blank(), 0, 0);
         pictured(page);
         live.ready = true;
@@ -602,7 +671,8 @@ export function createInk(scale: number, host: InkHost): Ink {
           drawing = { page, steps: draw(page) };
         }
         const now = drawing;
-        // A line that is being drawn on the page has the sheets that drawing the page would want: the page waits.
+        // A line that is being drawn on the page has the sheets that drawing the page would want:
+        // the page waits.
         if (going?.page === now.page) {
           return true;
         }
@@ -621,7 +691,8 @@ export function createInk(scale: number, host: InkHost): Ink {
       if (going || !ink.ready(page) || !live) {
         return false;
       }
-      // One who rubs out everybody's writing has it by itself to rub out: which is drawn so now, once.
+      // One who rubs out everybody's writing has it by itself to rub out: which is drawn so now,
+      // once.
       if (everybody && tool === "e" && !live.bare && others[page]!.length) {
         live.bare = true;
         redraw(page);
@@ -654,7 +725,8 @@ export function createInk(scale: number, host: InkHost): Ink {
       const qx = Math.round(x * UNIT);
       const qy = Math.round(y * UNIT);
       const qh = Math.round(Math.min(1, Math.max(0, hard)) * 100);
-      // A point is kept if the pencil has gone anywhere since the last one: a fifth of a millimetre is somewhere.
+      // A point is kept if the pencil has gone anywhere since the last one: a fifth of a millimetre
+      // is somewhere.
       if (Math.hypot(qx - going.last[0], qy - going.last[1]) < UNIT / 5) {
         return true;
       }
@@ -682,9 +754,10 @@ export function createInk(scale: number, host: InkHost): Ink {
         shown(box);
       }
       going = null;
-      // A rubbing is something done to a hand's writing only if it went over some of it: an eraser that has
-      // been drawn across bare paper, or across somebody else's writing, has done nothing that need be kept.
-      // The points of a line that was drawn fast are far apart, and an eraser can go between two of them: so it is reckoned to reach further than it does.
+      // A rubbing is something done to a hand's writing only if it went over some of it: an eraser
+      // that has been drawn across bare paper, or across somebody else's writing, has done nothing
+      // that need be kept. The points of a line that was drawn fast are far apart, and an eraser
+      // can go between two of them: so it is reckoned to reach further than it does.
       const [left, top, right, bottom] = reach(op);
       const far = RUB.broad / 2 + 3;
       const path = op.t === "e" ? [...points(op)] : [];
@@ -710,7 +783,8 @@ export function createInk(scale: number, host: InkHost): Ink {
       if (kept) {
         mine[page]!.push(op);
       }
-      // Whose writing an eraser that took everybody's went over: theirs has the rubbing in it too, from now on.
+      // Whose writing an eraser that took everybody's went over: theirs has the rubbing in it too,
+      // from now on.
       const rubbed: { id: string; op: Stroke }[] = [];
       if (everybody) {
         for (const entry of others[page]!) {

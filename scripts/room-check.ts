@@ -30,22 +30,24 @@ if (shots) {
 }
 
 /**
- * What is checked is the site as it had just been built when this began, and not as it may be built again
- * meanwhile: so a copy of it is taken, and it is the copy that is served. The site as it is run at home
- * (`bun run dev`) builds into the same place whenever a file of it changes, and takes the old one away first.
+ * What is checked is the site as it had just been built when this began, and not as it may be built
+ * again meanwhile: so a copy of it is taken, and it is the copy that is served. The site as it is
+ * run at home (`bun run dev`) builds into the same place whenever a file of it changes, and takes
+ * the old one away first.
  */
 const served = await mkdtemp(join(tmpdir(), "room-check-"));
 await cp("dist", served, { recursive: true });
 process.on("exit", () => rmSync(served, { recursive: true, force: true }));
 
 /**
- * The one thing the site asks of a server is the two numbers on the note in the room (see src/tally.ts). Here
- * they are made up: what was asked is counted, and whether there is anything to answer with can be changed.
+ * The one thing the site asks of a server is the two numbers on the note in the room (see
+ * src/tally.ts). Here they are made up: what was asked is counted, and whether there is anything to
+ * answer with can be changed.
  */
 const noted = { asked: 0, told: 0, answers: true };
 /**
- * And the other: the visitors' book (see src/guestbook.ts), which here is kept where it can be looked into, and
- * is otherwise the keeper itself. Which pages were asked for is kept too.
+ * And the other: the visitors' book (see src/guestbook.ts), which here is kept where it can be
+ * looked into, and is otherwise the keeper itself. Which pages were asked for is kept too.
  */
 const bookcase = memory();
 const paged: number[] = [];
@@ -103,14 +105,19 @@ function check(name: string, ok: boolean, detail = "") {
 interface State {
   /** The page has been moved into the canvas. */
   canvas: boolean;
-  /** The camera has pulled back past the monitor, and then so far that the page is too small to use. */
+  /**
+   * The camera has pulled back past the monitor, and then so far that the page is too small to use.
+   */
   room: boolean;
   distant: boolean;
   /** Where the page is drawn: x, y, width, height. */
   site: [number, number, number, number] | null;
 }
 
-/** The room is a separate file. Blocking it leaves the page with no room to show, as on a machine that cannot build one. */
+/**
+ * The room is a separate file. Blocking it leaves the page with no room to show, as on a machine
+ * that cannot build one.
+ */
 const SCENE = "*/room/scene-*";
 
 /** How far out the camera rests after one, two and three steps. */
@@ -121,7 +128,9 @@ const ROOM = 3;
 class Page {
   errors: string[] = [];
   warnings: string[] = [];
-  /** What the browser itself has had to say about the page, as distinct from what the page has said. */
+  /**
+   * What the browser itself has had to say about the page, as distinct from what the page has said.
+   */
   notices: string[] = [];
   constructor(
     readonly browser: Browser,
@@ -147,7 +156,8 @@ class Page {
     );
     await page.browser.resize(width, height);
     await page.browser.send("Log.enable");
-    // Whatever makes a sound on a page is kept where it can be asked what it is doing, and how long it took to make.
+    // Whatever makes a sound on a page is kept where it can be asked what it is doing, and how long
+    // it took to make.
     await page.browser.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `window.__audio = []; window.AudioContext = class extends AudioContext {
       constructor(...options) { const began = performance.now(); super(...options); this.took = performance.now() - began; window.__audio.push(this); } };
@@ -161,8 +171,8 @@ class Page {
   }
 
   /**
-   * Loads a page and waits for the room: until it is built ("room"), only until the stage it is shown
-   * on has loaded ("stage"), or not at all ("nothing").
+   * Loads a page and waits for the room: until it is built ("room"), only until the stage it is
+   * shown on has loaded ("stage"), or not at all ("nothing").
    */
   async open(path: string, expect: "room" | "stage" | "nothing" = "room") {
     await this.browser.goto(origin + path);
@@ -271,7 +281,10 @@ class Page {
     return state;
   }
 
-  /** The middle of an element, as drawn: the `nth` match of a selector, or the one whose text is `text`. */
+  /**
+   * The middle of an element, as drawn: the `nth` match of a selector, or the one whose text is
+   * `text`.
+   */
   centre(selector: string, pick: number | string = 0) {
     const find =
       typeof pick === "number"
@@ -340,7 +353,10 @@ class Page {
   }
 }
 
-/** Whether the pointer, where it is, is on something in the room that can be pressed: the room says so, to show the pointer that says so. */
+/**
+ * Whether the pointer, where it is, is on something in the room that can be pressed: the room says
+ * so, to show the pointer that says so.
+ */
 const offered = (page: Page) =>
   page.eval<boolean>(`!!document.querySelector(".rm-canvas")?.classList.contains("rm-pressable")`);
 /** What the room's stage is marked with: where the camera is, and what it is doing there. */
@@ -349,9 +365,10 @@ const marked = (page: Page) =>
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * Finds something in the room that can be pressed, near where it is expected to be: with the pointer, which
- * shows where it can be. The room turns a little after the pointer, so what is found is where the thing is with
- * the pointer on it. Null if there is nothing to press within `reach` pixels.
+ * Finds something in the room that can be pressed, near where it is expected to be: with the
+ * pointer, which shows where it can be. The room turns a little after the pointer, so what is found
+ * is where the thing is with the pointer on it. Null if there is nothing to press within `reach`
+ * pixels.
  */
 async function seek(
   page: Page,
@@ -400,7 +417,10 @@ function part(image: Image, dpr: number, [x, y, w, h]: [number, number, number, 
   return { width, height, data };
 }
 
-/** One finger's worth of scrolling, as the browser makes it for itself: a run of wheel events that belong together. Down, or up if negative. */
+/**
+ * One finger's worth of scrolling, as the browser makes it for itself: a run of wheel events that
+ * belong together. Down, or up if negative.
+ */
 function swipe(page: Page, distance: number, at: [number, number] = [700, 450], speed = 900) {
   return page.browser.send("Input.synthesizeScrollGesture", {
     x: at[0],
@@ -412,9 +432,10 @@ function swipe(page: Page, distance: number, at: [number, number] = [700, 450], 
 }
 
 /**
- * A scroll thrown and let go, as a trackpad reports one: the fingers get up to `speed` pixels a second and lift
- * after 140 ms, and the trackpad goes on scrolling by itself for a second or more, slower all the time. Each
- * event is sent when it is due, whether or not the browser has answered the one before.
+ * A scroll thrown and let go, as a trackpad reports one: the fingers get up to `speed` pixels a
+ * second and lift after 140 ms, and the trackpad goes on scrolling by itself for a second or more,
+ * slower all the time. Each event is sent when it is due, whether or not the browser has answered
+ * the one before.
  */
 async function fling(page: Page, speed: number, at: [number, number] = [700, 450]) {
   const step = 1000 / 60;
@@ -470,7 +491,10 @@ async function record(page: Page, during: () => Promise<void>): Promise<Image[]>
   return frames;
 }
 
-/** How light a picture is: on average, and what share of it is nearly black and what share bright. Each from 0 to 1. */
+/**
+ * How light a picture is: on average, and what share of it is nearly black and what share bright.
+ * Each from 0 to 1.
+ */
 function exposure(image: Image) {
   let sum = 0;
   let dark = 0;
@@ -490,7 +514,9 @@ function exposure(image: Image) {
   return { mean: sum / pixels, dark: dark / pixels, bright: bright / pixels };
 }
 
-/** A page compared with itself has to be still: no scrollbar fading out, nothing under the pointer. */
+/**
+ * A page compared with itself has to be still: no scrollbar fading out, nothing under the pointer.
+ */
 async function still(page: Page) {
   await page.browser.mouse("mouseMoved", 3, 3);
   await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -530,7 +556,8 @@ try {
         `document.querySelectorAll("script[data-room]").length === 1 && !document.querySelector("canvas")`,
       ),
     );
-    // The speakers are off until someone switches them on, so the room is still, which most of what follows wants.
+    // The speakers are off until someone switches them on, so the room is still, which most of what
+    // follows wants.
     await page.eval(`localStorage.removeItem("room.speakers")`);
     check(
       "nor is the page changed for the room: nothing is marked, and a page that fits has nothing to scroll",
@@ -538,8 +565,9 @@ try {
         `document.documentElement.className === "" && document.body.className === "" && document.documentElement.scrollHeight <= innerHeight`,
       ),
     );
-    // All that a page says of the room is at its foot: a button, which every page comes with hidden, and which the
-    // room shows once it is there to be asked for. It stands last in the row of links there, with a bar between each two.
+    // All that a page says of the room is at its foot: a button, which every page comes with
+    // hidden, and which the room shows once it is there to be asked for. It stands last in the row
+    // of links there, with a bar between each two.
     const atFoot = await page.eval<{
       items: string[];
       bars: string[];
@@ -572,7 +600,8 @@ try {
     );
 
     console.log("\nHandover");
-    // A page scrolled past its top gives a little, as that wheel has just made this one do, and takes a moment to come back.
+    // A page scrolled past its top gives a little, as that wheel has just made this one do, and
+    // takes a moment to come back.
     await still(page);
     const home = await page.shot("home");
     const html = await page.eval<string>(`document.body.innerHTML`);
@@ -598,8 +627,9 @@ try {
     );
     check("and pixel-identical", diffImages(home, await page.shot()).differing === 0);
 
-    // The same by scrolling. It is checked here, before any link has been followed: the canvas draws a link that
-    // has been visited as one that has not, which is the browser keeping what it knows to itself.
+    // The same by scrolling. It is checked here, before any link has been followed: the canvas
+    // draws a link that has been visited as one that has not, which is the browser keeping what it
+    // knows to itself.
     await pause();
     const scrolledIn = await record(page, async () => {
       await page.browser.wheel(700, 450, 0.02); // into the canvas, again without visibly moving
@@ -935,10 +965,12 @@ try {
     );
 
     console.log("\nWhat is heard");
-    // None of it can be heard from here, but what makes it can be asked what it is doing, and the speakers are seen to move.
+    // None of it can be heard from here, but what makes it can be asked what it is doing, and the
+    // speakers are seen to move.
     const sounding = () => page.eval<string>(`window.__audio.map((audio) => audio.state).join()`);
     const kept = () => page.eval<string | null>(`localStorage.getItem("room.speakers")`);
-    // What is heard is two recordings, kept under these names (see src/build.tsx), and each is sent for when it is first played.
+    // What is heard is two recordings, kept under these names (see src/build.tsx), and each is sent
+    // for when it is first played.
     const recording = (name: string) =>
       page.eval<boolean>(
         `performance.getEntriesByType("resource").some((entry) => new URL(entry.name).pathname.startsWith("/audio/${name}."))`,
@@ -947,7 +979,8 @@ try {
       "the room is heard once it is in view: the rain, whatever the speakers are doing, and no music while they are off",
       (await sounding()) === "running" && (await recording("rain")) && !(await recording("music")),
     );
-    // The speakers stand at either side of the monitor. Nobody has switched them on, so the room has been still.
+    // The speakers stand at either side of the monitor. Nobody has switched them on, so the room
+    // has been still.
     const speaker: [number, number] = [1340, 800];
     const hand = () =>
       page.eval<boolean>(
@@ -1018,7 +1051,8 @@ try {
       (await kept()) === "off" && (await page.paints()) <= 1,
     );
     await page.browser.mouse("mouseMoved", 700, 20);
-    // The page has been opened afresh, so its project group is opened again: what follows looks for it as it was left.
+    // The page has been opened afresh, so its project group is opened again: what follows looks for
+    // it as it was left.
     await page.press("summary h3");
 
     console.log("\nIn the room");
@@ -1030,7 +1064,8 @@ try {
       state.room && state.distant && room[2] < monitor[2] * 0.3,
       JSON.stringify(room),
     );
-    // A shader that failed, or a light that went missing, would leave it black; a wrong exposure would wash it out.
+    // A shader that failed, or a light that went missing, would leave it black; a wrong exposure
+    // would wash it out.
     check(
       "which is lit as a room is in the evening: mostly dim, nowhere lost, with its lamps bright",
       seen.mean > 0.05 &&
@@ -1061,7 +1096,8 @@ try {
         (await page.eval<boolean[]>(`__keys`)).every(Boolean),
     );
 
-    // The ball on the floor, by the bookshelf. It is found with the pointer, which shows where it can be pressed.
+    // The ball on the floor, by the bookshelf. It is found with the pointer, which shows where it
+    // can be pressed.
     let ball: [number, number] | null = null;
     for (let y = 800; y <= 880 && !ball; y += 10) {
       for (let x = 940; x <= 1060 && !ball; x += 10) {
@@ -1080,7 +1116,8 @@ try {
     if (ball) {
       await page.browser.mouse("mouseMoved", ball[0], ball[1]);
       await page.settle();
-      // What is seen of it and of the air over it: the room is never quite still, so what changes of itself is measured first.
+      // What is seen of it and of the air over it: the room is never quite still, so what changes
+      // of itself is measured first.
       const around = async () => {
         const all = await page.shot();
         const scale = page.dpr;
@@ -1150,7 +1187,8 @@ try {
     await page.out(1);
 
     const across = await page.centre(".rm-site");
-    // A click that gets as far as anything on the computer. The press itself is the room's, and is taken by the room.
+    // A click that gets as far as anything on the computer. The press itself is the room's, and is
+    // taken by the room.
     await page.eval(
       `window.__clicks = 0; addEventListener("click", (e) => { if (!e.defaultPrevented && e.target instanceof Element && e.target.closest(".rm-desk")) __clicks++; })`,
     );
@@ -1185,7 +1223,8 @@ try {
         `document.querySelector("ul.posts a").matches(":hover") && document.elementFromPoint(${held[0]}, ${held[1]}) === document.querySelector("ul.posts a")`,
       ),
     );
-    // Closing the group shortens the page, which moves the heading, so it is found again before each click.
+    // Closing the group shortens the page, which moves the heading, so it is found again before
+    // each click.
     const toggled: boolean[] = [];
     for (let i = 0; i < 2; i++) {
       await page.press("summary h3");
@@ -1232,8 +1271,9 @@ try {
       const back = await page.settle();
       check(`${name} returns to the page from the screen`, out.canvas && !back.canvas);
     }
-    // The button at the page's foot is a step out, as a key is: from the page, and from the page on the monitor, which has it too.
-    // The page has been made longer than the window by now, and its foot is brought into view to be pressed.
+    // The button at the page's foot is a step out, as a key is: from the page, and from the page on
+    // the monitor, which has it too. The page has been made longer than the window by now, and its
+    // foot is brought into view to be pressed.
     await page.eval(
       `document.querySelector("footer [data-room-out]").scrollIntoView({ block: "center" })`,
     );
@@ -1284,8 +1324,9 @@ try {
 
     console.log("\nGestures");
     await page.open("/");
-    // To a size between the screen and the monitor, clear of both: a pinch that ends near a stop settles on it.
-    // The browser reports a pinch as wheel events whose deltas add up to -100 * ln(scale), so those are what it is held to.
+    // To a size between the screen and the monitor, clear of both: a pinch that ends near a stop
+    // settles on it. The browser reports a pinch as wheel events whose deltas add up to -100 *
+    // ln(scale), so those are what it is held to.
     await page.eval(
       `window.__pinched = 0; addEventListener("wheel", (e) => { if (e.ctrlKey) __pinched += e.deltaY; }, true)`,
     );
@@ -1298,7 +1339,8 @@ try {
     });
     state = await page.settle();
     const pinched = Math.exp(-(await page.eval<number>(`__pinched`)) / 100);
-    // The size the page is drawn at, against the size it is laid out at (which includes the window's scrollbar).
+    // The size the page is drawn at, against the size it is laid out at (which includes the
+    // window's scrollbar).
     const drawn = state.canvas
       ? await page.eval<number>(
           `(() => { const site = document.querySelector(".rm-site"); return site.getBoundingClientRect().width / site.offsetWidth; })()`,
@@ -1346,7 +1388,8 @@ try {
       `window.__wheel = []; addEventListener("wheel", (e) => __wheel.push([e.cancelable, e.defaultPrevented]))`,
     );
     const heard = () => page.eval<[boolean, boolean][]>(`__wheel.splice(0)`);
-    // What the canvas shows each time it paints: how large the page is drawn, and how far it is scrolled.
+    // What the canvas shows each time it paints: how large the page is drawn, and how far it is
+    // scrolled.
     await page.eval(`window.__drawn = []; new MutationObserver(() => { const canvas = document.querySelector("canvas.rm-canvas"); if (!canvas || canvas.__watched) return; canvas.__watched = true;
       canvas.addEventListener("paint", () => { const site = document.querySelector(".rm-site"); if (site) __drawn.push([performance.now(), site.getBoundingClientRect().width / site.offsetWidth, site.scrollTop]); }); }).observe(document.body, { childList: true })`);
     const painted = () => page.eval<[number, number, number][]>(`__drawn.splice(0)`);
@@ -1457,7 +1500,8 @@ try {
     await page.escape();
     await page.settle();
 
-    // A page longer than the window is scrolled as any page is, until it has been scrolled to its end.
+    // A page longer than the window is scrolled as any page is, until it has been scrolled to its
+    // end.
     await page.open("/cv");
     const end = await page.eval<number>(`document.documentElement.scrollHeight - innerHeight`);
     await page.eval(
@@ -1492,7 +1536,8 @@ try {
         )),
     );
     await page.shot("cv-scrolled-to-screen");
-    // There the wheel is the page's again wherever the page has somewhere to go, and the camera's at either end of it.
+    // There the wheel is the page's again wherever the page has somewhere to go, and the camera's
+    // at either end of it.
     const place = await page.centre(".rm-site");
     await pause();
     await page.browser.wheel(place[0], place[1], -120);
@@ -1583,7 +1628,8 @@ try {
       page.eval<boolean>(
         `performance.getEntriesByType("resource").some((entry) => entry.name.includes("/room/scene-"))`,
       );
-    // The room is built while nobody is scrolling, pressing or typing. Someone who is, is left alone until they pause.
+    // The room is built while nobody is scrolling, pressing or typing. Someone who is, is left
+    // alone until they pause.
     await page.open("/cv", "stage");
     const busy = Date.now();
     for (let i = 0; Date.now() - busy < 3000; i++) {
@@ -1601,7 +1647,8 @@ try {
       fetched && !hurried,
       `built ${((Date.now() - waited) / 1000).toFixed(1)} s after they stopped`,
     );
-    // Unless they ask for it. A key that asks is taken, not left to shrink the page, and is answered when the room arrives.
+    // Unless they ask for it. A key that asks is taken, not left to shrink the page, and is
+    // answered when the room arrives.
     await page.open("/cv", "stage");
     await page.eval(
       `window.__keys = []; addEventListener("keydown", (e) => __keys.push(e.defaultPrevented))`,
@@ -1659,7 +1706,8 @@ try {
     await page.browser.wheel(700, 450, 60);
     await page.browser.wheel(700, 450, 3, MOD.ctrl);
     await page.browser.frames(6);
-    // The browser was asked to zoom out, and may have: that is its business, and is put back before the page is compared.
+    // The browser was asked to zoom out, and may have: that is its business, and is put back before
+    // the page is compared.
     await page.zoomReset();
     await page.browser.frames(4);
     check(
@@ -1701,8 +1749,8 @@ try {
     await page.close();
   }
 
-  // ------------------------------------------- what there is in the room to go to
-  // Where things are is where they are in a window of this size, with the pointer on them: near enough, and the
+  // ------------------------------------------- what there is in the room to go to Where things are
+  // is where they are in a window of this size, with the pointer on them: near enough, and the
   // pointer says the rest (see `seek`).
   const things = await Page.launch(2);
   try {
@@ -1718,7 +1766,8 @@ try {
     let state = await things.out(MONITOR);
     const monitor = state.site!;
     await wait(700);
-    // The middle of the glass, which is where the page is: and the note stuck under it, a little to the right of the middle.
+    // The middle of the glass, which is where the page is: and the note stuck under it, a little to
+    // the right of the middle.
     const glass: [number, number, number, number] = [
       monitor[0] + monitor[2] * 0.2,
       monitor[1] + monitor[3] * 0.2,
@@ -1866,7 +1915,8 @@ try {
           up && !(await marked(things)).includes("rm-away") && (await things.state()).room,
         );
       }
-      // The whiteboard on the shelf over the desk is gone up to as they are: and has a chart on it, in marker.
+      // The whiteboard on the shelf over the desk is gone up to as they are: and has a chart on it,
+      // in marker.
       const board = await seek(things, [760, 127], 20);
       check(
         "the whiteboard on the shelf shows that it can be pressed",
@@ -2020,7 +2070,8 @@ try {
     );
     if (lying) {
       await things.browser.click(lying[0], lying[1]);
-      // A key pressed before the camera has got there is the game's all the same, and is owed a look at the screen.
+      // A key pressed before the camera has got there is the game's all the same, and is owed a
+      // look at the screen.
       await wait(500);
       await things.letter("n");
       await wait(4200);
@@ -2068,7 +2119,8 @@ try {
         "zooming out draws back to the whole of it",
         (await face()) === null && (await marked(things)).includes("rm-near"),
       );
-      // Its own buttons: START ends the turn, which is the one thing in a fight the cursor cannot reach.
+      // Its own buttons: START ends the turn, which is the one thing in a fight the cursor cannot
+      // reach.
       const start = await seek(things, [728, 681], 20);
       check("its buttons show that they can be pressed", start !== null, JSON.stringify(start));
       if (start) {
@@ -2109,7 +2161,8 @@ try {
           !!shown && shown.says.includes("COMBAT - turn 2"),
           shown?.says.split("\n")[1]?.slice(0, 40),
         );
-        // Escape is the game's, which leaves a fight for its menu by it: it is not the room's, to put the handheld down with.
+        // Escape is the game's, which leaves a fight for its menu by it: it is not the room's, to
+        // put the handheld down with.
         await things.escape();
         await wait(700);
         shown = await face();
@@ -2137,7 +2190,8 @@ try {
     {
       const asked = () => sent("/room/book-");
       const written = (page: number) => unkept(bookcase.pages.get(page)).entries;
-      // Where a place on the open book is in the window, with the camera over it: across it from its spine, and up it.
+      // Where a place on the open book is in the window, with the camera over it: across it from
+      // its spine, and up it.
       const overIt = seen(
         reading(1440, 900),
         1440,
@@ -2156,7 +2210,10 @@ try {
           buttons: 1,
           clickCount: 1,
         });
-      /** Draws from one place on the book to another, with whatever is in the hand: not straight, as a hand does not. */
+      /**
+       * Draws from one place on the book to another, with whatever is in the hand: not straight, as
+       * a hand does not.
+       */
       const drawn = async (
         from: readonly [number, number],
         to: readonly [number, number],
@@ -2177,12 +2234,13 @@ try {
         await things.browser.mouse("mouseReleased", b[0], b[1]);
       };
       /**
-       * How much pencil there is on the paper where the line was drawn, whatever the pencil's colour: how much
-       * darker each place there is than the paper a little way above it and below it, all told, as a share of the
-       * place. A line is darker than what is beside it, and a shadow that falls across the page is not; and a
-       * line has as much pencil in it however finely the room happens to be drawn, which it draws less finely on
-       * a machine that is busy. Whatever is in the hand is held out of the way first, further down the page,
-       * unless it is to `stay` where it is.
+       * How much pencil there is on the paper where the line was drawn, whatever the pencil's
+       * colour: how much darker each place there is than the paper a little way above it and below
+       * it, all told, as a share of the place. A line is darker than what is beside it, and a
+       * shadow that falls across the page is not; and a line has as much pencil in it however
+       * finely the room happens to be drawn, which it draws less finely on a machine that is busy.
+       * Whatever is in the hand is held out of the way first, further down the page, unless it is
+       * to `stay` where it is.
        */
       const aside = its(0.07, -0.06);
       const pencilled = async (name?: string, stay = false) => {
@@ -2302,7 +2360,10 @@ try {
         if (rubber) {
           await things.browser.click(rubber[0], rubber[1]);
           await wait(400);
-          /** What its hand has done to the page, as it is kept: its lines and its rubbings, in order. */
+          /**
+           * What its hand has done to the page, as it is kept: its lines and its rubbings, in
+           * order.
+           */
           const kinds = () =>
             written(0)[0]!
               .ops.map((op) => op.t)
@@ -2325,8 +2386,9 @@ try {
             `${said(back)} pencil; ${kinds()}`,
           );
 
-          // The other button of the mouse puts down whatever is in the hand: and then a page is not written on,
-          // until something is taken up again. No menu of the browser's comes up over the book for it.
+          // The other button of the mouse puts down whatever is in the hand: and then a page is not
+          // written on, until something is taken up again. No menu of the browser's comes up over
+          // the book for it.
           const other = (type: string, [x, y]: readonly [number, number]) =>
             things.browser.send("Input.dispatchMouseEvent", {
               type,
@@ -2375,8 +2437,8 @@ try {
             );
           }
         }
-        // The last of its pages is the one that is come to after the last leaf that turns, which does not turn
-        // itself: and is written on as the rest are.
+        // The last of its pages is the one that is come to after the last leaf that turns, which
+        // does not turn itself: and is written on as the rest are.
         const lastPage = 2 * NOTEBOOK.leaves;
         for (let leaf = 0; leaf < NOTEBOOK.leaves; leaf++) {
           await things.browser.key("ArrowRight", "ArrowRight", 39);
@@ -2410,9 +2472,10 @@ try {
 
   // ------------------------------------------------------------------- a phone
   console.log("\nOn a phone");
-  // A phone, as near as a browser on a desk can be made into one: its size, its fingers, and no way of drawing a
-  // page into a canvas, which is how it is in every browser but the newest of Chrome's kind. The page is then
-  // shown in the room the other way: as itself, tilted into place over a canvas that holds only the room.
+  // A phone, as near as a browser on a desk can be made into one: its size, its fingers, and no way
+  // of drawing a page into a canvas, which is how it is in every browser but the newest of Chrome's
+  // kind. The page is then shown in the room the other way: as itself, tilted into place over a
+  // canvas that holds only the room.
   const phone = await Page.launch(3, 390, 844, ["--disable-features=CanvasDrawElement"]);
   try {
     const [w, h] = [390, 844];
@@ -2435,7 +2498,10 @@ try {
       await wait(60);
       await touch("touchEnd", []);
     };
-    /** Two fingers, put down one after the other as fingers are, and moved: from one pair of places to another. */
+    /**
+     * Two fingers, put down one after the other as fingers are, and moved: from one pair of places
+     * to another.
+     */
     const two = async (
       from: [number, number, number, number],
       to: [number, number, number, number],
@@ -2501,7 +2567,8 @@ try {
     );
     const across = on.site!;
 
-    // The handheld, which lies where the room's own view of things has it (see `over` in flight.ts, and `lay` in stage.ts).
+    // The handheld, which lies where the room's own view of things has it (see `over` in flight.ts,
+    // and `lay` in stage.ts).
     const layout = solveLayout(w, h, 3, 0);
     const lying = project(
       seen(
@@ -2571,7 +2638,8 @@ try {
       on.marks.join(" "),
     );
 
-    // The visitors' book: which in a window this narrow is too small to write in from over the whole of it.
+    // The visitors' book: which in a window this narrow is too small to write in from over the
+    // whole of it.
     {
       const shut = project(
         seen(
@@ -2608,7 +2676,8 @@ try {
         on.marks.includes("rm-away") && on.marks.includes("rm-near"),
         `tapped at ${shut.map(Math.round)}: ${on.marks.join(" ")}`,
       );
-      // A finger drawn across a page from up here writes nothing: it is a press on the page, and goes nearer.
+      // A finger drawn across a page from up here writes nothing: it is a press on the page, and
+      // goes nearer.
       const far = project(from(1), NOTEBOOK.wide * 0.5, 0.02);
       await tap(far[0], far[1]);
       await wait(1800);
@@ -2629,13 +2698,14 @@ try {
         lines() === before + 1,
         `${before} lines kept before, ${lines()} after`,
       );
-      // The inside of the cover has a word on it to whoever opens the book, and what they should know before they
-      // write in it: which is small from over the whole book, and is gone nearer as a page is. How much of the
-      // picture is brown card says how near it is.
+      // The inside of the cover has a word on it to whoever opens the book, and what they should
+      // know before they write in it: which is small from over the whole book, and is gone nearer
+      // as a page is. How much of the picture is brown card says how near it is.
       const card = async (name?: string) => {
         const { data, width, height } = await phone.shot(name);
         let brown = 0;
-        // Brown card is a good deal redder than it is blue: more so than the desk is, in its lamp's light.
+        // Brown card is a good deal redder than it is blue: more so than the desk is, in its lamp's
+        // light.
         for (let i = 0; i < data.length; i += 4) {
           if (data[i]! > 150 && data[i]! - data[i + 2]! > 95) {
             brown++;
@@ -2672,7 +2742,8 @@ try {
       );
     }
 
-    // From across the room a tap on the monitor walks up to it; and fingers spread come back to the page.
+    // From across the room a tap on the monitor walks up to it; and fingers spread come back to the
+    // page.
     await tap(on.site![0]! + on.site![2]! / 2, on.site![1]! + on.site![3]! / 2);
     await wait(2200);
     on = await stage();
@@ -2769,9 +2840,9 @@ try {
 
   // ------------------------------------------------- a browser that has not been pressed
   console.log("\nBefore anything has been pressed");
-  // A browser lets a page make no sound until its visitor has pressed a key or a button on it. One without a window
-  // does not insist on that, so this one is told to, as the ones people use do; and nothing that is asked of the
-  // page here counts as a press.
+  // A browser lets a page make no sound until its visitor has pressed a key or a button on it. One
+  // without a window does not insist on that, so this one is told to, as the ones people use do;
+  // and nothing that is asked of the page here counts as a press.
   const untouched = await Page.launch(2, 1440, 900, [
     "--autoplay-policy=document-user-activation-required",
   ]);
@@ -2792,7 +2863,8 @@ try {
     const out = await untouched.settle();
     await new Promise((resolve) => setTimeout(resolve, 600));
     const silent = await sound();
-    // The click of the speakers' switch is another matter: it is sent for at once, to be there for the first press.
+    // The click of the speakers' switch is another matter: it is sent for at once, to be there for
+    // the first press.
     check(
       "scrolled into before anything has been pressed, the room keeps quiet: it asks the browser for nothing to play, and is told off for nothing",
       out.canvas &&
@@ -2811,8 +2883,8 @@ try {
       loud.pressed && loud.made.join() === "running" && loud.sent && complaints().length === 0,
       `${JSON.stringify(loud.made)} ${complaints().join(" | ")}`,
     );
-    // The browser was told to get ready for this when the room was built. One that had not been keeps the page
-    // waiting for four frames or more, the first time it is asked.
+    // The browser was told to get ready for this when the room was built. One that had not been
+    // keeps the page waiting for four frames or more, the first time it is asked.
     check(
       "which keeps nothing waiting, the browser having been told to be ready",
       loud.took.length === 1 && loud.took[0]! < 25,

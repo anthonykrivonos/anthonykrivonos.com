@@ -1,4 +1,6 @@
-/** Mines, the game. The rules are in `minefield.ts`; this is the board, the counters and the face. */
+/**
+ * Mines, the game. The rules are in `minefield.ts`; this is the board, the counters and the face.
+ */
 import { icon, type IconName } from "../icons.ts";
 import { el } from "./dom.ts";
 import { message } from "./dialogs.ts";
@@ -8,7 +10,10 @@ import type { Os } from "./os.ts";
 const LEVELS = { Beginner: [9, 9, 10], Intermediate: [16, 16, 40], Expert: [30, 16, 99] } as const;
 type Level = keyof typeof LEVELS;
 
-/** The seven bars of a counter's digit, as rectangles on a 13 by 23 grid, and which of them each character lights. */
+/**
+ * The seven bars of a counter's digit, as rectangles on a 13 by 23 grid, and which of them each
+ * character lights.
+ */
 const BARS: Record<string, string> = {
   a: "M3 1h7v2H3z",
   b: "M10 3h2v8h-2z",

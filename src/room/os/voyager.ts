@@ -13,7 +13,10 @@ export interface Voyager {
   frame: Frame;
   /** Brings the chrome up to date with the page: its address, and which buttons can be pressed. */
   refresh: () => void;
-  /** Shows an address: a page of this site in the window, anything else in a new tab if the visitor agrees. */
+  /**
+   * Shows an address: a page of this site in the window, anything else in a new tab if the visitor
+   * agrees.
+   */
   open: (address: string) => void;
   /** Puts the address bar back to the page's address if it was being edited. True if it was. */
   revert: () => boolean;
@@ -55,7 +58,8 @@ export function voyager(os: Os): Voyager {
       closed = true;
       windows.minimise(frame);
     },
-    // Its maximise button means something else here: it zooms in until the page fills the viewport. The stage sees to that.
+    // Its maximise button means something else here: it zooms in until the page fills the viewport.
+    // The stage sees to that.
     maximise() {},
   };
 
@@ -91,7 +95,8 @@ export function voyager(os: Os): Voyager {
     windows.focus(frame);
     let url: URL;
     try {
-      // A scheme is taken as it is. A bare word, or anything starting with a slash, is a path here. Otherwise it is a host.
+      // A scheme is taken as it is. A bare word, or anything starting with a slash, is a path here.
+      // Otherwise it is a host.
       url = /^[a-z][a-z0-9+.-]*:/i.test(text)
         ? new URL(text)
         : text.startsWith("/") || !/^[^/\s]+\.[a-z]{2,}(?:[/:?#]|$)/i.test(text)
@@ -113,7 +118,10 @@ export function voyager(os: Os): Voyager {
     address.blur();
   }
 
-  /** Finds the next place the page says `text`, selects it and scrolls it into view. False when there is none. */
+  /**
+   * Finds the next place the page says `text`, selects it and scrolls it into view. False when
+   * there is none.
+   */
   function findNext(text: string): boolean {
     const needle = text.toLowerCase();
     const selection = getSelection();

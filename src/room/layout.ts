@@ -45,7 +45,10 @@ export interface DeskLayout {
   scrollbar: number;
   /** Outer edge of the monitor housing, in desktop pixels. */
   monitor: Rect;
-  /** Zoom level (see `viewAt`) at which the screen fills the viewport: where the computer is comfortable to use. */
+  /**
+   * Zoom level (see `viewAt`) at which the screen fills the viewport: where the computer is
+   * comfortable to use.
+   */
   screen: number;
   /** Zoom level at which the whole monitor fits the viewport. */
   far: number;

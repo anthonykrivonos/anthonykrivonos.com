@@ -10,7 +10,10 @@
  */
 import type { Button } from "./host.ts";
 
-/** A stretch of a line that is all of one kind: where it begins, what it says, and how it is to be drawn. `colour` is one of a terminal's 256, or null for its own. */
+/**
+ * A stretch of a line that is all of one kind: where it begins, what it says, and how it is to be
+ * drawn. `colour` is one of a terminal's 256, or null for its own.
+ */
 export interface Run {
   col: number;
   text: string;
@@ -23,10 +26,11 @@ export interface Run {
 const MARK = /\x1b\[([0-9;?]*)([A-Za-z])/g;
 
 /**
- * Reads a frame as the game prints it: a row of runs for each of its lines. What a terminal would do with the
- * marks in it is done here: a mark of 0 puts everything back as it was, 1 is bold, 2 is dim, 7 is the colours the
- * other way round, and 38;5;n is the nth of the 256 colours. Marks that move the cursor or clear to the end of a
- * line are for a terminal that keeps what was there before, and mean nothing to one that is given every frame whole.
+ * Reads a frame as the game prints it: a row of runs for each of its lines. What a terminal would
+ * do with the marks in it is done here: a mark of 0 puts everything back as it was, 1 is bold, 2 is
+ * dim, 7 is the colours the other way round, and 38;5;n is the nth of the 256 colours. Marks that
+ * move the cursor or clear to the end of a line are for a terminal that keeps what was there
+ * before, and mean nothing to one that is given every frame whole.
  */
 export function read(frame: string): Run[][] {
   return frame.split("\r\n").map((line) => {
@@ -91,7 +95,10 @@ export const plain = (frame: string) =>
     .map((line) => line.replace(MARK, ""))
     .join("\n");
 
-/** The sixteen colours terminals began with, as xterm has them; the levels of the six-by-six-by-six cube that follows; and after it twenty-four greys. */
+/**
+ * The sixteen colours terminals began with, as xterm has them; the levels of the six-by-six-by-six
+ * cube that follows; and after it twenty-four greys.
+ */
 const FIRST = [
   0x000000, 0xcd0000, 0x00cd00, 0xcdcd00, 0x0000ee, 0xcd00cd, 0x00cdcd, 0xe5e5e5, 0x7f7f7f,
   0xff0000, 0x00ff00, 0xffff00, 0x5c5cff, 0xff00ff, 0x00ffff, 0xffffff,
@@ -138,9 +145,10 @@ export interface Struck {
 }
 
 /**
- * The bytes a terminal would send the game for a key, or null if it would send none the game could use. A key
- * pressed with Control, Alt or the Command key is the browser's, or the machine's, and is left to it: which is
- * also why Control and C, that would quit the game from a terminal, does nothing to it here.
+ * The bytes a terminal would send the game for a key, or null if it would send none the game could
+ * use. A key pressed with Control, Alt or the Command key is the browser's, or the machine's, and
+ * is left to it: which is also why Control and C, that would quit the game from a terminal, does
+ * nothing to it here.
  */
 export function bytesFor({ key, shiftKey, ctrlKey, metaKey, altKey }: Struck): Uint8Array | null {
   if (ctrlKey || metaKey || altKey) {
@@ -161,10 +169,10 @@ export function bytesFor({ key, shiftKey, ctrlKey, metaKey, altKey }: Struck): U
 }
 
 /**
- * What each of the handheld's own buttons says to the game, as the key that does the same: its cross moves the
- * cursor, as the arrow keys do; A takes whatever the cursor is on, B puts the cursor away or closes what is open;
- * START ends the turn, which is the one thing in a fight that the cursor cannot reach; and SELECT reads whatever
- * the cursor is on, in full.
+ * What each of the handheld's own buttons says to the game, as the key that does the same: its
+ * cross moves the cursor, as the arrow keys do; A takes whatever the cursor is on, B puts the
+ * cursor away or closes what is open; START ends the turn, which is the one thing in a fight that
+ * the cursor cannot reach; and SELECT reads whatever the cursor is on, in full.
  */
 export const BUTTONS: Record<Button, Struck> = {
   up: { key: "ArrowUp" },
@@ -177,7 +185,10 @@ export const BUTTONS: Record<Button, Struck> = {
   select: { key: "i" },
 };
 
-/** The button that does what a key does, if one does: so that it can be seen to go down when the key is pressed. */
+/**
+ * The button that does what a key does, if one does: so that it can be seen to go down when the key
+ * is pressed.
+ */
 export function buttonFor(struck: Struck): Button | null {
   if (struck.ctrlKey || struck.metaKey || struck.altKey) {
     return null;
@@ -193,9 +204,10 @@ export function buttonFor(struck: Struck): Button | null {
 /** The fewest columns and rows the game will print in. */
 export const LEAST = { cols: 80, rows: 36 } as const;
 /**
- * The sizes it is given to print in, the largest first. Its screen is ten wide to nine tall, and a letter in a
- * terminal is twice as tall as it is wide: so each has nine rows to every twenty columns, as near as can be. At
- * 120 columns and more the game draws its creatures and gives its cards their shape; under that it is terser.
+ * The sizes it is given to print in, the largest first. Its screen is ten wide to nine tall, and a
+ * letter in a terminal is twice as tall as it is wide: so each has nine rows to every twenty
+ * columns, as near as can be. At 120 columns and more the game draws its creatures and gives its
+ * cards their shape; under that it is terser.
  */
 const SIZES: readonly { cols: number; rows: number }[] = [
   { cols: 132, rows: 59 },
@@ -203,22 +215,27 @@ const SIZES: readonly { cols: number; rows: number }[] = [
   { cols: 100, rows: 45 },
   LEAST,
 ];
-/** The narrowest a letter is made, in CSS pixels, for the sake of more of them: narrower than this is hard to read. */
+/**
+ * The narrowest a letter is made, in CSS pixels, for the sake of more of them: narrower than this
+ * is hard to read.
+ */
 const LEGIBLE = 7.5;
 
 /**
- * How many columns and rows the game is given, for a screen that will be seen `wide` CSS pixels across: the most
- * that leave its letters wide enough to read, and never fewer than the game needs, however small that makes them.
+ * How many columns and rows the game is given, for a screen that will be seen `wide` CSS pixels
+ * across: the most that leave its letters wide enough to read, and never fewer than the game needs,
+ * however small that makes them.
  */
 export function gridFor(wide: number): { cols: number; rows: number } {
   return SIZES.find(({ cols }) => wide / cols >= LEGIBLE) ?? LEAST;
 }
 
 /**
- * How large the picture on the screen is made, in the screen's own pixels, for a screen seen `wide` CSS pixels
- * across on a display with `dpr` of its pixels to each: its columns and rows, the whole number of pixels each
- * letter is wide, which makes it twice that tall, and the size of the whole, which is ten wide to nine tall.
- * It is never wider than it was asked to be, and is as much narrower as makes every letter the same width.
+ * How large the picture on the screen is made, in the screen's own pixels, for a screen seen `wide`
+ * CSS pixels across on a display with `dpr` of its pixels to each: its columns and rows, the whole
+ * number of pixels each letter is wide, which makes it twice that tall, and the size of the whole,
+ * which is ten wide to nine tall. It is never wider than it was asked to be, and is as much
+ * narrower as makes every letter the same width.
  */
 export function fitted(
   wide: number,

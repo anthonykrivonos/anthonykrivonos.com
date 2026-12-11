@@ -51,7 +51,10 @@ export class Minefield {
     return found;
   }
 
-  /** Lays the mines once the first cell is chosen, so that it and the cells around it are always clear. */
+  /**
+   * Lays the mines once the first cell is chosen, so that it and the cells around it are always
+   * clear.
+   */
   private lay(first: number) {
     const clear = new Set([first, ...this.neighbours(first)]);
     const free = this.cells.map((_, index) => index).filter((index) => !clear.has(index));

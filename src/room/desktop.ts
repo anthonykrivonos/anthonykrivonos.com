@@ -20,7 +20,10 @@ const shortcut = (open: string, name: IconName, label: string) =>
 const menu = (label: string) =>
   `<span data-menu="${label.toLowerCase()}"><u>${label[0]}</u>${label.slice(1)}</span>`;
 
-/** The three buttons at the right of a title bar. `maximise` is the action its middle button performs. */
+/**
+ * The three buttons at the right of a title bar. `maximise` is the action its middle button
+ * performs.
+ */
 export const titleButtons = (maximise = "max") => `
 <div class="rm-title-buttons">
   <div class="rm-title-button rm-raised" data-win="min" role="button" aria-label="Minimise">${GLYPHS.minimise}</div>
@@ -84,7 +87,10 @@ export class Desktop {
   private readonly clock: HTMLElement;
   private timer = 0;
 
-  /** `ownScrollbar` gives the browser window a scrollbar beside the page, for where the visitor's own take no room. */
+  /**
+   * `ownScrollbar` gives the browser window a scrollbar beside the page, for where the visitor's
+   * own take no room.
+   */
   constructor(ownScrollbar: boolean) {
     this.root.className = "rm-desk";
     this.root.setAttribute("drawable", "");
@@ -96,7 +102,8 @@ export class Desktop {
     this.window = find(".rm-window");
     this.address = find<HTMLInputElement>(".rm-address-url");
     this.clock = find(".rm-clock");
-    // Where the visitor's scrollbars do take room, the page keeps the one it has, at the width it has.
+    // Where the visitor's scrollbars do take room, the page keeps the one it has, at the width it
+    // has.
     for (const name of ["rm-own-scrollbar", "rm-bars"]) {
       this.site.classList.toggle(name, ownScrollbar);
     }
@@ -105,7 +112,10 @@ export class Desktop {
     this.address.readOnly = true;
   }
 
-  /** Called when the browser window asks to fill the screen: its maximise button, or a double-click on its title bar. */
+  /**
+   * Called when the browser window asks to fill the screen: its maximise button, or a double-click
+   * on its title bar.
+   */
   onMaximise(handler: () => void) {
     this.window.addEventListener("click", (event) => {
       if ((event.target as Element).closest('[data-win="page"]')) {
@@ -130,7 +140,8 @@ export class Desktop {
       width: px(layout.window.w),
       height: px(layout.window.h),
     });
-    // The scrollbar is outside the page's own width, so the page is laid out exactly as it is in the viewport.
+    // The scrollbar is outside the page's own width, so the page is laid out exactly as it is in
+    // the viewport.
     this.site.style.width = px(layout.site.w + layout.scrollbar);
     this.site.style.height = px(layout.site.h);
   }

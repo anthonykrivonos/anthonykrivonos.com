@@ -14,8 +14,9 @@ export const GOES_OUT = 0.55;
 export const COMES_ON = 1.15;
 
 /**
- * The picture at a moment of that: how wide and how tall it is, as shares of its full size, about its middle;
- * how bright, 1 being as it is when it is on; and how far its light has run together into white, from 0 to 1.
+ * The picture at a moment of that: how wide and how tall it is, as shares of its full size, about
+ * its middle; how bright, 1 being as it is when it is on; and how far its light has run together
+ * into white, from 0 to 1.
  */
 export interface Tube {
   wide: number;
@@ -33,13 +34,15 @@ const ease = (t: number) => {
   const c = clamp(t);
   return c * c * (3 - 2 * c);
 };
-/** The thinnest the line is, and the smallest the spot, as shares of the picture: enough to be seen. */
+/**
+ * The thinnest the line is, and the smallest the spot, as shares of the picture: enough to be seen.
+ */
 const LINE = 0.006;
 const SPOT = 0.012;
 
 /**
- * The picture `power` of the way from off, which is 0, to on, which is 1: on its way out, or, if it is `waking`,
- * on its way back.
+ * The picture `power` of the way from off, which is 0, to on, which is 1: on its way out, or, if it
+ * is `waking`, on its way back.
  */
 export function tube(power: number, waking: boolean): Tube {
   const on = clamp(power);
@@ -50,12 +53,14 @@ export function tube(power: number, waking: boolean): Tube {
     return OUT;
   }
   if (waking) {
-    // Nothing while it warms; then the picture, dim and a twentieth too large, coming to its size and its brightness.
+    // Nothing while it warms; then the picture, dim and a twentieth too large, coming to its size
+    // and its brightness.
     const up = ease((on - 0.12) / 0.88);
     const large = 1 + 0.045 * (1 - ease((on - 0.12) / 0.6));
     return { wide: large, tall: large, bright: up ** 1.7, hot: 0 };
   }
-  // Going out: down to a line in the first third of it, in to a spot in the next, and the spot dying after that.
+  // Going out: down to a line in the first third of it, in to a spot in the next, and the spot
+  // dying after that.
   const gone = 1 - on;
   const flat = ease(gone / 0.3);
   const drawn = ease((gone - 0.3) / 0.35);
@@ -69,6 +74,9 @@ export function tube(power: number, waking: boolean): Tube {
   };
 }
 
-/** How much light a picture so drawn throws into the room, 1 being what it throws when it is on: less as there is less of it. */
+/**
+ * How much light a picture so drawn throws into the room, 1 being what it throws when it is on:
+ * less as there is less of it.
+ */
 export const thrown = ({ wide, tall, bright }: Tube) =>
   Math.min(1, bright) * Math.min(1, wide) * Math.min(1, tall);

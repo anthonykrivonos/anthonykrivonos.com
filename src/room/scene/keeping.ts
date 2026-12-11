@@ -11,35 +11,52 @@
  * for a long while, and for longer each time that happens.
  */
 
-/** A frame that takes longer than this, in milliseconds, has missed its turn on a screen that shows sixty a second. */
+/**
+ * A frame that takes longer than this, in milliseconds, has missed its turn on a screen that shows
+ * sixty a second.
+ */
 const SLOW_FRAME = 24;
-/** And one that takes this many times as long as the browser leaves between frames has missed its turn anywhere. */
+/**
+ * And one that takes this many times as long as the browser leaves between frames has missed its
+ * turn anywhere.
+ */
 const LATE = 1.45;
-/** A wait longer than this, in milliseconds, was not a frame at all: the room was not being drawn. */
+/**
+ * A wait longer than this, in milliseconds, was not a frame at all: the room was not being drawn.
+ */
 const PAUSE = 1000;
 /**
- * Frames are judged so many at a time: or as many as were drawn in so many milliseconds, if that is fewer, but
- * never fewer than a handful. A machine that is drawing five frames a second is not kept waiting for forty.
+ * Frames are judged so many at a time: or as many as were drawn in so many milliseconds, if that is
+ * fewer, but never fewer than a handful. A machine that is drawing five frames a second is not kept
+ * waiting for forty.
  */
 const LOT = 40;
 const WAITED = 1500;
 const HANDFUL = 6;
 /**
- * It is failing if more than this share of a lot were slow, which is as many as make a room stutter: and failing
- * badly, and gives up two steps at once, if a frame took it twice as long as a slow one does. It can afford to
- * give up a step too readily, since the step is given back if it was not needed.
+ * It is failing if more than this share of a lot were slow, which is as many as make a room
+ * stutter: and failing badly, and gives up two steps at once, if a frame took it twice as long as a
+ * slow one does. It can afford to give up a step too readily, since the step is given back if it
+ * was not needed.
  */
 const FAILING = 0.3;
-/** It has something to spare if no more than one frame of a lot was slow, for this many lots running. */
+/**
+ * It has something to spare if no more than one frame of a lot was slow, for this many lots
+ * running.
+ */
 const SPARE = 1;
 const STEADY_FOR = 15;
 /**
- * A step that has been given back is on trial for this many lots, and is taken away again if more than this
- * share of one of them is slow: fewer than would be failing, since before it was given back there were none.
+ * A step that has been given back is on trial for this many lots, and is taken away again if more
+ * than this share of one of them is slow: fewer than would be failing, since before it was given
+ * back there were none.
  */
 const TRIAL = 6;
 const DOUBTED = 0.2;
-/** A step that did not stand its trial is not offered again for this many seconds: and for this many times as long, each time it happens again. */
+/**
+ * A step that did not stand its trial is not offered again for this many seconds: and for this many
+ * times as long, each time it happens again.
+ */
 const RUED = 300;
 const LONGER = 4;
 
@@ -53,12 +70,18 @@ export class Keeping {
   private steady = 0;
   private last = -Infinity;
   private leisure = false;
-  /** How many lots of its trial a step that was given back has left; and of each step, when it may next be offered, and how long it is next put off for. */
+  /**
+   * How many lots of its trial a step that was given back has left; and of each step, when it may
+   * next be offered, and how long it is next put off for.
+   */
   private proving = 0;
   private barred: number[];
   private readonly rued: number[];
 
-  /** There are `steps` steps. `best` is the least that is ever given up: where it starts, and the most it is ever given back. */
+  /**
+   * There are `steps` steps. `best` is the least that is ever given up: where it starts, and the
+   * most it is ever given back.
+   */
   constructor(
     private readonly steps: number,
     private readonly best = 0,
@@ -69,9 +92,10 @@ export class Keeping {
   }
 
   /**
-   * Says how long the browser leaves between frames when nothing holds it up, in milliseconds. Most draw sixty
-   * a second or more; but one that is saving a battery may draw thirty whatever it is given to draw, and a
-   * frame that takes it a thirtieth of a second is then no sign of a machine that cannot keep up.
+   * Says how long the browser leaves between frames when nothing holds it up, in milliseconds. Most
+   * draw sixty a second or more; but one that is saving a battery may draw thirty whatever it is
+   * given to draw, and a frame that takes it a thirtieth of a second is then no sign of a machine
+   * that cannot keep up.
    */
   cadence(interval: number) {
     this.slowAt =
@@ -79,16 +103,18 @@ export class Keeping {
   }
 
   /**
-   * Takes note that a frame has been drawn, at `time` in seconds. `paced` says that frames are being drawn less
-   * often than they could be, because nothing needs more: how long they take then says nothing of the machine.
-   * Returns true if the step has changed, and the room is to be drawn differently from now on.
+   * Takes note that a frame has been drawn, at `time` in seconds. `paced` says that frames are
+   * being drawn less often than they could be, because nothing needs more: how long they take then
+   * says nothing of the machine. Returns true if the step has changed, and the room is to be drawn
+   * differently from now on.
    */
   frame(time: number, paced = false): boolean {
     const took = (time - this.last) * 1000;
     const idle = paced || this.leisure;
     this.last = time;
     this.leisure = paced;
-    // A pause is not counted; nor is a frame drawn at leisure, nor the first after one, which was waited for as long.
+    // A pause is not counted; nor is a frame drawn at leisure, nor the first after one, which was
+    // waited for as long.
     if (!(took <= PAUSE) || idle) {
       return false;
     }

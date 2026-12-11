@@ -199,7 +199,8 @@ describe("homepage Markdown sections", () => {
     expect(footer).not.toContain('class="footer-cta"');
     // The bars between the links are the stylesheet's, and no part of the links or of the markup.
     expect(footer).not.toContain("|");
-    // After the links comes the one sign of the zoom-out room: a button, hidden until the room shows it.
+    // After the links comes the one sign of the zoom-out room: a button, hidden until the room
+    // shows it.
     expect(
       footer.endsWith(
         '<button type="button" data-room-out="" hidden=""><span>Scroll Down</span> <span aria-hidden="true">↓</span></button>',

@@ -118,9 +118,9 @@ export function planRaster(view: View, options: RasterOptions, current: Raster |
   const pw = Math.min(desk.w, x1 + pad) - px0;
   const ph = Math.min(desk.h, y1 + pad) - py0;
   let scale = options.zoomingIn ? Math.min(dpr, need * 1.3) : need;
-  // Within a hair of the page's own size, draw at exactly that size. Anything else is drawn from a rectangle that
-  // does not fall on whole pixels, and the browser may then come out a texel wide or narrow: enough, with the
-  // page barely moving, to show as a shiver in the text.
+  // Within a hair of the page's own size, draw at exactly that size. Anything else is drawn from a
+  // rectangle that does not fall on whole pixels, and the browser may then come out a texel wide or
+  // narrow: enough, with the page barely moving, to show as a shiver in the text.
   if (need > dpr * 0.98) {
     scale = dpr;
   }
@@ -160,7 +160,8 @@ export function planWhole(
   current: Raster | null,
 ): Raster {
   const { desk, dpr } = options;
-  // Seen at no size at all, or at none that can be said, it is still drawn at some: a texture has to have a size.
+  // Seen at no size at all, or at none that can be said, it is still drawn at some: a texture has
+  // to have a size.
   const need = Math.min(dpr, Math.max(1e-3, magnification || 0) * dpr);
   if (
     current &&

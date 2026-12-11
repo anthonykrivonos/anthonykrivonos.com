@@ -91,7 +91,10 @@ const HOUR = 3600000;
 /** Where what the visitor chose is kept from one visit to the next. */
 const KEPT = "room.sky";
 
-/** Which way each planet's north pole points, as its place on the equator of 2000, in degrees: which is how its belts and its rings lie. */
+/**
+ * Which way each planet's north pole points, as its place on the equator of 2000, in degrees: which
+ * is how its belts and its rings lie.
+ */
 const POLES: Record<Planet | "sun", [number, number]> = {
   sun: [286.13, 63.87],
   mercury: [281.01, 61.41],
@@ -137,17 +140,26 @@ class Observatory implements Sky {
   private readonly hud: Hud;
   private readonly heavens: Heavens;
   private readonly called = new Map<number, Named>();
-  /** The stars that have names of their own, brightest first; and where each star is on the equator of 2000. */
+  /**
+   * The stars that have names of their own, brightest first; and where each star is on the equator
+   * of 2000.
+   */
   private readonly namedStars: number[] = [];
   private readonly starAt: Float32Array;
 
   /** Where the sky is seen from. */
   private town!: Town;
   private place!: Place;
-  /** The hour in the sky: what it was at a moment of the page's clock, and how fast it goes from there. A rate of 1 that began at the real hour is the real hour. */
+  /**
+   * The hour in the sky: what it was at a moment of the page's clock, and how fast it goes from
+   * there. A rate of 1 that began at the real hour is the real hour.
+   */
   private clock = { base: Date.now(), since: performance.now(), rate: 1, live: true };
   private night = { from: 0, to: 0, sets: NaN, rises: NaN, drawn: "" };
-  /** Where the telescope is turned, how it is still turning of itself, and where it is being turned to. */
+  /**
+   * Where the telescope is turned, how it is still turning of itself, and where it is being turned
+   * to.
+   */
   private aim = { bearing: Math.PI, height: 35 * RAD };
   private spin = { bearing: 0, height: 0 };
   private slew: {
@@ -161,7 +173,10 @@ class Observatory implements Sky {
   } | null = null;
   private field = FIRST;
   private fieldTo = FIRST;
-  /** The shutter: how open it is, which way it is going, and who is waiting for it to shut. And how used to the dark the eye is. */
+  /**
+   * The shutter: how open it is, which way it is going, and who is waiting for it to shut. And how
+   * used to the dark the eye is.
+   */
   private iris = 0;
   private opening = 0;
   private shut: (() => void) | null = null;
@@ -266,7 +281,8 @@ class Observatory implements Sky {
     for (const what of Object.keys(this.drawn) as Drawn[]) {
       this.hud.drawn(what, this.drawn[what]);
     }
-    // The sky is put over the town the visitor chose before, or over the chief town of their time zone.
+    // The sky is put over the town the visitor chose before, or over the chief town of their time
+    // zone.
     let zone = saved.zone;
     try {
       zone ??= Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -357,11 +373,13 @@ class Observatory implements Sky {
     return height(apply(overhead(this.place, d), this.heavens.sun(d).at));
   }
   /**
-   * Finds the night an hour belongs to: from the sunset before the middle of it to the sunrise after, with a
-   * little of the day at each end; or the whole day round, where the Sun does not set, or does not rise.
+   * Finds the night an hour belongs to: from the sunset before the middle of it to the sunrise
+   * after, with a little of the day at each end; or the whole day round, where the Sun does not
+   * set, or does not rise.
    */
   private nightOf(hour: number) {
-    // The middle of the night is when the Sun is under the place: the nearest such moment, or the next if it is day now.
+    // The middle of the night is when the Sun is under the place: the nearest such moment, or the
+    // next if it is day now.
     const d = days(hour);
     const sun = this.heavens.sun(d).at;
     const turned = sidereal(d) + this.place.longitude;
@@ -407,9 +425,10 @@ class Observatory implements Sky {
   }
 
   /**
-   * The hour the sky is first shown at: now, if it is dark; and if it is not, the coming night, once it is. An
-   * hour can be asked for instead, written as `2026-12-10T03:00:00Z` under `room.sky.at` where the page keeps
-   * things: which is how the sky is checked against what is known of it.
+   * The hour the sky is first shown at: now, if it is dark; and if it is not, the coming night,
+   * once it is. An hour can be asked for instead, written as `2026-12-10T03:00:00Z` under
+   * `room.sky.at` where the page keeps things: which is how the sky is checked against what is
+   * known of it.
    */
   private firstHour() {
     let asked = NaN;
@@ -428,7 +447,10 @@ class Observatory implements Sky {
       this.tonight();
     }
   }
-  /** Goes to the coming night, at the hour it is first properly dark: or stays with the present, where no night is coming. */
+  /**
+   * Goes to the coming night, at the hour it is first properly dark: or stays with the present,
+   * where no night is coming.
+   */
   private tonight() {
     this.nightOf(Date.now());
     let dark = this.night.from;
@@ -444,7 +466,9 @@ class Observatory implements Sky {
 
   // ------------------------------------------------------------------ where things are
 
-  /** Which way a thing lies in the sky of the place, as the air shows it. Null if it cannot be said. */
+  /**
+   * Which way a thing lies in the sky of the place, as the air shows it. Null if it cannot be said.
+   */
   private whereIs(thing: Thing): Vec3 | null {
     let local: Vec3;
     if (thing.kind === "wanderer") {
@@ -469,7 +493,10 @@ class Observatory implements Sky {
     const high = height(local);
     return aloft(bearing(local), high + (high > -1.5 * RAD ? lifted(high) : 0));
   }
-  /** Where a direction in the sky of the place falls in the window, in CSS pixels; and how far from the middle of the field, in its radii. */
+  /**
+   * Where a direction in the sky of the place falls in the window, in CSS pixels; and how far from
+   * the middle of the field, in its radii.
+   */
   private onWindow(local: Vec3): { x: number; y: number; out: number } | null {
     const flat = laid(apply(this.now.toView, local), this.field);
     return (
@@ -490,7 +517,10 @@ class Observatory implements Sky {
   private get forward(): Vec3 {
     return aloft(this.aim.bearing, this.aim.height);
   }
-  /** The turning from the sky of the place to the telescope's view: its right, its up, and behind it. */
+  /**
+   * The turning from the sky of the place to the telescope's view: its right, its up, and behind
+   * it.
+   */
   private turning(): Mat3 {
     const f = this.forward;
     const r = unit(cross(f, [0, 1, 0]));
@@ -520,7 +550,8 @@ class Observatory implements Sky {
     return [(dx / long) * size, (dy / long) * size, -along];
   }
 
-  // ------------------------------------------------------------------ choosing, and turning to what is chosen
+  // ------------------------------------------------------------------ choosing, and turning to
+  // what is chosen
 
   private nameOf(thing: Thing): string {
     if (thing.kind === "wanderer") {
@@ -554,7 +585,10 @@ class Observatory implements Sky {
       this.wantFace();
     }
   }
-  /** Turns the telescope to a sight: along the shortest way there, drawing back first if it is a long way, and in again on arriving. */
+  /**
+   * Turns the telescope to a sight: along the shortest way there, drawing back first if it is a
+   * long way, and in again on arriving.
+   */
   private turnTo(sight: Sight | undefined) {
     const to = sight && this.whereIs(sight.thing);
     if (!sight || !to) {
@@ -592,7 +626,10 @@ class Observatory implements Sky {
     this.turnTo(this.sights[0]);
   }
 
-  /** Where the bright stars are thickest, of the parts of the sky that are well up: which is where to look first. */
+  /**
+   * Where the bright stars are thickest, of the parts of the sky that are well up: which is where
+   * to look first.
+   */
   private richest(): { bearing: number; height: number } {
     const { stars } = this.kept;
     const up: { at: Vec3; light: number }[] = [];
@@ -699,7 +736,10 @@ class Observatory implements Sky {
 
   // ------------------------------------------------------------------ what there is to say
 
-  /** When a thing next sets, if it is up, or next rises, if it is not: by watching it through the day to come. */
+  /**
+   * When a thing next sets, if it is up, or next rises, if it is not: by watching it through the
+   * day to come.
+   */
   private comings(thing: Thing): string {
     const hour = this.hour();
     const heightAt = (at: number) => {
@@ -900,7 +940,8 @@ class Observatory implements Sky {
         field: 14 * RAD,
       });
     }
-    // A shower of meteors, if one is near its best. The Sun's place is counted from where it was in 2000, as the tables count it.
+    // A shower of meteors, if one is near its best. The Sun's place is counted from where it was in
+    // 2000, as the tables count it.
     const sunAlong =
       (Math.atan2(
         sun.at[1] * Math.cos(obliquity(T)) + sun.at[2] * Math.sin(obliquity(T)),
@@ -976,7 +1017,10 @@ class Observatory implements Sky {
     return sights.slice(0, 7);
   }
 
-  /** The words round the sky: where and when it is, how much of it there is, and what is to be made of it. */
+  /**
+   * The words round the sky: where and when it is, how much of it there is, and what is to be made
+   * of it.
+   */
   private words() {
     const hour = this.hour();
     const { hud, town } = this;
@@ -1052,7 +1096,10 @@ class Observatory implements Sky {
     });
   }
 
-  /** The names written on the sky: fewer when it is wide, more as it narrows, and none on top of another. */
+  /**
+   * The names written on the sky: fewer when it is wide, more as it narrows, and none on top of
+   * another.
+   */
   private namesNow(): Name[] {
     const names: Name[] = [];
     const taken: [number, number, number, number][] = [];
@@ -1290,7 +1337,8 @@ class Observatory implements Sky {
     if (!held) {
       this.interrupt();
     }
-    // Asked to draw back from as far back as it goes, and asked again, it is the eye that is drawn back: to the room.
+    // Asked to draw back from as far back as it goes, and asked again, it is the eye that is drawn
+    // back: to the room.
     if (by < 0 && this.fieldTo >= WIDEST - 1e-6 && !held) {
       const now = performance.now();
       this.pulled = { by: now - this.pulled.at > 900 ? -by : this.pulled.by - by, at: now };
@@ -1416,7 +1464,8 @@ class Observatory implements Sky {
     const moon = this.now.bodies.get("moon")!;
     const sunHigh = height(sun.local);
     const moonHigh = height(moon.local);
-    // The faintest star to be seen: fainter the more the view is magnified, and brighter by far while there is daylight, or a Moon.
+    // The faintest star to be seen: fainter the more the view is magnified, and brighter by far
+    // while there is daylight, or a Moon.
     this.now.limit =
       6.35 +
       1.9 * Math.log10(FIRST / this.field) -
@@ -1515,7 +1564,8 @@ class Observatory implements Sky {
       this.hourIs(this.night.from, LAPSE);
     }
 
-    // Where the telescope is turned: to something, if it has been sent; or on, a little, as it was let go.
+    // Where the telescope is turned: to something, if it has been sent; or on, a little, as it was
+    // let go.
     const slew = this.slew;
     if (slew) {
       const to = this.whereIs(slew.thing);
@@ -1608,7 +1658,8 @@ class Observatory implements Sky {
     }
     const high = this.aim.height / RAD;
     const wide = this.field / RAD;
-    // Until the sky has been taken hold of, it is said how that is done; and after that, where the telescope is turned.
+    // Until the sky has been taken hold of, it is said how that is done; and after that, where the
+    // telescope is turned.
     hud.looking(
       !this.touched
         ? this.round.tall

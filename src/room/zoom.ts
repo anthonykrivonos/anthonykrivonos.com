@@ -11,26 +11,33 @@ const MAGNET = 0.09;
 const OVERSHOOT = 0.12;
 /** A gesture counts as released after this long without input. */
 const RELEASE_MS = 140;
-/** A finger on the screen says when it lifts, and is believed to be there until it does: but not for longer than this without a sign of it. */
+/**
+ * A finger on the screen says when it lifts, and is believed to be there until it does: but not for
+ * longer than this without a sign of it.
+ */
 const FORGOTTEN_MS = 3000;
 /** A scroll that has moved the camera less than this is put back where it began. */
 const SLIP = 0.05;
 /** A scroll let go this share of the way from one stop to the next goes on to the next. */
 const EAGER = 0.35;
-/** A scroll has been thrown once it has gone this fast, in zoom levels a second, and let go once it has slowed to this share of its fastest. */
+/**
+ * A scroll has been thrown once it has gone this fast, in zoom levels a second, and let go once it
+ * has slowed to this share of its fastest.
+ */
 const THROWN = 0.2;
 const SPENT = 0.7;
 /** How far a thrown scroll has yet to run: this many seconds at the speed it is going. */
 const CARRY = 0.3;
 
 /**
- * Where a scroll comes to rest once it is let go: always on a stop, as a page of a book falls to one side or the
- * other. `from` is where the camera was when the scroll began, `to` where it had got to, and `out` whether it
- * was last moving outwards.
+ * Where a scroll comes to rest once it is let go: always on a stop, as a page of a book falls to
+ * one side or the other. `from` is where the camera was when the scroll began, `to` where it had
+ * got to, and `out` whether it was last moving outwards.
  *
- * A scroll that has hardly moved is put back where it began. Any other lands on the nearer of the stops either
- * side of it, leaning the way it was going. And one that went somewhere, and was still going that way, gets at
- * least one stop on from where it began, so that a single notch of a mouse wheel is a step.
+ * A scroll that has hardly moved is put back where it began. Any other lands on the nearer of the
+ * stops either side of it, leaning the way it was going. And one that went somewhere, and was still
+ * going that way, gets at least one stop on from where it began, so that a single notch of a mouse
+ * wheel is a step.
  */
 export function landing(stops: number[], from: number, to: number, out: boolean): number {
   const reach = Math.min(stops[stops.length - 1]!, Math.max(0, to));
@@ -59,10 +66,16 @@ export class Zoom {
   private raw = 0;
   private lastInput = -Infinity;
   private held = false;
-  /** Whether the gesture in hand is a scroll, which comes to rest on a stop, and where the camera was, or was bound for, when it began. */
+  /**
+   * Whether the gesture in hand is a scroll, which comes to rest on a stop, and where the camera
+   * was, or was bound for, when it began.
+   */
   private paged = false;
   private from = 0;
-  /** Which way a scroll has been going of late; what its last few events covered, in how long; and the fastest it has gone. */
+  /**
+   * Which way a scroll has been going of late; what its last few events covered, in how long; and
+   * the fastest it has gone.
+   */
   private drift = 0;
   private flow = 0;
   private span = 0;
@@ -71,16 +84,26 @@ export class Zoom {
   /** How many events running a scroll has slowed, or has gone against the way it was thrown. */
   private slowing = 0;
   private against = 0;
-  /** A scroll that is still arriving but no longer leads the camera: thrown and let go, or turned on a wheel a notch at a time. */
+  /**
+   * A scroll that is still arriving but no longer leads the camera: thrown and let go, or turned on
+   * a wheel a notch at a time.
+   */
   private loose: "thrown" | "notched" | null = null;
-  /** The slowest a thrown scroll has been since it was let go, and its speed a moment ago: it should be dying away. */
+  /**
+   * The slowest a thrown scroll has been since it was let go, and its speed a moment ago: it should
+   * be dying away.
+   */
   private floor = 0;
   private mark = { speed: 0, at: 0 };
-  /** There are fingers on the screen leading the camera. They are followed until they lift, however still they are held. */
+  /**
+   * There are fingers on the screen leading the camera. They are followed until they lift, however
+   * still they are held.
+   */
   private fingers = false;
   /**
-   * The nearest the camera may come to rest: 0, which is the page, unless something keeps it further out. A
-   * gesture can stretch a little nearer than this, as it can past the last stop, and is put back.
+   * The nearest the camera may come to rest: 0, which is the page, unless something keeps it
+   * further out. A gesture can stretch a little nearer than this, as it can past the last stop, and
+   * is put back.
    */
   private nearest = 0;
 
@@ -94,7 +117,9 @@ export class Zoom {
   get least() {
     return this.nearest;
   }
-  /** Keeps the camera this far out, or further: one that is nearer, or bound nearer, is sent there. */
+  /**
+   * Keeps the camera this far out, or further: one that is nearer, or bound nearer, is sent there.
+   */
   set least(level: number) {
     this.nearest = Math.max(0, level);
     if (this.target < this.nearest) {
@@ -114,14 +139,17 @@ export class Zoom {
     return !this.held && this.u === this.target && this.velocity === 0;
   }
 
-  /** True when there is no further in to go: the camera is on the page or bound for it, or as near as it may come, and the scroll that sent it there has run its length. */
+  /**
+   * True when there is no further in to go: the camera is on the page or bound for it, or as near
+   * as it may come, and the scroll that sent it there has run its length.
+   */
   get home() {
     return this.target <= this.nearest && this.raw <= this.nearest;
   }
 
   /**
-   * Continuous input that can be let go anywhere, such as a pinch. Positive zooms out. `led` says that it is
-   * fingers on a screen doing it, which will say when they lift (see `drop`).
+   * Continuous input that can be let go anywhere, such as a pinch. Positive zooms out. `led` says
+   * that it is fingers on a screen doing it, which will say when they lift (see `drop`).
    */
   nudge(du: number, now: number, led = false) {
     if (!this.held) {
@@ -135,18 +163,20 @@ export class Zoom {
   }
 
   /**
-   * Continuous input that comes to rest on a stop: scrolling. Positive zooms out. `stamp` is when the scroll
-   * was made, which can be a while before it is heard of. Returns false if it leaves the camera nothing new to do.
+   * Continuous input that comes to rest on a stop: scrolling. Positive zooms out. `stamp` is when
+   * the scroll was made, which can be a while before it is heard of. Returns false if it leaves the
+   * camera nothing new to do.
    *
-   * While fingers lead, the camera follows them. But a trackpad goes on sending a scroll for a second or two
-   * after the fingers have left it, more and more slowly. The camera does not wait that out: once a scroll that
-   * was thrown is seen to be dying away, it makes for the stop the scroll would carry it to, and what is left of
-   * the scroll runs on without it. And a wheel that turns a notch at a time gives nothing to follow, so each
-   * notch is taken straight to where it leads.
+   * While fingers lead, the camera follows them. But a trackpad goes on sending a scroll for a
+   * second or two after the fingers have left it, more and more slowly. The camera does not wait
+   * that out: once a scroll that was thrown is seen to be dying away, it makes for the stop the
+   * scroll would carry it to, and what is left of the scroll runs on without it. And a wheel that
+   * turns a notch at a time gives nothing to follow, so each notch is taken straight to where it
+   * leads.
    *
-   * `led` says that it is a finger on a screen doing the scrolling. None of that is true of a finger: it sends
-   * nothing once it has lifted, and says when it does (see `drop`). Until then the camera follows it, however fast
-   * it goes or slowly, and waits for it while it is held still.
+   * `led` says that it is a finger on a screen doing the scrolling. None of that is true of a
+   * finger: it sends nothing once it has lifted, and says when it does (see `drop`). Until then the
+   * camera follows it, however fast it goes or slowly, and waits for it while it is held still.
    */
   pull(du: number, now: number, stamp = now, led = false): boolean {
     const fresh = led
@@ -161,7 +191,8 @@ export class Zoom {
       this.drift = this.flow = this.span = this.best = this.slowing = 0;
       this.loose = !led && Math.abs(du) >= SLIP ? "notched" : null;
     }
-    // Which way it has been going of late. Fingers often slip back a little as they lift, and that is not a change of mind.
+    // Which way it has been going of late. Fingers often slip back a little as they lift, and that
+    // is not a change of mind.
     this.drift = this.drift * 0.7 + du;
     this.fingers = led;
     if (led) {
@@ -174,15 +205,16 @@ export class Zoom {
       this.target = this.rest(this.raw, this.drift > 0);
       return true;
     }
-    // How fast it is going: what the last few events covered, over the time they took. Events can arrive in a
-    // bunch after a busy moment, so no one of them is to be believed about it.
+    // How fast it is going: what the last few events covered, over the time they took. Events can
+    // arrive in a bunch after a busy moment, so no one of them is to be believed about it.
     const before = this.span ? Math.abs(this.flow / this.span) : 0;
     this.flow = this.flow * 0.6 + du;
     this.span = this.span * 0.6 + gap / 1000;
     const pace = this.flow / this.span;
     const speed = Math.abs(pace);
     if (this.loose) {
-      // Let go, and running on by itself: slower all the time, and the same way. Anything else is fingers again.
+      // Let go, and running on by itself: slower all the time, and the same way. Anything else is
+      // fingers again.
       this.against = du * this.drift < 0 && Math.abs(du) > 0.001 ? this.against + 1 : 0;
       let dying = stamp - this.mark.at < 150;
       if (!dying) {
@@ -199,7 +231,8 @@ export class Zoom {
         this.raw = Math.max(0, this.raw + du);
         return false;
       }
-      // They lead from where the camera has got to, on a new journey: one that starts from the stop the last was bound for.
+      // They lead from where the camera has got to, on a new journey: one that starts from the stop
+      // the last was bound for.
       this.loose = null;
       this.from = this.target;
       this.raw = this.u;
@@ -209,8 +242,8 @@ export class Zoom {
       this.best = Math.max(this.best, speed);
       this.slowing = speed < before ? this.slowing + 1 : 0;
       if (this.best >= THROWN && speed <= SPENT * this.best && this.slowing >= 3 && du * pace > 0) {
-        // It is let go only if it is going somewhere. One that would be put back is followed to the last, since
-        // the fingers may still be on it.
+        // It is let go only if it is going somewhere. One that would be put back is followed to the
+        // last, since the fingers may still be on it.
         const reach = Math.max(0, this.raw + du);
         const rest = this.rest(reach + pace * CARRY, pace > 0);
         if (rest !== this.from) {
@@ -229,14 +262,18 @@ export class Zoom {
     return true;
   }
 
-  /** Where a scroll that has got to `to` comes to rest: on a stop, and no nearer than the camera may come. */
+  /**
+   * Where a scroll that has got to `to` comes to rest: on a stop, and no nearer than the camera may
+   * come.
+   */
   private rest(to: number, out: boolean) {
     return Math.max(this.nearest, landing(this.stops, this.from, to, out));
   }
 
   /**
-   * Moves what the camera follows by `du`, and has it follow closely. Past the last stop it stretches, and gives
-   * less and less; and so it does nearer than it may come to rest, if that is not the page.
+   * Moves what the camera follows by `du`, and has it follow closely. Past the last stop it
+   * stretches, and gives less and less; and so it does nearer than it may come to rest, if that is
+   * not the page.
    */
   private lead(du: number) {
     this.held = true;
@@ -251,7 +288,9 @@ export class Zoom {
           : this.raw;
   }
 
-  /** The fingers that were leading the camera have lifted. It comes to rest from where they left it. */
+  /**
+   * The fingers that were leading the camera have lifted. It comes to rest from where they left it.
+   */
   drop() {
     if (!this.fingers) {
       return;
@@ -281,7 +320,10 @@ export class Zoom {
     this.target = this.nearest;
   }
 
-  /** Replaces the resting stops. A zoom resting on one of them moves to the stop that took its place. */
+  /**
+   * Replaces the resting stops. A zoom resting on one of them moves to the stop that took its
+   * place.
+   */
   setStops(stops: number[]) {
     const index = this.stops.findIndex((stop) => Math.abs(stop - this.target) < 1e-6);
     this.stops = stops;

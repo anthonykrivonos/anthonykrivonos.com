@@ -71,7 +71,8 @@ describe("a leaf of the visitors' book, as it is turned", () => {
           for (let i = 1; i <= ACROSS; i++) {
             long += Math.hypot(row[i]![0] - row[i - 1]![0], row[i]![1] - row[i - 1]![1]);
           }
-          // Its length along its own curve is the width of a page: but for the little rise of it out of the binding, which is drawn on top.
+          // Its length along its own curve is the width of a page: but for the little rise of it
+          // out of the binding, which is drawn on top.
           expect(Math.abs(long - W)).toBeLessThan(0.0012);
         }
       }
@@ -100,7 +101,8 @@ describe("a leaf of the visitors' book, as it is turned", () => {
   });
 
   test("its foot stays on the leaves it has left until the paper by the spine is clear of them", () => {
-    // In a book open near its beginning the paper on the right is a good deal higher than on the left.
+    // In a book open near its beginning the paper on the right is a good deal higher than on the
+    // left.
     expect(right - left).toBeGreaterThan(0.005);
     for (const turn of [0.1, 0.3, 0.5, 0.65]) {
       expect(laid(turn, 0, false, right, left)[0]![0]![1]).toBeCloseTo(right, 6);
@@ -137,7 +139,8 @@ describe("a leaf of the visitors' book, as it is turned", () => {
       const [bx, by] = cover[ACROSS]!;
       const long = Math.hypot(bx - ax, by - ay);
       expect(long).toBeCloseTo(W, 6);
-      // Which side of the cover the leaf is on: the side that is underneath when the book is shut, and on top when it is open.
+      // Which side of the cover the leaf is on: the side that is underneath when the book is shut,
+      // and on top when it is open.
       const inward = [(by - ay) / long, -(bx - ax) / long] as const;
       for (const i of [0, ACROSS / 2, ACROSS]) {
         const off =
@@ -193,7 +196,10 @@ describe("the camera over the visitors' book", () => {
   });
 });
 
-/** A line, as it is kept: from a point given in millimetres, on through steps given in twentieths of one. */
+/**
+ * A line, as it is kept: from a point given in millimetres, on through steps given in twentieths of
+ * one.
+ */
 const line = (
   i: number,
   from: [number, number] = [20, 30],
@@ -266,16 +272,17 @@ describe("the keeper, as the site sends it to Vercel", () => {
   });
 
   test("it runs on Node, which what speaks to the store is made for: nothing says it is to run at the edge", () => {
-    // A function here that says `config = { runtime: "edge" }` is run at the edge, where there is none of what
-    // `@vercel/blob` brings with it. This one says nothing, and is run on Node: where it is known to take a
-    // request and give back an answer by being named for what is asked of it, and for nothing else.
+    // A function here that says `config = { runtime: "edge" }` is run at the edge, where there is
+    // none of what `@vercel/blob` brings with it. This one says nothing, and is run on Node: where
+    // it is known to take a request and give back an answer by being named for what is asked of it,
+    // and for nothing else.
     expect(Object.keys(keeper).sort()).toEqual(["GET", "POST"]);
   });
 
   test("what its files ask for by name is rewritten to what Vercel makes of them", async () => {
-    // Vercel turns each file of a function from TypeScript to JavaScript, one for one, and leaves what each asks
-    // for as it was written: unless it is told to rewrite it, a file that asks for "./guestbook.ts" asks for
-    // something that is no longer there.
+    // Vercel turns each file of a function from TypeScript to JavaScript, one for one, and leaves
+    // what each asks for as it was written: unless it is told to rewrite it, a file that asks for
+    // "./guestbook.ts" asks for something that is no longer there.
     const { compilerOptions } = (await Bun.file(
       new URL("../tsconfig.json", import.meta.url),
     ).json()) as { compilerOptions: Record<string, unknown> };
@@ -397,7 +404,8 @@ describe("the keeper of the visitors' book", () => {
     const response = await answer(asked("page=3"), vault, {}, "1.1.1.1", NOW);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ entries: [], full: false });
-    // It may be remembered for a moment by whatever stands between: unless it is asked for by one who has just written.
+    // It may be remembered for a moment by whatever stands between: unless it is asked for by one
+    // who has just written.
     expect(response.headers.get("cache-control")).toContain("s-maxage=");
     expect(
       (await answer(asked("page=3&fresh=abc"), vault, {}, "1.1.1.1", NOW)).headers.get(
@@ -429,7 +437,8 @@ describe("the keeper of the visitors' book", () => {
     for (const secret of ["203.0.113.7", KEY, "lock", "ips", "seen"]) {
       expect(out).not.toContain(secret);
     }
-    // Those are kept, where only the keeper can see them: the key scrambled, so that not even the keeper has it.
+    // Those are kept, where only the keeper can see them: the key scrambled, so that not even the
+    // keeper has it.
     const [entry] = kept(pages, 2).entries as [Held];
     expect(entry.ips).toEqual(["203.0.113.7"]);
     expect(entry.seen).toBe(NOW);
@@ -446,7 +455,8 @@ describe("the keeper of the visitors' book", () => {
     expect((await answer(said(body), vault, {}, "1.1.1.1", NOW + 5000)).status).toBe(200);
     expect(count.written).toBe(1);
     expect(kept(pages, 0).entries[0]!.ops).toEqual([line(100)]);
-    // More of it is added to what is there, in the order it was drawn, whatever order it arrives in.
+    // More of it is added to what is there, in the order it was drawn, whatever order it arrives
+    // in.
     await answer(
       said({ ...body, add: [line(300), line(100), line(200)] }),
       vault,
@@ -521,7 +531,8 @@ describe("the keeper of the visitors' book", () => {
       ).status,
     ).toBe(200);
     expect(kept(pages, 1).entries[0]!.ops.map((op) => op.i)).toEqual([100, 300]);
-    // A hand that has taken back every line it drew has left the page: what it rubbed out is nothing without them.
+    // A hand that has taken back every line it drew has left the page: what it rubbed out is
+    // nothing without them.
     await answer(
       said({ id: MARK, key: KEY, page: 1, add: [], drop: [100] }),
       vault,
@@ -559,7 +570,8 @@ describe("the keeper of the visitors' book", () => {
   });
 
   test("two who write at once both have what they wrote kept", async () => {
-    // Somebody else gets in between the reading of the page and the putting of it back, the first time it is tried.
+    // Somebody else gets in between the reading of the page and the putting of it back, the first
+    // time it is tried.
     const inner = memory();
     let meddled = false;
     const vault: Vault = {
@@ -777,7 +789,8 @@ describe("the keeper of the visitors' book", () => {
       NOW,
     );
     expect(kept(pages, 5).entries.length).toBe(2);
-    // Everything that is kept is shown to them, but the scrambled keys, which are nobody's business.
+    // Everything that is kept is shown to them, but the scrambled keys, which are nobody's
+    // business.
     const seen = await answer(asked("page=5", "the owner's key"), vault, told, "10.1.1.1", NOW);
     expect(seen.headers.get("cache-control")).toBe("no-store");
     const all = await seen.text();

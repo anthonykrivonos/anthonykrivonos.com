@@ -18,7 +18,10 @@ export interface Acts {
   sight: (index: number) => void;
   tour: () => void;
   draw: (what: Drawn, on: boolean) => void;
-  /** The sky as it is now; the sky turning through the night; another day, by so many days or by its date; another hour, as a share of the way along the night. */
+  /**
+   * The sky as it is now; the sky turning through the night; another day, by so many days or by its
+   * date; another hour, as a share of the way along the night.
+   */
   now: () => void;
   lapse: () => void;
   day: (by: number) => void;
@@ -53,7 +56,10 @@ export interface Night {
   to: string;
 }
 
-/** What can be had on the sky or not, and what each is called; and, apart from those, the light it is all read by. */
+/**
+ * What can be had on the sky or not, and what each is called; and, apart from those, the light it
+ * is all read by.
+ */
 const SHOWN: [Drawn, string][] = [
   ["figures", "Figures"],
   ["names", "Names"],
@@ -241,7 +247,10 @@ export class Hud {
   count(text: string) {
     this.say("count", text);
   }
-  /** A line of explanation, with something to press after it if there is anything to be done about it. */
+  /**
+   * A line of explanation, with something to press after it if there is anything to be done about
+   * it.
+   */
   note(text: string, back = "") {
     this.say("note", text);
     this.say("back", back);
@@ -356,7 +365,8 @@ export class Hud {
       if (span.textContent !== name.text) {
         span.textContent = name.text;
       }
-      // A star's name is to its right; a group's, and a point of the compass, sit on the point they are given.
+      // A star's name is to its right; a group's, and a point of the compass, sit on the point they
+      // are given.
       span.style.transform =
         name.kind === "group" || name.kind === "wind"
           ? `translate(${name.x}px, ${name.y}px) translate(-50%, -50%)`

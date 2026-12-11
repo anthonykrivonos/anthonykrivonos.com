@@ -22,8 +22,8 @@ import {
 } from "three";
 
 /**
- * Rain on glass, at a point `p` measured in metres across and up the pane. Gives the way a drop there would
- * bend what is seen through it (xy), and how much of a drop there is (z).
+ * Rain on glass, at a point `p` measured in metres across and up the pane. Gives the way a drop
+ * there would bend what is seen through it (xy), and how much of a drop there is (z).
  */
 const RAIN = `
 vec2 rand2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
@@ -67,8 +67,9 @@ export interface Pane {
 }
 
 /**
- * The glass. It faces +x, into the room; the sky is a picture standing `far` metres behind it, `extent` metres
- * across and up, centred on `centre` (z, y). Seen through the glass it shifts as the viewer moves, as a view does.
+ * The glass. It faces +x, into the room; the sky is a picture standing `far` metres behind it,
+ * `extent` metres across and up, centred on `centre` (z, y). Seen through the glass it shifts as
+ * the viewer moves, as a view does.
  */
 export function pane(
   view: Texture,
@@ -137,7 +138,10 @@ void main() {
   o = vec4(vec3(1.0 - 0.36 * wet * 0.2), 1.0);
 }`;
 
-/** What the rain does to the moonlight on its way in: a small picture, redrawn every frame, for the light to carry. */
+/**
+ * What the rain does to the moonlight on its way in: a small picture, redrawn every frame, for the
+ * light to carry.
+ */
 export class Rainlight {
   private readonly target = new WebGLRenderTarget(256, 256, {
     depthBuffer: false,

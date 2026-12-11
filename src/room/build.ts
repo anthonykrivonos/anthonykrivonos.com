@@ -4,7 +4,10 @@ import type { Tracked } from "./scene/charted.ts";
 import type { Piece } from "./scene/sound.ts";
 
 export interface RoomBuild {
-  /** Inline `<script>` that loads the room where the browser supports it. It also names the rest of the room's files, for the room to send for. */
+  /**
+   * Inline `<script>` that loads the room where the browser supports it. It also names the rest of
+   * the room's files, for the room to send for.
+   */
   gate: string;
   /** Public path of the room's entry module. */
   entry: string;
@@ -66,7 +69,8 @@ export async function buildRoom(
     naming: { entry: "[name]-[hash].[ext]", chunk: "[name]-[hash].[ext]" },
     target: "browser",
     format: "esm",
-    // The 3D room and the computer's software are imported on demand, so each lands in a chunk of its own.
+    // The 3D room and the computer's software are imported on demand, so each lands in a chunk of
+    // its own.
     splitting: true,
     minify: true,
     define: {
@@ -113,11 +117,11 @@ export async function buildRoom(
     throw new Error("The room gate cannot be inlined safely");
   }
 
-  // Everything but the entry is fetched when it is wanted. The entry is told what there is, so that it can be
-  // sent for sooner than that without being run.
-  // But not the telescope's sky, which is sent for when someone goes to the telescope, and by few who come: nor
-  // the game the handheld plays, which is sent for when someone picks the handheld up; nor what makes the
-  // visitors' book one that can be written in, which is sent for when someone goes to open it.
+  // Everything but the entry is fetched when it is wanted. The entry is told what there is, so that
+  // it can be sent for sooner than that without being run. But not the telescope's sky, which is
+  // sent for when someone goes to the telescope, and by few who come: nor the game the handheld
+  // plays, which is sent for when someone picks the handheld up; nor what makes the visitors' book
+  // one that can be written in, which is sent for when someone goes to open it.
   const later = /^(sky|handheld|book)-/;
   const rest = stage.outputs
     .filter((output) => output.kind === "chunk" && !later.test(basename(output.path)))

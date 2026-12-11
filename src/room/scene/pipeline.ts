@@ -51,8 +51,9 @@ export interface Subject {
   /** Hidden while its own reflection is drawn. */
   floor: Object3D;
   /**
-   * The monitor's picture as the room has it: a plain light, where the real picture is drawn over the room
-   * afterwards. It is what the floor mirrors and the room is lit by. Hidden from the camera itself while `bare`.
+   * The monitor's picture as the room has it: a plain light, where the real picture is drawn over
+   * the room afterwards. It is what the floor mirrors and the room is lit by. Hidden from the
+   * camera itself while `bare`.
    */
   standin: Object3D;
   planar: Planar;
@@ -67,9 +68,9 @@ export interface Subject {
 }
 
 /**
- * What each of red, green and blue is multiplied by, at the most, for a picture of what the desk lamp lights: less
- * red, and more of the rest. It is a part of the way to making white of the lamp's light, and no more: all the
- * way there, what the lava lamp lights would be violet.
+ * What each of red, green and blue is multiplied by, at the most, for a picture of what the desk
+ * lamp lights: less red, and more of the rest. It is a part of the way to making white of the
+ * lamp's light, and no more: all the way there, what the lava lamp lights would be violet.
  */
 const LAMPLIT = [0.83, 1.33, 1.33] as const;
 
@@ -101,7 +102,10 @@ float distanceAt(vec2 uv) {
   return uClip.x * uClip.y / (uClip.y - d * (uClip.y - uClip.x));
 }`;
 
-/** A pattern that differs from pixel to pixel but has no clumps: it hides the few samples the passes below can afford. */
+/**
+ * A pattern that differs from pixel to pixel but has no clumps: it hides the few samples the passes
+ * below can afford.
+ */
 const SCATTER = `
 float scatter(vec2 pixel) { return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715)))); }`;
 
@@ -148,7 +152,10 @@ void main() {
   o = vec4(max(0.0, 1.0 - sum * 5.0 / (r2 * r2 * r2 * max(counted, 1.0))), 0.0, 0.0, 1.0);
 }`;
 
-/** Smooths a picture along one axis without letting it run across the edge between a near thing and a far one. */
+/**
+ * Smooths a picture along one axis without letting it run across the edge between a near thing and
+ * a far one.
+ */
 const SMOOTH = `${HEAD}${DEPTH}
 uniform sampler2D tSource;
 uniform vec2 uStep;
@@ -260,8 +267,9 @@ void main() {
 }`;
 
 /**
- * The lens. It is focused on the monitor, and what is nearer or further is a little soft, the more so the
- * further from that distance it lies: each pixel gathers from a disc as wide as it is out of focus.
+ * The lens. It is focused on the monitor, and what is nearer or further is a little soft, the more
+ * so the further from that distance it lies: each pixel gathers from a disc as wide as it is out of
+ * focus.
  */
 const FOCUS = `${HEAD}${DEPTH}${SCATTER}
 uniform sampler2D tColour;
@@ -286,7 +294,9 @@ void main() {
   o = vec4(sum / float(COUNT + 1), 1.0);
 }`;
 
-/** Halves a picture, keeping only what is bright when `uOver` is set: the first step of the glow. */
+/**
+ * Halves a picture, keeping only what is bright when `uOver` is set: the first step of the glow.
+ */
 const SHRINK = `${HEAD}
 uniform sampler2D tSource;
 uniform vec2 uTexel;
@@ -319,7 +329,10 @@ void main() {
   o = vec4(sum / 16.0, 1.0);
 }`;
 
-/** The film: what unbounded light becomes on a screen, with the grain and softness of having been photographed. */
+/**
+ * The film: what unbounded light becomes on a screen, with the grain and softness of having been
+ * photographed.
+ */
 const DEVELOP = `${HEAD}
 uniform sampler2D tColour, tGlow;
 uniform vec2 uTexel;
@@ -383,12 +396,16 @@ class Pass<U extends Record<string, IUniform>> {
 const value = <T>(initial: T): IUniform<T> => ({ value: initial });
 const bright = () => new WebGLRenderTarget(8, 8, { type: HalfFloatType, depthBuffer: false });
 
-/** How many samples to the pixel the room is drawn with: four, unless the graphics card will not give that many to a picture that keeps bright values, or the machine is one to go easy on. */
+/**
+ * How many samples to the pixel the room is drawn with: four, unless the graphics card will not
+ * give that many to a picture that keeps bright values, or the machine is one to go easy on.
+ */
 let samples = 4;
 
 /**
- * Finds out how many samples to the pixel this graphics card will draw the room with, and settles on that many.
- * It has to be asked before any picture is made to draw the room into. A `light` machine is asked for no more than two.
+ * Finds out how many samples to the pixel this graphics card will draw the room with, and settles
+ * on that many. It has to be asked before any picture is made to draw the room into. A `light`
+ * machine is asked for no more than two.
  */
 export function sampling(gl: WebGL2RenderingContext, light = false) {
   const offered = gl.getInternalformatParameter(
@@ -403,9 +420,10 @@ export function sampling(gl: WebGL2RenderingContext, light = false) {
 }
 
 /**
- * A picture the room itself can be drawn into: four samples to the pixel, if they are to be had, bright values
- * kept, and its depth kept too. Every such picture is of exactly this kind, because the graphics card prepares
- * each shader afresh for each kind of picture it is asked to draw into, and makes the page wait while it does.
+ * A picture the room itself can be drawn into: four samples to the pixel, if they are to be had,
+ * bright values kept, and its depth kept too. Every such picture is of exactly this kind, because
+ * the graphics card prepares each shader afresh for each kind of picture it is asked to draw into,
+ * and makes the page wait while it does.
  */
 export const canvasFor = (size: number, extra: object = {}) =>
   new WebGLRenderTarget(size, size, {
@@ -432,7 +450,10 @@ export interface Detail {
 export class Pipeline {
   readonly camera = new PerspectiveCamera(46, 1.6, 0.03, 40);
   private readonly under = new PerspectiveCamera();
-  /** The room: drawn with four samples to the pixel, bright values kept, and its depth kept for the passes that follow. */
+  /**
+   * The room: drawn with four samples to the pixel, bright values kept, and its depth kept for the
+   * passes that follow.
+   */
   private readonly drawn = canvasFor(8);
   private readonly mirror = canvasFor(8, {
     generateMipmaps: true,
@@ -535,9 +556,10 @@ export class Pipeline {
   /** How far away the lens is focused, in metres along its own axis. */
   focus = 1;
   /**
-   * How far the view has closed in, as an eye's does when it is put to an eyepiece: round a point of the picture,
-   * given as shares of its width and height from its bottom left; to a circle of this radius, as a share of its
-   * height; and how far gone, from 0, which is not at all, to 1, which is dark.
+   * How far the view has closed in, as an eye's does when it is put to an eyepiece: round a point
+   * of the picture, given as shares of its width and height from its bottom left; to a circle of
+   * this radius, as a share of its height; and how far gone, from 0, which is not at all, to 1,
+   * which is dark.
    */
   get veil() {
     return this.develop.uniforms.uVeil.value;
@@ -547,8 +569,8 @@ export class Pipeline {
     this.develop.uniforms.toneMappingExposure.value = 1.5 * value;
   }
   /**
-   * How far the picture is developed for the desk lamp's light, and not for daylight: from 0, which is not at
-   * all, and leaves what the lamp lights as orange as the lamp is, to 1.
+   * How far the picture is developed for the desk lamp's light, and not for daylight: from 0, which
+   * is not at all, and leaves what the lamp lights as orange as the lamp is, to 1.
    */
   set cool(amount: number) {
     this.develop.uniforms.uBalance.value.set(
@@ -557,15 +579,22 @@ export class Pipeline {
       1 + (LAMPLIT[2] - 1) * amount,
     );
   }
-  /** How much of the light that hangs in the air is left out of the picture, from 0, which is none of it, to 1. */
+  /**
+   * How much of the light that hangs in the air is left out of the picture, from 0, which is none
+   * of it, to 1.
+   */
   clear = 0;
-  /** How far surfaces shade one another, in metres: as far as they do in a room, unless the camera is close over something small. */
+  /**
+   * How far surfaces shade one another, in metres: as far as they do in a room, unless the camera
+   * is close over something small.
+   */
   set shading(metres: number | undefined) {
     this.occlusion.uniforms.uRadius.value = metres ?? SHADE_RADIUS;
   }
   /**
-   * Whether the monitor's glass is to be seen for what it is: as it is whenever the picture that is drawn over
-   * the room does not cover all of it, because the display is off, or going out, or coming on.
+   * Whether the monitor's glass is to be seen for what it is: as it is whenever the picture that is
+   * drawn over the room does not cover all of it, because the display is off, or going out, or
+   * coming on.
    */
   bare = false;
   private width = 0;
@@ -596,18 +625,19 @@ export class Pipeline {
     private readonly renderer: WebGLRenderer,
     private readonly subject: Subject,
   ) {
-    // Nothing is cleared unless asked: most passes cover every pixel, and the glow adds to what is there.
+    // Nothing is cleared unless asked: most passes cover every pixel, and the glow adds to what is
+    // there.
     renderer.autoClear = false;
     this.under.up.set(0, -1, 0);
   }
 
   /**
-   * Compiles every shader a frame needs, off the main thread where the browser can. `others` are drawn into
-   * pictures too, and are compiled along with the passes that are.
+   * Compiles every shader a frame needs, off the main thread where the browser can. `others` are
+   * drawn into pictures too, and are compiled along with the passes that are.
    *
-   * A shader is compiled for the kind of picture it draws into, so each is compiled with one of its own kind
-   * in place. Compiled for the canvas instead, the room would be compiled twice, the second time with the page
-   * waiting.
+   * A shader is compiled for the kind of picture it draws into, so each is compiled with one of its
+   * own kind in place. Compiled for the canvas instead, the room would be compiled twice, the
+   * second time with the page waiting.
    */
   async compile(others: Object3D[] = []) {
     const { renderer } = this;
@@ -679,14 +709,20 @@ export class Pipeline {
     }
   }
 
-  /** Draws the room and nothing more: no reflection, no film. For drawing it a part at a time before it is first shown. */
+  /**
+   * Draws the room and nothing more: no reflection, no film. For drawing it a part at a time before
+   * it is first shown.
+   */
   rehearse() {
     this.renderer.setRenderTarget(this.drawn);
     this.renderer.clear();
     this.renderer.render(this.subject.scene, this.camera);
   }
 
-  /** Each pass, to be run once on its own before the first frame: a first use is slow, and they need not all be slow together. */
+  /**
+   * Each pass, to be run once on its own before the first frame: a first use is slow, and they need
+   * not all be slow together.
+   */
   get rehearsals(): (() => void)[] {
     const { renderer } = this;
     return [
@@ -708,8 +744,8 @@ export class Pipeline {
     under.near = camera.near;
     under.far = camera.far;
     under.updateProjectionMatrix();
-    // The same view from as far under the floor as the camera is above it: and the same way up, as a mirror has it,
-    // whichever way up the camera is.
+    // The same view from as far under the floor as the camera is above it: and the same way up, as
+    // a mirror has it, whichever way up the camera is.
     const upward = this.ahead.set(0, 1, 0).transformDirection(camera.matrixWorld);
     under.up.set(upward.x, -upward.y, upward.z);
     const ahead = this.ahead.set(0, 0, -1).transformDirection(camera.matrixWorld);

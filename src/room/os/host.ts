@@ -11,7 +11,9 @@ export interface Host {
   readonly active: boolean;
   /** How the desktop is laid out for the present viewport. */
   readonly layout: DeskLayout;
-  /** Maps points of the viewport to desktop pixels, for as long as the camera stays where it is now. */
+  /**
+   * Maps points of the viewport to desktop pixels, for as long as the camera stays where it is now.
+   */
   locator: () => (clientX: number, clientY: number) => { x: number; y: number };
   /** Moves the browser window. It stays on the screen and on whole device pixels. */
   moveBrowser: (x: number, y: number) => void;
@@ -33,7 +35,10 @@ export interface Software {
   dismiss: () => boolean;
 }
 
-/** The site's own content, written into the bundle when the site is built. It fills the computer's folders and menus. */
+/**
+ * The site's own content, written into the bundle when the site is built. It fills the computer's
+ * folders and menus.
+ */
 export interface SiteFiles {
   name: string;
   posts: { title: string; path: string; date: string }[];

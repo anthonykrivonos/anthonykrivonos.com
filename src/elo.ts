@@ -22,7 +22,9 @@ export interface Elo {
 const FILE = "elo.md";
 const EXAMPLE = '"- 2026-12-11: 812"';
 
-/** The date as written if it is a real one in YYYY-MM or YYYY-MM-DD form, and the day it sorts by. */
+/**
+ * The date as written if it is a real one in YYYY-MM or YYYY-MM-DD form, and the day it sorts by.
+ */
 function realDate(text: string): { date: string; day: string } | null {
   const said = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(text);
   if (!said) {
@@ -44,7 +46,10 @@ function realDate(text: string): { date: string; day: string } | null {
   return { date: text, day: said[3] === undefined ? `${text}-01` : text };
 }
 
-/** A rating as a number: digits, with a decimal part, or with commas between its thousands, if it is written so. */
+/**
+ * A rating as a number: digits, with a decimal part, or with commas between its thousands, if it is
+ * written so.
+ */
 function realRating(text: string): number | null {
   return /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(text)
     ? Number(text.replace(/,/g, ""))
@@ -63,7 +68,8 @@ function readLine(line: string): { date: string; rating: string } | "prose" | "b
     if (!/^\d/.test(text)) {
       return "prose";
     }
-    // The date, then a colon, a comma, a dash or just a space, then the rating. Anything after that is a note.
+    // The date, then a colon, a comma, a dash or just a space, then the rating. Anything after that
+    // is a note.
     const said =
       /^(\S+?)(?:\s*[:,]\s*|\s+[-–—]\s+|\s+)(\d(?:[\d.,]*\d)?)(?:\s.*|\s*[;,(].*)?$/.exec(text);
     return said ? { date: said[1]!, rating: said[2]! } : "broken";
@@ -83,7 +89,9 @@ function readLine(line: string): { date: string; rating: string } | "prose" | "b
   return "prose";
 }
 
-/** Parses the log. Throws, naming the line, on anything that looks like a reading but is not one. */
+/**
+ * Parses the log. Throws, naming the line, on anything that looks like a reading but is not one.
+ */
 export function parseElo(text: string, path = `content/${FILE}`): Elo {
   const source = text.replace(/\r\n?/g, "\n");
   const block = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(source);
@@ -161,7 +169,10 @@ export function parseElo(text: string, path = `content/${FILE}`): Elo {
   return { title, subtitle, goal, readings };
 }
 
-/** Loads `content/elo.md`. Null when the site keeps no log, in which case the room has no whiteboard. */
+/**
+ * Loads `content/elo.md`. Null when the site keeps no log, in which case the room has no
+ * whiteboard.
+ */
 export async function loadElo(contentDir = "content"): Promise<Elo | null> {
   const path = resolve(contentDir, FILE);
   const file = Bun.file(path);

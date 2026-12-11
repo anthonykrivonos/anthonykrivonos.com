@@ -10,15 +10,19 @@ export const FOV = (38 * Math.PI) / 180;
 const ROOM_FOV = (46 * Math.PI) / 180;
 const WIDEST_FOV = (62 * Math.PI) / 180;
 
-/** The room's field of view. A narrow window gets a taller one, so the desk's surroundings stay in the picture. */
+/**
+ * The room's field of view. A narrow window gets a taller one, so the desk's surroundings stay in
+ * the picture.
+ */
 function roomFov(aspect: number): number {
   const across = Math.tan(ROOM_FOV / 2) * 1.5;
   return Math.min(WIDEST_FOV, Math.max(ROOM_FOV, 2 * Math.atan(across / aspect)));
 }
 /**
- * How much less of the room a narrow window sees to either side than a wide one does, in radians. A window taller
- * than it is wide cannot be given all of it back in its field of view, which would bend the room out of shape,
- * so it is given the rest in how far it can be turned to look (see `Look.pan`).
+ * How much less of the room a narrow window sees to either side than a wide one does, in radians. A
+ * window taller than it is wide cannot be given all of it back in its field of view, which would
+ * bend the room out of shape, so it is given the rest in how far it can be turned to look (see
+ * `Look.pan`).
  */
 export function unseen(aspect: number): number {
   return Math.max(
@@ -88,8 +92,9 @@ function rotate(v: Vec3, axis: Vec3, angle: number): Vec3 {
 }
 
 /**
- * Looking around. `yaw` and `pitch` carry the camera round what it is looking at, to one side and up, in radians.
- * `pan` turns it where it stands, to its left, so that it looks to one side of that.
+ * Looking around. `yaw` and `pitch` carry the camera round what it is looking at, to one side and
+ * up, in radians. `pan` turns it where it stands, to its left, so that it looks to one side of
+ * that.
  */
 export interface Look {
   yaw: number;
@@ -98,18 +103,19 @@ export interface Look {
 }
 
 /**
- * A camera anywhere in the room, looking at anything: where it is, what it looks at, and how wide it sees. It
- * may be tipped over about its line of sight; may see nearer than a camera in the room needs to; may be focused
- * on something other than the screen, so many metres off; its view may have gone dark at the edges, or
- * altogether, as an eye's does when it is put to an eyepiece; and it may be let in more light than the room is
- * seen by, as an eye lets in when it looks at one thing in a dim place, from 0, which is none, to 1. And it may
- * see by the desk lamp's light as an eye does that has been looking at what the lamp lights for a while, to
- * which that light is less orange than it is: `cool`, from 0, which is not at all, to 1.
+ * A camera anywhere in the room, looking at anything: where it is, what it looks at, and how wide
+ * it sees. It may be tipped over about its line of sight; may see nearer than a camera in the room
+ * needs to; may be focused on something other than the screen, so many metres off; its view may
+ * have gone dark at the edges, or altogether, as an eye's does when it is put to an eyepiece; and
+ * it may be let in more light than the room is seen by, as an eye lets in when it looks at one
+ * thing in a dim place, from 0, which is none, to 1. And it may see by the desk lamp's light as an
+ * eye does that has been looking at what the lamp lights for a while, to which that light is less
+ * orange than it is: `cool`, from 0, which is not at all, to 1.
  *
- * Which way is up in its picture is the room's own up, unless it is given another: as a camera that looks
- * straight down has to be, since the room's up is then no way across its picture at all. And it may see
- * surfaces shade one another from less far off than they do in the room at large, `shade` metres: as one that
- * is close over a small thing has to, or the thing sits in a smudge.
+ * Which way is up in its picture is the room's own up, unless it is given another: as a camera that
+ * looks straight down has to be, since the room's up is then no way across its picture at all. And
+ * it may see surfaces shade one another from less far off than they do in the room at large,
+ * `shade` metres: as one that is close over a small thing has to, or the thing sits in a smudge.
  */
 export interface Shot {
   position: Vec3;
@@ -133,7 +139,10 @@ export interface Pose extends Shot {
   toCanvas: Mat3;
   /** The same for the plane of the bezel's opening, in front of the glass. */
   lipToCanvas: Mat3;
-  /** Set while the camera faces the screen squarely: the mapping is then this plain scale and offset. */
+  /**
+   * Set while the camera faces the screen squarely: the mapping is then this plain scale and
+   * offset.
+   */
   flat: View | null;
   /** 0 up to the monitor filling the view, 1 with the whole room in view. */
   room: number;
@@ -183,7 +192,9 @@ function viewProjection(
   );
 }
 
-/** The homography from desktop px, on a plane `lift` metres in front of the glass, to canvas CSS px. */
+/**
+ * The homography from desktop px, on a plane `lift` metres in front of the glass, to canvas CSS px.
+ */
 function homography(
   layout: DeskLayout,
   vp: number[][],
@@ -203,8 +214,8 @@ function homography(
 }
 
 /**
- * The homography from a flat thing in the room to canvas CSS px: the thing is measured from `origin`, which is
- * where its top left corner is, in steps of `across` to its right and `down` it.
+ * The homography from a flat thing in the room to canvas CSS px: the thing is measured from
+ * `origin`, which is where its top left corner is, in steps of `across` to its right and `down` it.
  */
 function mapped(
   vp: number[][],
@@ -255,15 +266,18 @@ export function project(m: Mat3, x: number, y: number): [number, number] {
   return [(m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w];
 }
 
-/** How far in front of the camera a point of a plane is, in metres along the way it looks: less than nothing if it is behind it. */
+/**
+ * How far in front of the camera a point of a plane is, in metres along the way it looks: less than
+ * nothing if it is behind it.
+ */
 export const ahead = (m: Mat3, x: number, y: number) => m[6] * x + m[7] * y + m[8];
 /** How near the camera a thing can be, in metres, and still be seen by it. */
 const CLOSE = 0.02;
 
 /**
- * Whether any of the monitor's glass could be seen by a camera: whether it is in front of it, and any of the
- * opening it is seen through falls within a window `viewW` by `viewH`. From the room it always can. From some of
- * the places the camera goes to look at other things, it cannot.
+ * Whether any of the monitor's glass could be seen by a camera: whether it is in front of it, and
+ * any of the opening it is seen through falls within a window `viewW` by `viewH`. From the room it
+ * always can. From some of the places the camera goes to look at other things, it cannot.
  */
 export function inSight(pose: Pose, layout: DeskLayout, viewW: number, viewH: number): boolean {
   if (pose.flat) {
@@ -289,8 +303,9 @@ export function inSight(pose: Pose, layout: DeskLayout, viewW: number, viewH: nu
     top = Math.min(top, py);
     bottom = Math.max(bottom, py);
   };
-  // With some of it behind the camera, it is beside the camera: and what there is of it in front is all of it
-  // that there is to see. Each of its edges that passes the camera is followed as far as that, and no further.
+  // With some of it behind the camera, it is beside the camera: and what there is of it in front is
+  // all of it that there is to see. Each of its edges that passes the camera is followed as far as
+  // that, and no further.
   corners.forEach(([x, y], i) => {
     const [nx, ny] = corners[(i + 1) % 4]!;
     const here = ahead(m, x, y) - CLOSE;
@@ -302,7 +317,8 @@ export function inSight(pose: Pose, layout: DeskLayout, viewW: number, viewH: nu
       take(x + ((nx - x) * here) / (here - there), y + ((ny - y) * here) / (here - there));
     }
   });
-  // With all of it behind the camera there is nothing to see, and nothing has been found to be anywhere.
+  // With all of it behind the camera there is nothing to see, and nothing has been found to be
+  // anywhere.
   return right > 0 && left < viewW && bottom > 0 && top < viewH;
 }
 
@@ -409,7 +425,10 @@ export function poseAt(
   };
 }
 
-/** The camera as a shot has it, with where that puts the page on the monitor: which may be nowhere in the picture. */
+/**
+ * The camera as a shot has it, with where that puts the page on the monitor: which may be nowhere
+ * in the picture.
+ */
 export function poseOf(layout: DeskLayout, shot: Shot, viewW: number, viewH: number): Pose {
   const aspect = viewW / viewH;
   const near = shot.near ?? NEAR;
@@ -427,9 +446,10 @@ export function poseOf(layout: DeskLayout, shot: Shot, viewW: number, viewH: num
 }
 
 /**
- * Where a camera sees a flat thing that is anywhere in the room, as the mapping from the thing's own measure to
- * canvas CSS px: `origin` is its top left corner, and `across` and `down` are one step of its measure each way.
- * It is how something drawn flat is laid over the room exactly where the room has it: see `tilt` in surface.ts.
+ * Where a camera sees a flat thing that is anywhere in the room, as the mapping from the thing's
+ * own measure to canvas CSS px: `origin` is its top left corner, and `across` and `down` are one
+ * step of its measure each way. It is how something drawn flat is laid over the room exactly where
+ * the room has it: see `tilt` in surface.ts.
  */
 export function seen(
   shot: Shot,

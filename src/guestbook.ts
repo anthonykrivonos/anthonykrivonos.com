@@ -36,17 +36,26 @@ import {
 export interface Vault {
   /** What is kept of a page, and its tag: or null if nothing is. */
   read: (page: number) => Promise<{ body: string; tag: string } | null>;
-  /** Keeps a page: if what is kept is still what `tag` was the tag of, or if nothing is and `tag` is null. False if it is not. */
+  /**
+   * Keeps a page: if what is kept is still what `tag` was the tag of, or if nothing is and `tag` is
+   * null. False if it is not.
+   */
   write: (page: number, body: string, tag: string | null) => Promise<boolean>;
 }
 
 /** What the server has been told, in its environment. */
 export interface Told {
-  /** The key of whoever the book belongs to: with it, anybody's writing can be rubbed out, and the addresses it came from can be read. Without one, nobody can. */
+  /**
+   * The key of whoever the book belongs to: with it, anybody's writing can be rubbed out, and the
+   * addresses it came from can be read. Without one, nobody can.
+   */
   BOOK_ADMIN_KEY?: string;
 }
 
-/** What is kept of one visitor's writing on a page. `lock` is their key, scrambled: the key itself is never kept. */
+/**
+ * What is kept of one visitor's writing on a page. `lock` is their key, scrambled: the key itself
+ * is never kept.
+ */
 export interface Held extends Entry {
   lock: string;
   seen: number;
@@ -60,14 +69,27 @@ export interface Kept {
 
 /** How many addresses are remembered for one visitor's writing on a page: the latest. */
 const ADDRESSES = 8;
-/** How many visitors may write on one page from one address, and how much they may write between them, as a share of what one visitor may. */
+/**
+ * How many visitors may write on one page from one address, and how much they may write between
+ * them, as a share of what one visitor may.
+ */
 const SHARED = { entries: 12, weight: 4 };
-/** The longest thing a visitor may say at once, in characters; and the most lines and rubbings in it, and numbers to take back. */
+/**
+ * The longest thing a visitor may say at once, in characters; and the most lines and rubbings in
+ * it, and numbers to take back.
+ */
 const SAID = { long: 420_000, add: 64, drop: 512 };
-/** How many times in a minute one address may write, as far as one server can tell; and how long a page that nobody has written on since is remembered by whatever stands between the server and a reader, in seconds. */
+/**
+ * How many times in a minute one address may write, as far as one server can tell; and how long a
+ * page that nobody has written on since is remembered by whatever stands between the server and a
+ * reader, in seconds.
+ */
 const BRISK = 40;
 const REMEMBERED = 20;
-/** How many times a page is read again because somebody else has written on it meanwhile, before giving up. */
+/**
+ * How many times a page is read again because somebody else has written on it meanwhile, before
+ * giving up.
+ */
 const TRIES = 5;
 
 const MARK = /^[0-9a-f]{16}$/;
@@ -80,7 +102,9 @@ const json = (body: unknown, status = 200, cache = "no-store") =>
   });
 const refuse = (status: number, why: string) => json({ error: why }, status);
 
-/** A key, scrambled so that it can be told whether another is the same without the key being kept. */
+/**
+ * A key, scrambled so that it can be told whether another is the same without the key being kept.
+ */
 async function scramble(key: string): Promise<string> {
   const digest = await crypto.subtle.digest(
     "SHA-256",
@@ -99,7 +123,10 @@ function same(a: string, b: string): boolean {
   return differing === 0;
 }
 
-/** A page as it is kept, from the text it is kept as: or an empty one, if there is none, or it cannot be read. */
+/**
+ * A page as it is kept, from the text it is kept as: or an empty one, if there is none, or it
+ * cannot be read.
+ */
 export function unkept(body: string | null | undefined): Kept {
   try {
     const page = JSON.parse(body ?? "") as Partial<Kept> | null;
@@ -112,7 +139,10 @@ export function unkept(body: string | null | undefined): Kept {
   return { v: 1, entries: [] };
 }
 const weight = (page: Kept) => page.entries.reduce((sum, entry) => sum + weigh(entry.ops), 0);
-/** Whether a page has room on it for more: it is full a little before nothing more will go on it, so that a line begun is a line kept. */
+/**
+ * Whether a page has room on it for more: it is full a little before nothing more will go on it, so
+ * that a line begun is a line kept.
+ */
 const full = (page: Kept) =>
   weight(page) > LIMITS.page - LIMITS.points * 6 || page.entries.length >= LIMITS.entries;
 /** A page as it is given out: nothing of who anybody is but the marks they chose. */
@@ -173,12 +203,14 @@ function heard(body: unknown): Said | null {
   };
 }
 
-/** What became of doing something to a page: the page as it is to be kept, or why it was not done. */
+/**
+ * What became of doing something to a page: the page as it is to be kept, or why it was not done.
+ */
 type Done = { page: Kept } | { status: number; why: string };
 
 /**
- * Does to a page what a visitor has said they did to it. `lock` is their key, scrambled, or null for whoever the
- * book belongs to, who needs none; `from` is the address they wrote from.
+ * Does to a page what a visitor has said they did to it. `lock` is their key, scrambled, or null
+ * for whoever the book belongs to, who needs none; `from` is the address they wrote from.
  */
 export function apply(
   page: Kept,
@@ -189,7 +221,8 @@ export function apply(
 ): Done {
   let entry = page.entries.find((each) => each.id === said.id);
   if (lock === null) {
-    // Whoever the book belongs to changes what is there, and puts nothing there under anybody's mark that had nothing.
+    // Whoever the book belongs to changes what is there, and puts nothing there under anybody's
+    // mark that had nothing.
     if (!entry) {
       return { page };
     }
@@ -216,12 +249,14 @@ export function apply(
     .filter((op) => !have.has(op.i) && !taken.has(op.i))
     .map(({ i, t, d }) => ({ i, t, d }));
   const ops = inOrder([...entry.ops.filter((op) => !taken.has(op.i)), ...more]);
-  // Something said twice is done once: and the second time there is nothing to do, and nothing to put back.
+  // Something said twice is done once: and the second time there is nothing to do, and nothing to
+  // put back.
   if (!more.length && ops.length === entry.ops.length) {
     return { page };
   }
   if (more.length && lock !== null) {
-    // What is added has to go on the page: on what one visitor may put there, on what may come from one address, and on the page.
+    // What is added has to go on the page: on what one visitor may put there, on what may come from
+    // one address, and on the page.
     const grown = weigh(ops) - weigh(entry.ops);
     const shared = page.entries
       .filter((each) => each !== entry && each.ips.includes(from))
@@ -241,7 +276,8 @@ export function apply(
     entry.seen = now;
     entry.ips = [...entry.ips.filter((ip) => ip !== from), from].slice(-ADDRESSES);
   }
-  // A hand that has taken back every line it drew has left the page: what it rubbed out is nothing without them.
+  // A hand that has taken back every line it drew has left the page: what it rubbed out is nothing
+  // without them.
   return {
     page: entry.ops.some((op) => op.t === "p")
       ? page
@@ -249,7 +285,10 @@ export function apply(
   };
 }
 
-/** How lately each address has written, as far as this server knows: which is not far, since there are many of it, and none of them lasts. */
+/**
+ * How lately each address has written, as far as this server knows: which is not far, since there
+ * are many of it, and none of them lasts.
+ */
 const lately = new Map<string, number[]>();
 function brisk(from: string, now: number): boolean {
   const times = (lately.get(from) ?? []).filter((time) => now - time < 60_000);
@@ -272,9 +311,9 @@ export const addressOf = (request: Request) =>
   "unknown";
 
 /**
- * Answers a request for the book. `vault` is where it is kept, or null if it is kept nowhere, and then there is
- * no book to ask for. `from` is the address the request came from, if whoever calls knows better than the
- * request's own headers say.
+ * Answers a request for the book. `vault` is where it is kept, or null if it is kept nowhere, and
+ * then there is no book to ask for. `from` is the address the request came from, if whoever calls
+ * knows better than the request's own headers say.
  */
 export async function answer(
   request: Request,
@@ -297,14 +336,16 @@ export async function answer(
         return refuse(400, "Which page?");
       }
       const kept = unkept((await vault.read(page))?.body);
-      // Whoever the book belongs to is shown all that is kept: when each hand was here, and where from.
+      // Whoever the book belongs to is shown all that is kept: when each hand was here, and where
+      // from.
       const key = /^Bearer (.+)$/.exec(request.headers.get("authorization") ?? "")?.[1] ?? null;
       if (key !== null) {
         return owner(key)
           ? json({ ...given(kept), entries: kept.entries.map(({ lock: _, ...rest }) => rest) })
           : refuse(403, "That is not the key.");
       }
-      // One who has just written asks for the page as it is this moment; the rest may be given it as it was a moment ago.
+      // One who has just written asks for the page as it is this moment; the rest may be given it
+      // as it was a moment ago.
       return json(
         given(kept),
         200,

@@ -69,7 +69,10 @@ const stars = readStars(await Bun.file(`${KEPT}stars.bin`).arrayBuffer());
 const names = (await Bun.file(`${KEPT}names.json`).json()) as Named[];
 const figures = (await Bun.file(`${KEPT}figures.json`).json()) as Figures;
 const places = (await Bun.file(`${KEPT}places.json`).json()) as Places;
-/** Where NASA's Horizons service puts the Sun, the Moon and the planets at four moments, seen from New York. */
+/**
+ * Where NASA's Horizons service puts the Sun, the Moon and the planets at four moments, seen from
+ * New York.
+ */
 const truth = (await Bun.file("tests/horizons.json").json()) as {
   site: { lon: number; lat: number };
   at: Record<
@@ -119,7 +122,8 @@ describe("the clock and the turning Earth", () => {
     multiply(turn, transpose(turn)).forEach((value, i) =>
       expect(value).toBeCloseTo(identity[i]!, 12),
     );
-    // The point the stars are measured from in 2000 is, by 2100, 1.28 degrees round and 0.56 degrees up.
+    // The point the stars are measured from in 2000 is, by 2100, 1.28 degrees round and 0.56
+    // degrees up.
     const [round, up] = angles(apply(turn, [1, 0, 0]));
     expect(round / RAD).toBeCloseTo(1.2812, 3);
     expect(up / RAD).toBeCloseTo(0.5567, 3);
@@ -204,11 +208,13 @@ describe("the Sun, the Moon and the planets", () => {
       for (const name of ["sun", "moon", ...PLANETS] as Wanderer[]) {
         const body = heavens.body(name, d);
         const want = truth.at[when]![name];
-        // Among the stars, from the middle of the Earth: a planet to a few seconds of arc, and the Moon to under a minute.
+        // Among the stars, from the middle of the Earth: a planet to a few seconds of arc, and the
+        // Moon to under a minute.
         const off =
           between(apply(back, body.at), direction(want.ra * RAD, want.dec * RAD)) / ARCSECOND;
         expect(off).toBeLessThan(name === "moon" ? 60 : 6);
-        // In New York's sky, from New York: the Moon is near enough to be seen in a different place from there.
+        // In New York's sky, from New York: the Moon is near enough to be seen in a different place
+        // from there.
         const local = apply(overhead(place, d), seenFrom(body, place, d));
         const offSky =
           Math.hypot(
@@ -289,7 +295,8 @@ describe("the stars as they are kept", () => {
   test("the stars an eye can see are all there, brightest first, each where it should be", () => {
     expect(stars.count).toBe(described.stars.bright);
     expect(stars.count).toBeGreaterThan(8000);
-    // A star too faint for the eye is kept with them only if a figure is drawn through it, or it has a name.
+    // A star too faint for the eye is kept with them only if a figure is drawn through it, or it
+    // has a name.
     const wanted = new Set(
       [...figures.constellations, ...figures.asterisms]
         .flatMap((figure) => figure.lines.flat())
@@ -312,7 +319,8 @@ describe("the stars as they are kept", () => {
         stars.constellation[i] === 255 || stars.constellation[i]! < figures.constellations.length,
       ).toBe(true);
     }
-    // The brightest of them is Sirius: where it is, how bright, and how near, which is 8.6 light-years.
+    // The brightest of them is Sirius: where it is, how bright, and how near, which is 8.6
+    // light-years.
     const sirius = star("Sirius");
     expect(sirius).toBe(0);
     expect(stars.magnitude[0]).toBeCloseTo(-1.44, 2);
@@ -350,7 +358,8 @@ describe("the stars as they are kept", () => {
       expect(name.length + place.length).toBeGreaterThan(0);
     }
     expect(names.filter(([, name]) => name).length).toBeGreaterThan(400);
-    // Where they are in the sky, to a tenth of a degree: right ascension and declination in degrees.
+    // Where they are in the sky, to a tenth of a degree: right ascension and declination in
+    // degrees.
     for (const [name, ra, dec] of [
       ["Vega", 279.23, 38.78],
       ["Betelgeuse", 88.79, 7.41],
@@ -392,7 +401,8 @@ describe("the stars as they are kept", () => {
         expect(index).toBeLessThan(stars.count);
       }
     }
-    // Orion's figure passes through Betelgeuse and Rigel, and the Plough is drawn within the Great Bear.
+    // Orion's figure passes through Betelgeuse and Rigel, and the Plough is drawn within the Great
+    // Bear.
     const orion = figures.constellations.find((figure) => figure.id === "Ori")!;
     expect(orion.lines.flat()).toContain(star("Betelgeuse"));
     expect(orion.lines.flat()).toContain(star("Rigel"));

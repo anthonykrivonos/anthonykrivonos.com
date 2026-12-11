@@ -58,8 +58,9 @@ export class Browser {
   private readonly listeners = new Map<string, Set<Listener>>();
   private session = "";
   /**
-   * Whether what is asked of the page with `eval` is taken by the browser as its visitor having pressed something.
-   * It is unless this is set false, which is how a page nobody has touched yet is looked at without touching it.
+   * Whether what is asked of the page with `eval` is taken by the browser as its visitor having
+   * pressed something. It is unless this is set false, which is how a page nobody has touched yet
+   * is looked at without touching it.
    */
   gesture = true;
 
@@ -287,8 +288,9 @@ export class Browser {
     });
   }
   async key(key: string, code: string, keyCode: number, modifiers = 0) {
-    // No native key code is sent. On a Mac those are different numbers from the Windows ones, and a key the
-    // page leaves unhandled would be offered to the browser's own menus as some other key altogether.
+    // No native key code is sent. On a Mac those are different numbers from the Windows ones, and a
+    // key the page leaves unhandled would be offered to the browser's own menus as some other key
+    // altogether.
     const event = { key, code, windowsVirtualKeyCode: keyCode, modifiers };
     await this.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...event });
     await this.send("Input.dispatchKeyEvent", { type: "keyUp", ...event });

@@ -5,10 +5,15 @@ import { pathName, walk, type Entry } from "./files.ts";
 import { message } from "./dialogs.ts";
 import type { Os } from "./os.ts";
 
-/** What an entry is called on the screen. Shortcuts drop the extension that makes them shortcuts. */
+/**
+ * What an entry is called on the screen. Shortcuts drop the extension that makes them shortcuts.
+ */
 export const shown = (entry: Entry) => entry.label ?? entry.name.replace(/\.url$/i, "");
 
-/** Opens a folder in a window of its own. `path` leads to it from `root`, which is My Computer unless told otherwise. */
+/**
+ * Opens a folder in a window of its own. `path` leads to it from `root`, which is My Computer
+ * unless told otherwise.
+ */
 export function explorer(os: Os, path: string[] = [], root: Entry = os.root) {
   let at = path;
   const win = os.windows.open({

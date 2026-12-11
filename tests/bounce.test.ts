@@ -11,7 +11,10 @@ const dropped = (height: number, ceiling = Infinity) => {
   ball.moving = true;
   return ball;
 };
-/** Runs a ball on in frames of a sixtieth of a second, for so many seconds or until it lies still, and says how high and how low it got. */
+/**
+ * Runs a ball on in frames of a sixtieth of a second, for so many seconds or until it lies still,
+ * and says how high and how low it got.
+ */
 const run = (ball: Bounce, seconds: number, frame = 1 / 60) => {
   let highest = -Infinity;
   let lowest = Infinity;
@@ -48,8 +51,9 @@ describe("a ball bouncing", () => {
   });
 
   test("it falls as a ball does through air", () => {
-    // Let go from two metres up, and looked at half a second later, before it has landed. Something that falls
-    // against a resistance that goes as the square of its speed has fallen by this much, exactly.
+    // Let go from two metres up, and looked at half a second later, before it has landed. Something
+    // that falls against a resistance that goes as the square of its speed has fallen by this much,
+    // exactly.
     const ball = dropped(2);
     const t = 0.5;
     for (let i = 0; i < 1200; i++) {
@@ -69,7 +73,8 @@ describe("a ball bouncing", () => {
   });
 
   test("it bounces as the game requires a basketball to", () => {
-    // Let fall with its underside 1.8 m from the floor, the top of it is to come back to between 1.2 and 1.4 m.
+    // Let fall with its underside 1.8 m from the floor, the top of it is to come back to between
+    // 1.2 and 1.4 m.
     const top = bounces(dropped(1.8 + R))[0]! + R;
     expect(top).toBeGreaterThan(1.2);
     expect(top).toBeLessThan(1.4);
@@ -82,8 +87,9 @@ describe("a ball bouncing", () => {
     for (let i = 1; i < tops.length; i++) {
       expect(tops[i]!).toBeLessThan(tops[i - 1]!);
     }
-    // Of the bounces that are bounces, and not the last of it rattling to a stop: each keeps between a half and
-    // seven tenths of the height of the one before, which is three quarters to five sixths of its speed.
+    // Of the bounces that are bounces, and not the last of it rattling to a stop: each keeps
+    // between a half and seven tenths of the height of the one before, which is three quarters to
+    // five sixths of its speed.
     const kept = tops
       .slice(1)
       .filter((top) => top > 0.05)
@@ -162,7 +168,8 @@ describe("a ball bouncing", () => {
       expect(Math.abs(ball.v)).toBeLessThanOrEqual(9.5 + 1e-9);
       top = Math.max(top, highest);
     }
-    // Pushed that often it has been hitting the ceiling, and it came down from it each time, and comes to rest.
+    // Pushed that often it has been hitting the ceiling, and it came down from it each time, and
+    // comes to rest.
     expect(top).toBeGreaterThan(2.5 - R);
     run(ball, 240);
     expect(ball.moving).toBe(false);
@@ -184,7 +191,8 @@ describe("a ball bouncing", () => {
     for (let i = 1; i < ball.hits.length; i++) {
       expect(ball.hits[i]!.speed).toBeLessThan(ball.hits[i - 1]!.speed);
     }
-    // The first of them at the speed it left the floor with, less what the air took: a hop of 15 cm is 1.7 m/s.
+    // The first of them at the speed it left the floor with, less what the air took: a hop of 15 cm
+    // is 1.7 m/s.
     expect(ball.hits[0]!.speed).toBeGreaterThan(1.68);
     expect(ball.hits[0]!.speed).toBeLessThan(1.704);
     // Sent up hard enough it meets the ceiling, and that is told apart.

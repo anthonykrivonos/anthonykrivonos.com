@@ -22,26 +22,39 @@
 import { PAGES, inOrder, type Entry, type Leafful, type Stroke } from "./strokes.ts";
 
 declare const ROOM_BOOK: string | null | undefined;
-/** Where the book is asked for and written to: null if the site keeps none, and then it is kept in the browser and nowhere else. */
+/**
+ * Where the book is asked for and written to: null if the site keeps none, and then it is kept in
+ * the browser and nowhere else.
+ */
 const KEPT_AT = typeof ROOM_BOOK === "string" ? ROOM_BOOK : null;
 
-/** Where the reader's mark and key are kept; what they have written that has not been heard to arrive; and the key of whoever the book belongs to. */
+/**
+ * Where the reader's mark and key are kept; what they have written that has not been heard to
+ * arrive; and the key of whoever the book belongs to.
+ */
 const ME = "room.book.me";
 const MINE = "room.book.mine";
 const OWNER = "room.book.key";
 /**
- * How long after the pencil was last lifted what it wrote is sent, in milliseconds; how long after a failure it
- * is tried again; how long what has been heard of a page is taken to be how it still is; and for how long after
- * writing a reader asks the keeper itself what is in the book, and not whatever stands between them and remembers.
+ * How long after the pencil was last lifted what it wrote is sent, in milliseconds; how long after
+ * a failure it is tried again; how long what has been heard of a page is taken to be how it still
+ * is; and for how long after writing a reader asks the keeper itself what is in the book, and not
+ * whatever stands between them and remembers.
  */
 const SETTLES = 2500;
 const AGAIN = 9000;
 const STALE = 30_000;
 const RECENT = 15 * 60_000;
-/** The most that is sent at once, in lines and rubbings, and in characters; and the most that can be sent by a page that is being left. */
+/**
+ * The most that is sent at once, in lines and rubbings, and in characters; and the most that can be
+ * sent by a page that is being left.
+ */
 const ATONCE = { ops: 40, weight: 180_000, leaving: 60_000 };
 
-/** What a reader has done to a page that the keeper has not been heard to have: what they added, and the numbers of what they took back. */
+/**
+ * What a reader has done to a page that the keeper has not been heard to have: what they added, and
+ * the numbers of what they took back.
+ */
 interface Unsent {
   add: Stroke[];
   drop: number[];
@@ -69,21 +82,36 @@ const store = (key: string, value: unknown) => {
 export interface Shelf {
   /** Whether the reader is whoever the book belongs to: whose eraser rubs out anybody's writing. */
   readonly owner: boolean;
-  /** Says which pages are about to be looked at: what is on each is asked for, unless it was asked a moment ago. */
+  /**
+   * Says which pages are about to be looked at: what is on each is asked for, unless it was asked a
+   * moment ago.
+   */
   want: (pages: number[]) => void;
-  /** The reader has drawn a line on a page, or rubbed something out. It is sent a moment after they stop. */
+  /**
+   * The reader has drawn a line on a page, or rubbed something out. It is sent a moment after they
+   * stop.
+   */
   add: (page: number, op: Stroke) => void;
-  /** The reader has taken back something they did to a page: the line or the rubbing with this number. */
+  /**
+   * The reader has taken back something they did to a page: the line or the rubbing with this
+   * number.
+   */
   drop: (page: number, i: number) => void;
   /** Whoever the book belongs to has rubbed out some of what somebody else wrote on a page. */
   amend: (page: number, id: string, op: Stroke) => void;
   /** Whether a page has been heard to have no room on it for more. */
   full: (page: number) => boolean;
-  /** Sends whatever is waiting to be sent, now: and if the page is being left, without waiting to hear that it arrived. */
+  /**
+   * Sends whatever is waiting to be sent, now: and if the page is being left, without waiting to
+   * hear that it arrived.
+   */
   keep: (leaving?: boolean) => void;
 }
 
-/** `arrived` is told what is on a page whenever that is heard, or has changed for any reason but the reader's own writing: what others have put there, and what the reader has. */
+/**
+ * `arrived` is told what is on a page whenever that is heard, or has changed for any reason but the
+ * reader's own writing: what others have put there, and what the reader has.
+ */
 export function createShelf(
   arrived: (page: number, others: Entry[], own: Stroke[]) => void,
 ): Shelf {
@@ -91,7 +119,8 @@ export function createShelf(
   if (!me || typeof me.id !== "string" || typeof me.key !== "string") {
     store(ME, (me = { id: random(8), key: random(16) }));
   }
-  // Whoever the book belongs to can be given their key in the address of the page, once: it is kept, and taken out of the address.
+  // Whoever the book belongs to can be given their key in the address of the page, once: it is
+  // kept, and taken out of the address.
   try {
     const address = new URL(location.href);
     const given = address.searchParams.get("book-key");
@@ -123,7 +152,10 @@ export function createShelf(
     }
   }
   let wrote = Number(saved.wrote) || 0;
-  /** What the keeper has said is on each page, and when it was last asked; which pages are full; and what whoever the book belongs to has rubbed out of others' writing that is still to be sent. */
+  /**
+   * What the keeper has said is on each page, and when it was last asked; which pages are full; and
+   * what whoever the book belongs to has rubbed out of others' writing that is still to be sent.
+   */
   const kept: (Entry[] | null)[] = Array.from({ length: PAGES }, () => null);
   const asked: number[] = Array.from({ length: PAGES }, () => -Infinity);
   const filled: boolean[] = Array.from({ length: PAGES }, () => false);
@@ -142,7 +174,10 @@ export function createShelf(
           .filter(([, page]) => page.add.length || page.drop.length),
       ),
     });
-  /** Says what is on a page now: what the keeper has, with what the reader has done since laid over it. */
+  /**
+   * Says what is on a page now: what the keeper has, with what the reader has done since laid over
+   * it.
+   */
   const tell = (page: number) => {
     const entries = kept[page] ?? [];
     const waiting = unsent[page]!;
@@ -171,7 +206,8 @@ export function createShelf(
     asking.add(page);
     asked[page] = Date.now();
     try {
-      // One who has just written asks past whatever remembers the answer for a while: or they would not see what they wrote.
+      // One who has just written asks past whatever remembers the answer for a while: or they would
+      // not see what they wrote.
       const fresh = Date.now() - wrote < RECENT ? `&fresh=${Date.now().toString(36)}` : "";
       const response = await fetch(`${KEPT_AT}?page=${page}${fresh}`);
       const said = response.ok ? ((await response.json()) as Partial<Leafful> | null) : null;
@@ -182,7 +218,8 @@ export function createShelf(
       filled[page] = !!said.full;
       tell(page);
     } catch {
-      // Then the page is what the reader has of it: and it is asked for again sooner than it would have been.
+      // Then the page is what the reader has of it: and it is asked for again sooner than it would
+      // have been.
       asked[page] = Date.now() - STALE * 0.7;
     } finally {
       asking.delete(page);
@@ -236,7 +273,8 @@ export function createShelf(
         const gone = new Set(add.map((op) => op.i));
         const taken = new Set(drop);
         if (response.ok) {
-          // The keeper has it. What the keeper is known to have is brought up to date, without asking for all of it again.
+          // The keeper has it. What the keeper is known to have is brought up to date, without
+          // asking for all of it again.
           const entries = kept[page];
           if (entries) {
             let mine = entries.find((entry) => entry.id === me!.id);
@@ -254,12 +292,14 @@ export function createShelf(
           waiting.drop = waiting.drop.filter((i) => !taken.has(i));
           filled[page] = !!said?.full;
         } else if (response.status === 413) {
-          // The page is full, or the reader has written all that one reader may on it: what was sent is not kept.
+          // The page is full, or the reader has written all that one reader may on it: what was
+          // sent is not kept.
           filled[page] = true;
           waiting.add = [];
           tell(page);
         } else if (response.status === 403) {
-          // The keeper knows this mark by another key. The reader takes a new mark, and what they have written goes under that.
+          // The keeper knows this mark by another key. The reader takes a new mark, and what they
+          // have written goes under that.
           store(ME, (me = { id: random(8), key: random(16) }));
           more = true;
         } else if (response.status === 400 || response.status === 422) {
@@ -268,12 +308,14 @@ export function createShelf(
           waiting.drop = waiting.drop.filter((i) => !taken.has(i));
           tell(page);
         } else {
-          // The keeper is not there, or is not well: what was written stays where it is, and is sent again later.
+          // The keeper is not there, or is not well: what was written stays where it is, and is
+          // sent again later.
           throw new Error(String(response.status));
         }
         remember();
       }
-      // And what whoever the book belongs to has rubbed out of anybody else's writing: each of theirs by itself.
+      // And what whoever the book belongs to has rubbed out of anybody else's writing: each of
+      // theirs by itself.
       for (const [id, ops] of edits) {
         const response = await post(
           JSON.stringify({ admin: owner, id, page, add: ops, drop: [] }),
@@ -298,7 +340,8 @@ export function createShelf(
         }
       }
     } catch {
-      // Each time it fails it is left longer before it is tried again: a keeper that is not there is not asked all day.
+      // Each time it fails it is left longer before it is tried again: a keeper that is not there
+      // is not asked all day.
       sending.delete(page);
       later(Math.min(AGAIN * 2 ** failed++, 300_000));
       return;

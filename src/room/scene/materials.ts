@@ -19,8 +19,9 @@ const SURFACE =
 
 export const RECIPES = {
   /**
-   * Parquet: square blocks of five oak strips, every block turned a quarter from its neighbours, which makes
-   * the checkerboard. Sixteen blocks, so that no board is seen twice within arm's reach.
+   * Parquet: square blocks of five oak strips, every block turned a quarter from its neighbours,
+   * which makes the checkerboard. Sixteen blocks, so that no board is seen twice within arm's
+   * reach.
    */
   parquet: {
     size: 1024,
@@ -64,7 +65,10 @@ ${SURFACE} {
 }`,
   },
 
-  /** Furniture wood, sawn along the grain. Lightness only: the material's colour makes it walnut or pine. */
+  /**
+   * Furniture wood, sawn along the grain. Lightness only: the material's colour makes it walnut or
+   * pine.
+   */
   wood: {
     size: 512,
     tile: 0.8,
@@ -105,7 +109,9 @@ ${SURFACE} {
 }`,
   },
 
-  /** Moulded plastic, as the cases of computers were: a fine, even tooth that takes the shine off. */
+  /**
+   * Moulded plastic, as the cases of computers were: a fine, even tooth that takes the shine off.
+   */
   plastic: {
     size: 512,
     tile: 0.05,
@@ -120,7 +126,10 @@ ${SURFACE} {
 }`,
   },
 
-  /** Cloth in a plain weave, a thread to the millimetre: each thread rounded, rising over one and under the next. */
+  /**
+   * Cloth in a plain weave, a thread to the millimetre: each thread rounded, rising over one and
+   * under the next.
+   */
   fabric: {
     size: 512,
     tile: 0.032,
@@ -143,7 +152,10 @@ ${SURFACE} {
 }`,
   },
 
-  /** Laminate: flat and hard, with the smears of hands and cloths on it and a few hairline scratches. */
+  /**
+   * Laminate: flat and hard, with the smears of hands and cloths on it and a few hairline
+   * scratches.
+   */
   laminate: {
     size: 512,
     tile: 0.6,
@@ -214,13 +226,19 @@ type Options = MeshPhysicalMaterialParameters;
 let baked: Record<Name, Surface>;
 let baker: Baker;
 
-/** Works the surfaces out, waiting for `pause` between each. Nothing below can be used until this has finished. */
+/**
+ * Works the surfaces out, waiting for `pause` between each. Nothing below can be used until this
+ * has finished.
+ */
 export async function prepareSurfaces(renderer: WebGLRenderer, pause: () => Promise<void>) {
   baker = new Baker(renderer);
   baked = await baker.bake(RECIPES, pause);
 }
 
-/** The lie of a surface from a drawn picture of its heights, white high and black low. The picture is then done with. */
+/**
+ * The lie of a surface from a drawn picture of its heights, white high and black low. The picture
+ * is then done with.
+ */
 export const emboss = (heights: Texture, slope: number) => {
   const image = heights.image as { width: number; height: number };
   const lie = baker.emboss(heights, image.width, image.height, slope);
@@ -228,7 +246,10 @@ export const emboss = (heights: Texture, slope: number) => {
   return lie;
 };
 
-/** A material with the surface called `name`. It is the costlier kind only if it asks for a lacquer or a nap. */
+/**
+ * A material with the surface called `name`. It is the costlier kind only if it asks for a lacquer
+ * or a nap.
+ */
 function over(name: Name, options: Options): MeshStandardMaterial {
   const surface = baked[name];
   const all: Options = {
@@ -276,7 +297,10 @@ export const enamel = (colour: number, roughness = 0.42, extra: Options = {}) =>
 export const laminate = (colour: number, roughness = 0.5, extra: Options = {}) =>
   over("laminate", { color: colour, roughness, ...extra });
 
-/** Cloth. Its nap catches light at a glancing angle, which is most of what makes cloth look like cloth. */
+/**
+ * Cloth. Its nap catches light at a glancing angle, which is most of what makes cloth look like
+ * cloth.
+ */
 export function fabric(colour: number, extra: Options = {}) {
   const nap = new Color(colour).lerp(new Color(0xffffff), 0.35);
   return over("fabric", {
@@ -293,7 +317,10 @@ export function fabric(colour: number, extra: Options = {}) {
 export const rubber = (picture: Texture, extra: Options = {}) =>
   over("rubber", { map: picture, roughness: 0.9, normalScale: new Vector2(1.4, 1.4), ...extra });
 
-/** A printed sheet: a poster, a photograph, a label. `gloss` is 0 for newsprint and 1 for a magazine cover. */
+/**
+ * A printed sheet: a poster, a photograph, a label. `gloss` is 0 for newsprint and 1 for a magazine
+ * cover.
+ */
 export const printed = (picture: Texture | null, gloss = 0.5, extra: Options = {}) =>
   over("paper", {
     ...(picture ? { map: picture } : {}),

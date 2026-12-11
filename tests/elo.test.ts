@@ -11,8 +11,8 @@ const log = (
 ) => `---\n${frontmatter}\n---\n\n${body}\n`;
 
 describe("the rating log", () => {
-  // What is in the site's own log is its owner's to change, at any time, and to do without: all that is asked of
-  // it here is that if there is one, it is a log.
+  // What is in the site's own log is its owner's to change, at any time, and to do without: all
+  // that is asked of it here is that if there is one, it is a log.
   test("the site's own log can be read: it names its chart, and lists dated readings oldest first", async () => {
     const elo = await loadElo();
     if (!elo) {
@@ -196,12 +196,15 @@ describe("the chart drawn from the log", () => {
       "Jan",
     ]);
     expect(chart.months.at(-1)).toEqual({ name: "Jan", year: 2027 });
-    // The sixteenth of a month of thirty-one days is fifteen days into it; the first of a month is on its mark; and so on.
+    // The sixteenth of a month of thirty-one days is fifteen days into it; the first of a month is
+    // on its mark; and so on.
     expect(chart.points.map((point) => point.along)).toEqual([15 / 31, 1, 4 + 10 / 31]);
     expect(chart.points.map((point) => point.value)).toEqual([200, 400, 812]);
-    // It says the years its readings were taken in, and not the one its last month happens to run into.
+    // It says the years its readings were taken in, and not the one its last month happens to run
+    // into.
     expect(chart.years).toBe("2026");
-    // A month alone is its first day, and a reading on the first day of the last month ends the chart there.
+    // A month alone is its first day, and a reading on the first day of the last month ends the
+    // chart there.
     expect(
       charted([
         ["2026-08", 200],
@@ -246,7 +249,8 @@ describe("the chart drawn from the log", () => {
     )!;
     expect(close.top).toBe(2000);
     expect(close.goal!.up).toBe(1);
-    // On it, it is reached: and past it the side goes on up, with room over the highest reading as before.
+    // On it, it is reached: and past it the side goes on up, with room over the highest reading as
+    // before.
     expect(
       charted(
         [
@@ -286,8 +290,8 @@ describe("the chart drawn from the log", () => {
 });
 
 describe("the chart laid out on the board", () => {
-  // The board's picture, and how long something comes out in the hand it is written in: a figure there is rather
-  // under half as wide as it is tall.
+  // The board's picture, and how long something comes out in the hand it is written in: a figure
+  // there is rather under half as wide as it is tall.
   const W = 1408;
   const H = 1047;
   const frame = framed(W, H);
@@ -309,7 +313,10 @@ describe("the chart laid out on the board", () => {
         y0 + ((next[1] - y0) * step) / steps,
       ]);
     });
-  /** Lays a log out, and looks over what is written on it: nothing is to be written over anything else, or off the chart. */
+  /**
+   * Lays a log out, and looks over what is written on it: nothing is to be written over anything
+   * else, or off the chart.
+   */
   const looked = (readings: [string, number][], goal: number | null) => {
     const chart = charted(readings, goal)!;
     const plan = laid(chart, frame, span);
@@ -334,7 +341,8 @@ describe("the chart laid out on the board", () => {
     expect(plan.last.clear).toBe(true);
     expect([plan.last.of, plan.last.says]).toEqual([end, String(chart.points[end]!.value)]);
     expect(plan.dots.at(-1)).toBe(end);
-    // Of the rest, those that are said have spots, are said in order, and are neither crowded together nor up against the last.
+    // Of the rest, those that are said have spots, are said in order, and are neither crowded
+    // together nor up against the last.
     expect(
       plan.said.every(
         (written) =>
@@ -352,7 +360,8 @@ describe("the chart laid out on the board", () => {
     for (const x of at) {
       expect(plan.spots[end]![0] - x).toBeGreaterThanOrEqual(170 * k);
     }
-    // Every reading is on the chart, each no further left than the one before; and a few of the months are named.
+    // Every reading is on the chart, each no further left than the one before; and a few of the
+    // months are named.
     plan.spots.forEach(([x, y], i) => {
       expect(x).toBeGreaterThan(corner[0]);
       expect(x).toBeLessThan(frame.right);
@@ -487,8 +496,9 @@ describe("the chart laid out on the board", () => {
   });
 
   test("whatever is in the log, nothing on the chart is written over anything else", () => {
-    // A great many logs, made up: a rating that mostly climbs, by fits and starts, read every few days or every few
-    // months, for a few weeks or for some years, with something to make for or with nothing.
+    // A great many logs, made up: a rating that mostly climbs, by fits and starts, read every few
+    // days or every few months, for a few weeks or for some years, with something to make for or
+    // with nothing.
     let seed = 20261211;
     const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let trial = 0; trial < 500; trial++) {

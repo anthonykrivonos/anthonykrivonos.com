@@ -17,29 +17,48 @@ import { createShelf } from "./shelf.ts";
 import { PAGES, SHEET } from "./strokes.ts";
 
 const { wide: W, long: L, leaves: LEAVES, thick: THICK } = NOTEBOOK;
-/** How much of a page's outer corners turns it: a corner is cut off by a line that leaves this much of each edge, in metres. */
+/**
+ * How much of a page's outer corners turns it: a corner is cut off by a line that leaves this much
+ * of each edge, in metres.
+ */
 const CORNER = 0.024;
 /**
- * How far over the leaf that is uppermost on either side lies when nothing holds it down: a book that has been
- * opened does not lie quite flat. And how far it comes when a pointer is on the corner of it, to show that it can
- * be turned.
+ * How far over the leaf that is uppermost on either side lies when nothing holds it down: a book
+ * that has been opened does not lie quite flat. And how far it comes when a pointer is on the
+ * corner of it, to show that it can be turned.
  */
 const RESTS = 0.0045;
 const PEEKS = 0.032;
-/** How high above the paper a pencil is held when it is not writing, in metres; and how each thing leans in the hand, across and down the page. */
+/**
+ * How high above the paper a pencil is held when it is not writing, in metres; and how each thing
+ * leans in the hand, across and down the page.
+ */
 const HOVERS = 0.007;
 const LEAN = { pencil: [0.46, 0.36], eraser: [0.34, 0.3] } as const;
-/** How stiffly a leaf and the cover go to where they are going, and how much they are slowed on the way. */
+/**
+ * How stiffly a leaf and the cover go to where they are going, and how much they are slowed on the
+ * way.
+ */
 const SPRING = { leaf: [46, 10.5], cover: [30, 10] } as const;
-/** How much further over a leaf has to be than the one under it, at the least, while both are in the air: so that neither is ever in the other. */
+/**
+ * How much further over a leaf has to be than the one under it, at the least, while both are in the
+ * air: so that neither is ever in the other.
+ */
 const APART = 0.035;
-/** How long a pencil stays in the hand with no pointer on a page, in seconds: after a mouse has left it, and after a finger has lifted. */
+/**
+ * How long a pencil stays in the hand with no pointer on a page, in seconds: after a mouse has left
+ * it, and after a finger has lifted.
+ */
 const KEEPS = { mouse: 1.5, finger: 3 };
-/** How long the point of a pencil takes to catch up with the pointer that leads it, in seconds: which smooths a hand's small tremors out of a line. */
+/**
+ * How long the point of a pencil takes to catch up with the pointer that leads it, in seconds:
+ * which smooths a hand's small tremors out of a line.
+ */
 const TRAILS = { mouse: 0.022, pen: 0.008 };
 /**
- * How far the top of a pencil is left behind by its point, as the point goes: by so much of a lean for every metre
- * a second it is going, and by no more than so much however fast. It is little, and is what a hand does.
+ * How far the top of a pencil is left behind by its point, as the point goes: by so much of a lean
+ * for every metre a second it is going, and by no more than so much however fast. It is little, and
+ * is what a hand does.
  */
 const SWAYS = { by: 0.5, most: 0.13 };
 
@@ -52,9 +71,9 @@ interface Leaf {
   held: boolean;
 }
 /**
- * A pencil or an eraser: how far it has come to hand, from 0 to 1; where it is over the page, how high the paper
- * is there, how far above that it is held, and how it leans. And where it was a moment ago, and how fast it is
- * going, across the page and up it, in metres a second.
+ * A pencil or an eraser: how far it has come to hand, from 0 to 1; where it is over the page, how
+ * high the paper is there, how far above that it is held, and how it leans. And where it was a
+ * moment ago, and how fast it is going, across the page and up it, in metres a second.
  */
 interface Hand {
   taken: number;
@@ -65,7 +84,10 @@ interface Hand {
   was: Place;
   going: [number, number];
 }
-/** What a point of the open book is: and, of a corner, which leaf it turns and which way; and of a page, which page, and which side it is on. */
+/**
+ * What a point of the open book is: and, of a corner, which leaf it turns and which way; and of a
+ * page, which page, and which side it is on.
+ */
 interface Zone {
   on: Over;
   leaf?: number;
@@ -80,7 +102,10 @@ const smooth = (from: number, to: number, value: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** `sharp` is how many pixels of the display there are to a metre of a page, seen from over the book: its pages are drawn that finely. */
+/**
+ * `sharp` is how many pixels of the display there are to a metre of a page, seen from over the
+ * book: its pages are drawn that finely.
+ */
 export function createBook(host: BookHost, sharp: number): Book {
   const leaves: Leaf[] = Array.from({ length: LEAVES }, () => ({
     turn: 0,
@@ -109,23 +134,33 @@ export function createBook(host: BookHost, sharp: number): Book {
       going: [0, 0],
     },
   };
-  /** Whether the book is wanted open, and how far open it is; what is in use, the pencil or the eraser, or neither, which then both lie beside the book; and the page that is nearer. */
+  /**
+   * Whether the book is wanted open, and how far open it is; what is in use, the pencil or the
+   * eraser, or neither, which then both lie beside the book; and the page that is nearer.
+   */
   let wanted = false;
   let cover = 0;
   let swing = 0;
   let tool: Tool | null = "pencil";
   let side: -1 | 1 = 1;
-  /** Where the book is seen from: across it, up it, and above the desk. And how it is being looked at. */
+  /**
+   * Where the book is seen from: across it, up it, and above the desk. And how it is being looked
+   * at.
+   */
   let eye: [number, number, number] = [W / 2, 0, 0.6];
   let view: View = "whole";
-  // Where the pointer is, if it is anywhere; whether it is a finger; whether it is pressed; and what it was last said to be on.
+  // Where the pointer is, if it is anywhere; whether it is a finger; whether it is pressed; and
+  // what it was last said to be on.
   let pointer: Place | null = null;
   let finger = false;
   let pressed = false;
   let stirred = true;
   let said: Over = null;
   let saidHeld = false;
-  /** Whether the pencil, or the eraser, is in the hand; and how long it is since a pointer was on a page, in seconds. */
+  /**
+   * Whether the pencil, or the eraser, is in the hand; and how long it is since a pointer was on a
+   * page, in seconds.
+   */
   let inHand = false;
   let idle = Infinity;
   let grip: {
@@ -140,7 +175,8 @@ export function createBook(host: BookHost, sharp: number): Book {
   let peek: { leaf: number; lead: number } | null = null;
   /** Leaves that have been asked to turn, and are waiting for the hand to be out of their way. */
   const turns: (1 | -1)[] = [];
-  // The line being drawn: which page it is on and which side that is, how hard the pencil is pressed, where its point is and when it was there, and how fast it is going.
+  // The line being drawn: which page it is on and which side that is, how hard the pencil is
+  // pressed, where its point is and when it was there, and how fast it is going.
   let line: {
     page: number;
     side: -1 | 1;
@@ -162,10 +198,16 @@ export function createBook(host: BookHost, sharp: number): Book {
 
   /** How many leaves are over, or going over. */
   const gone = () => leaves.reduce((sum, leaf) => sum + leaf.to, 0);
-  /** Whether a leaf is in the air: further from where it is going than one that only rests, or shows its corner. */
+  /**
+   * Whether a leaf is in the air: further from where it is going than one that only rests, or shows
+   * its corner.
+   */
   const aloft = (leaf: Leaf) => leaf.held || Math.abs(leaf.turn - leaf.to) > PEEKS + 0.02;
   const steady = () => cover === 1 && !turns.length && !leaves.some(aloft);
-  /** Which pages are to be seen, or soon may be: the two that are open, the two of any leaf in the air, and the ones beyond. */
+  /**
+   * Which pages are to be seen, or soon may be: the two that are open, the two of any leaf in the
+   * air, and the ones beyond.
+   */
   const look = () => {
     const n = gone();
     const pages = [2 * n - 1, 2 * n, 2 * n + 1, 2 * n + 2, 2 * n - 3, 2 * n - 2];
@@ -190,7 +232,10 @@ export function createBook(host: BookHost, sharp: number): Book {
         ? NOTEBOOK.onLeft(n - 1)
         : NOTEBOOK.opened;
   };
-  /** Where a pointer is on something that is so high above the desk: it is said where it would be on the book shut, and is looked along from the eye. */
+  /**
+   * Where a pointer is on something that is so high above the desk: it is said where it would be on
+   * the book shut, and is looked along from the eye.
+   */
   const onto = ([a, u]: Place, high: number): Place => {
     const k = (eye[2] - high) / Math.max(0.05, eye[2] - THICK);
     return [eye[0] + (a - eye[0]) * k, eye[1] + (u - eye[1]) * k];
@@ -216,7 +261,8 @@ export function createBook(host: BookHost, sharp: number): Book {
     }
     const which: -1 | 1 = at[0] > 0 ? 1 : -1;
     const [a, u] = onto(at, paper(which));
-    // Off the paper, there is the rest of the book, and the desk beside it that its pencil and its eraser lie on: and beyond those, the desk.
+    // Off the paper, there is the rest of the book, and the desk beside it that its pencil and its
+    // eraser lie on: and beyond those, the desk.
     if (Math.abs(u) > L / 2 || Math.abs(a) > W || a * which < 0) {
       return {
         on:
@@ -227,16 +273,16 @@ export function createBook(host: BookHost, sharp: number): Book {
     }
     const n = gone();
     const leaf = which > 0 ? n : n - 1;
-    // The inside of the cover is not written on, and has no corner to turn. But it has something on it to read,
-    // and is gone nearer as a page is, where it is too small in the picture to read from where it is, or is the
-    // one beside the one that is being looked at.
+    // The inside of the cover is not written on, and has no corner to turn. But it has something on
+    // it to read, and is gone nearer as a page is, where it is too small in the picture to read
+    // from where it is, or is the one beside the one that is being looked at.
     if (leaf < 0) {
       return view === "far" || (view === "page" && which !== side)
         ? { on: "nearer", side: which }
         : { on: "book" };
     }
-    // The leaves that do not turn have no corners to turn them by. But the uppermost of them is a page like the
-    // rest, the last in the book, and is written on as they are.
+    // The leaves that do not turn have no corners to turn them by. But the uppermost of them is a
+    // page like the rest, the last in the book, and is written on as they are.
     if (leaf < LEAVES && W - Math.abs(a) + L / 2 - Math.abs(u) < CORNER && cover === 1) {
       return { on: "corner", leaf, way: which };
     }
@@ -244,7 +290,8 @@ export function createBook(host: BookHost, sharp: number): Book {
     if (page >= PAGES) {
       return { on: "book" };
     }
-    // A page that is too small in the picture to write on is gone nearer: and so is the one beside the one that is being looked at.
+    // A page that is too small in the picture to write on is gone nearer: and so is the one beside
+    // the one that is being looked at.
     if (view === "far" || (view === "page" && which !== side)) {
       return { on: "nearer", page, side: which };
     }
@@ -258,9 +305,14 @@ export function createBook(host: BookHost, sharp: number): Book {
       side: which,
     };
   };
-  /** Which end of a leaf leads when it is held at a point so far up the page: its bottom, held low. */
+  /**
+   * Which end of a leaf leads when it is held at a point so far up the page: its bottom, held low.
+   */
   const leading = (u: number) => clamp((-u / (L / 2)) * 1.25, -1, 1);
-  /** A point of the book as a point of one of its pages, in millimetres from the page's top left corner: and no further off the page than a hand runs. */
+  /**
+   * A point of the book as a point of one of its pages, in millimetres from the page's top left
+   * corner: and no further off the page than a hand runs.
+   */
   const onPage = ([a, u]: Place, which: -1 | 1): [number, number] => [
     clamp((which > 0 ? a : a + W) * 1000, -3, SHEET.wide + 3),
     clamp((L / 2 - u) * 1000, -3, SHEET.long + 3),
@@ -287,7 +339,9 @@ export function createBook(host: BookHost, sharp: number): Book {
     side = to ? -1 : 1;
     look();
   };
-  /** Turns the next leaf over, or the last one back: if there is one, and nothing has hold of it. */
+  /**
+   * Turns the next leaf over, or the last one back: if there is one, and nothing has hold of it.
+   */
   const flip = (way: 1 | -1): boolean => {
     const n = gone();
     const leaf = leaves[way > 0 ? n : n - 1];
@@ -299,7 +353,10 @@ export function createBook(host: BookHost, sharp: number): Book {
     release(leaf, way > 0 ? 1 : 0);
     return true;
   };
-  /** Ends the line that is being drawn, and sees that it is kept: or, if it is `unwanted` after all, takes it off the page again. */
+  /**
+   * Ends the line that is being drawn, and sees that it is kept: or, if it is `unwanted` after all,
+   * takes it off the page again.
+   */
   const lift = (unwanted = false) => {
     if (!line) {
       return;
@@ -331,7 +388,8 @@ export function createBook(host: BookHost, sharp: number): Book {
     const rubbing = tool === "eraser";
     const on = onto(at, paper(which));
     const [x, y] = onPage(on, which);
-    // A pencil that cannot say how hard it is pressed comes down lightly and is pressed as it slows. An eraser is leant on.
+    // A pencil that cannot say how hard it is pressed comes down lightly and is pressed as it
+    // slows. An eraser is leant on.
     const first = hard ?? (rubbing ? 0.75 : 0.34);
     if (!ink.begin(page, rubbing ? "e" : "p", x, y, first, rubbing && shelf.owner)) {
       return false;
@@ -351,12 +409,14 @@ export function createBook(host: BookHost, sharp: number): Book {
     return true;
   };
 
-  // What is in the book is asked for as soon as there is a book to put it in: before it is opened, with any luck.
+  // What is in the book is asked for as soon as there is a book to put it in: before it is opened,
+  // with any luck.
   look();
 
   const book: Book = {
     get posed(): Posed {
-      // A leaf that is over is brought back by the cover as the cover shuts, flat against it: and goes over with it again when it opens.
+      // A leaf that is over is brought back by the cover as the cover shuts, flat against it: and
+      // goes over with it again when it opens.
       const shown = leaves.map((leaf) =>
         leaf.turn > cover
           ? { turn: cover, lead: 0, carried: true }
@@ -368,7 +428,8 @@ export function createBook(host: BookHost, sharp: number): Book {
           ? { at: hand.at, on: hand.on, lift: hand.lift, lean: hand.lean, taken: hand.taken }
           : null;
       };
-      // What lies beside the book to be taken up: whichever of the two is not in use, once it has been put down.
+      // What lies beside the book to be taken up: whichever of the two is not in use, once it has
+      // been put down.
       const offered = (["pencil", "eraser"] as const).filter(
         (which) => cover === 1 && tool !== which && hands[which].taken === 0,
       );
@@ -384,7 +445,8 @@ export function createBook(host: BookHost, sharp: number): Book {
       }
       wanted = on;
       if (on) {
-        // Whoever opens the book finds its pencil ready to hand, though it was put down the last time.
+        // Whoever opens the book finds its pencil ready to hand, though it was put down the last
+        // time.
         tool ??= "pencil";
         look();
       } else {
@@ -422,13 +484,14 @@ export function createBook(host: BookHost, sharp: number): Book {
         }
         moving = true;
       }
-      // A leaf that was asked to turn while a pencil was over it turns once the pencil is out of its way.
+      // A leaf that was asked to turn while a pencil was over it turns once the pencil is out of
+      // its way.
       if (turns.length && hands.pencil.taken < 0.4 && hands.eraser.taken < 0.4) {
         flip(turns.shift()!);
         moving = true;
       }
-      // The leaves: each is held, or goes to where it is going, or rests a little short of it if it is the
-      // uppermost on its side and nothing presses it flat.
+      // The leaves: each is held, or goes to where it is going, or rests a little short of it if it
+      // is the uppermost on its side and nothing presses it flat.
       const n = gone();
       for (const [i, leaf] of leaves.entries()) {
         if (leaf.held) {
@@ -439,7 +502,8 @@ export function createBook(host: BookHost, sharp: number): Book {
         const down = line?.side === (leaf.to ? -1 : 1);
         const shows = peek?.leaf === i && !grip ? PEEKS : top && cover === 1 && !down ? RESTS : 0;
         const goes = leaf.to ? 1 - shows : shows;
-        // At rest it is the corner nearest the reader that stands up, whichever end of it led on the way over.
+        // At rest it is the corner nearest the reader that stands up, whichever end of it led on
+        // the way over.
         const lies = peek?.leaf === i && !grip ? peek.lead : leaf.to ? -1 : 1;
         if (lies !== leaf.lead && Math.abs(leaf.turn - leaf.to) < 0.1) {
           leaf.lead += (lies - leaf.lead) * (1 - Math.exp(-dt / 0.16));
@@ -463,7 +527,8 @@ export function createBook(host: BookHost, sharp: number): Book {
         }
         moving = true;
       }
-      // No leaf is ever in another: one that is over lies on those that went before it, and one that is not, under them.
+      // No leaf is ever in another: one that is over lies on those that went before it, and one
+      // that is not, under them.
       const gap = (turn: number) => APART * Math.sin(Math.PI * clamp(turn));
       for (let i = 1; i < LEAVES; i++) {
         const leaf = leaves[i]!;
@@ -484,14 +549,15 @@ export function createBook(host: BookHost, sharp: number): Book {
         }
       }
 
-      // What the pointer is on may have changed without its moving: a leaf has landed, a page has been drawn.
+      // What the pointer is on may have changed without its moving: a leaf has landed, a page has
+      // been drawn.
       const here = pointer && !pressed ? zone(pointer) : null;
       if (pointer && !pressed) {
         say(here!.on);
       }
-      // The pencil, or the eraser: it comes to the hand when a pointer comes over a page, stays there while it
-      // is anywhere about the book, and goes back to where it lies when it has not been wanted for a while, or
-      // a leaf is to be turned, or the book is shut.
+      // The pencil, or the eraser: it comes to the hand when a pointer comes over a page, stays
+      // there while it is anywhere about the book, and goes back to where it lies when it has not
+      // been wanted for a while, or a leaf is to be turned, or the book is shut.
       const paged = !!line || here?.on === "page";
       idle = paged ? 0 : idle + dt;
       if (paged) {
@@ -515,7 +581,8 @@ export function createBook(host: BookHost, sharp: number): Book {
         if (!take) {
           continue;
         }
-        // Its point follows the pointer over the page, a moment behind; and is where the line is, while there is one.
+        // Its point follows the pointer over the page, a moment behind; and is where the line is,
+        // while there is one.
         if (line) {
           hand.at = line.at;
           hand.on = paper(line.side);
@@ -539,7 +606,8 @@ export function createBook(host: BookHost, sharp: number): Book {
           }
           moving = true;
         }
-        // How fast its point is going, and which way: by where it was a moment ago, unless it has only just been put there.
+        // How fast its point is going, and which way: by where it was a moment ago, unless it has
+        // only just been put there.
         const [da, du] = [hand.at[0] - hand.was[0], hand.at[1] - hand.was[1]];
         const settled = 1 - Math.exp(-dt / 0.07);
         const fast: Place = dt > 0 && Math.hypot(da, du) < 0.03 ? [da / dt, du / dt] : [0, 0];
@@ -553,8 +621,9 @@ export function createBook(host: BookHost, sharp: number): Book {
         } else {
           moving = true;
         }
-        // It leans the way it is held: and a little against the way it is going, as the top of a pencil lags its
-        // point. Up the page is away from the reader, which is the way its top leans less.
+        // It leans the way it is held: and a little against the way it is going, as the top of a
+        // pencil lags its point. Up the page is away from the reader, which is the way its top
+        // leans less.
         const sway = (going: number) => clamp(going * SWAYS.by, -SWAYS.most, SWAYS.most);
         const base = LEAN[which];
         const aim: [number, number] = [
@@ -650,7 +719,8 @@ export function createBook(host: BookHost, sharp: number): Book {
         if (press(here.page!, here.side!, at, hard, now) && tool) {
           inHand = true;
           idle = 0;
-          // Whatever was in the hand is where the pointer has come down, at once: a finger gives no warning of where that will be.
+          // Whatever was in the hand is where the pointer has come down, at once: a finger gives no
+          // warning of where that will be.
           const hand = hands[tool];
           hand.at = line!.at;
           hand.on = paper(line!.side);
@@ -674,9 +744,10 @@ export function createBook(host: BookHost, sharp: number): Book {
         const leaf = leaves[grip.leaf]!;
         const [a, u, , when] = last;
         grip.far = Math.max(grip.far, Math.hypot(a - grip.from[0], u - grip.from[1]));
-        // The corner that is held is kept under the pointer: which, once it is off the page, is nearer the eye
-        // than the page is, and is looked for along the line from the eye. Not while it has only just left the
-        // page: there, lifting it carries it away from the pointer, and looking for it so would have it leap.
+        // The corner that is held is kept under the pointer: which, once it is off the page, is
+        // nearer the eye than the page is, and is looked for along the line from the eye. Not while
+        // it has only just left the page: there, lifting it carries it away from the pointer, and
+        // looking for it so would have it leap.
         const lead = leading(u) * (grip.way > 0 ? 1 : -1);
         const [, high] = edgeAt(overAt(leaf.turn, leaf.lead, grip.along));
         const flat = onto([a, u], paper(grip.way))[0];
@@ -693,7 +764,8 @@ export function createBook(host: BookHost, sharp: number): Book {
         for (const [a, u, felt, when] of through) {
           const to = onto([a, u], paper(line.side));
           const dt = Math.max(0.001, (when - line.when) / 1000);
-          // The point trails the pointer by a moment: a pen's by less, which says exactly where it is.
+          // The point trails the pointer by a moment: a pen's by less, which says exactly where it
+          // is.
           const k = 1 - Math.exp(-dt / (line.felt ? TRAILS.pen : TRAILS.mouse));
           const at: Place = [
             line.at[0] + (to[0] - line.at[0]) * k,
@@ -733,9 +805,10 @@ export function createBook(host: BookHost, sharp: number): Book {
       stirred = true;
       if (grip) {
         const leaf = leaves[grip.leaf]!;
-        // A press that went nowhere was a click on the corner, and turns the leaf: once whatever is in the hand
-        // is out of its way. One that carried it is let go where it is, to fall the way it was going: which is
-        // told by the corner that was held, since that is ahead of the rest of the leaf, and by how fast it was going.
+        // A press that went nowhere was a click on the corner, and turns the leaf: once whatever is
+        // in the hand is out of its way. One that carried it is let go where it is, to fall the way
+        // it was going: which is told by the corner that was held, since that is ahead of the rest
+        // of the leaf, and by how fast it was going.
         if (grip.far < 0.004) {
           leaf.held = false;
           turns.push(grip.way);
@@ -777,8 +850,9 @@ export function createBook(host: BookHost, sharp: number): Book {
         release(leaves[grip.leaf]!, leaves[grip.leaf]!.to);
         grip = null;
       }
-      // What there is of the line is kept: it is on the paper. Unless it had only just been begun, as the first of
-      // two fingers begins one on its way to being a pinch: that was no line, and is taken off again.
+      // What there is of the line is kept: it is on the paper. Unless it had only just been begun,
+      // as the first of two fingers begins one on its way to being a pinch: that was no line, and
+      // is taken off again.
       const stray = !!line && performance.now() - line.began < 400;
       lift(stray);
       if (stray) {

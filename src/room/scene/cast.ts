@@ -54,23 +54,28 @@ import { LAMP, NOTEBOOK } from "./plan.ts";
 
 const { wide: W, long: L } = NOTEBOOK;
 /**
- * What of the desk the shadow can fall on, in the book's own terms: across, from a little left of its spine to
- * well right of its pages, and from above the top of them to below the bottom.
+ * What of the desk the shadow can fall on, in the book's own terms: across, from a little left of
+ * its spine to well right of its pages, and from above the top of them to below the bottom.
  */
 const REGION = { left: -0.014, right: W + 0.13, top: -L / 2 - 0.11, bottom: L / 2 + 0.03 } as const;
-/** How high above the desk the piece of the shadow lies that is beside the book: clear of the eraser, which is the tallest thing there. */
+/**
+ * How high above the desk the piece of the shadow lies that is beside the book: clear of the
+ * eraser, which is the tallest thing there.
+ */
 const BESIDE = NOTEBOOK.eraser.size[1] + 0.0015;
 /** How far above a leaf its second skin lies, in metres: less than the leaf above it does. */
 const SKIN = 0.00007;
 /**
- * The light that reaches the desk from nowhere in particular: from the window, from the monitor, and from the
- * walls. A little, and bluish. It is what keeps a leaf's shadow from being all the lava lamp's colour.
+ * The light that reaches the desk from nowhere in particular: from the window, from the monitor,
+ * and from the walls. A little, and bluish. It is what keeps a leaf's shadow from being all the
+ * lava lamp's colour.
  */
 const REST = [0.09, 0.1, 0.13] as const;
 
 /**
- * Which way the lamp's light travels over the book, in the book's own terms: how far a shadow falls across it
- * to the right, and how far down the page, for every metre its caster stands above the paper.
+ * Which way the lamp's light travels over the book, in the book's own terms: how far a shadow falls
+ * across it to the right, and how far down the page, for every metre its caster stands above the
+ * paper.
  */
 export const SLANT = ((): [number, number] => {
   const middle = NOTEBOOK.onDesk(W / 2, 0);
@@ -166,10 +171,16 @@ void main() {
 export interface Thrown {
   /** Which of the sheets are in the air, in the order they were given. */
   aloft: readonly boolean[];
-  /** Which sheet is uppermost on the right, for the others' shadows to fall on, and which is under it: or -1, where there is none, and there is the paper that is under them all. */
+  /**
+   * Which sheet is uppermost on the right, for the others' shadows to fall on, and which is under
+   * it: or -1, where there is none, and there is the paper that is under them all.
+   */
   ground: number;
   under: number;
-  /** How high above the desk that paper is; how high the paper is that the shadows are reckoned to fall on; and how much light paper gives back of its own accord. */
+  /**
+   * How high above the desk that paper is; how high the paper is that the shadows are reckoned to
+   * fall on; and how much light paper gives back of its own accord.
+   */
   floor: number;
   level: number;
   fill: number;
@@ -177,11 +188,17 @@ export interface Thrown {
 
 export interface Cast {
   set: (thrown: Thrown) => void;
-  /** Draws the picture of the shadow afresh, if anything that throws one has moved since it was drawn. `lamp` is what throws it, and `lava` the other light there is to see by. */
+  /**
+   * Draws the picture of the shadow afresh, if anything that throws one has moved since it was
+   * drawn. `lamp` is what throws it, and `lava` the other light there is to see by.
+   */
   flush: (renderer: WebGLRenderer, lamp: SpotLight, lava: PointLight) => void;
 }
 
-/** `sheets` are the shapes of the cover and of the leaves, which are bent elsewhere: here they are only looked at. */
+/**
+ * `sheets` are the shapes of the cover and of the leaves, which are bent elsewhere: here they are
+ * only looked at.
+ */
 export function cast(group: Object3D, sheets: readonly BufferGeometry[]): Cast {
   const mask = new WebGLRenderTarget(128, 168, {
     depthBuffer: false,
@@ -195,7 +212,8 @@ export function cast(group: Object3D, sheets: readonly BufferGeometry[]): Cast {
   eye.rotation.x = -Math.PI / 2;
   eye.updateMatrixWorld();
   const slant = { value: new Vector3(SLANT[0], 0, SLANT[1]) };
-  // The shadow of the leaf that the others' fall on is kept apart from theirs, in a colour of its own: it does not fall on itself.
+  // The shadow of the leaf that the others' fall on is kept apart from theirs, in a colour of its
+  // own: it does not fall on itself.
   const flattened = (ink: [number, number, number]) =>
     new ShaderMaterial({
       uniforms: { uCast: slant, uInk: { value: new Vector3(...ink) } },
@@ -238,7 +256,10 @@ export function cast(group: Object3D, sheets: readonly BufferGeometry[]): Cast {
     uLavaFall: { value: new Vector2() },
     uRest: { value: new Vector3(...REST) },
   };
-  /** Something the shadow is laid on: of a shape, raised so far off it, and darkening what lies so far under it. */
+  /**
+   * Something the shadow is laid on: of a shape, raised so far off it, and darkening what lies so
+   * far under it.
+   */
   const lay = (shape: BufferGeometry, raise: number, drop: number) => {
     const slip = new Vector2();
     const fill = { value: 0 };
@@ -272,7 +293,10 @@ export function cast(group: Object3D, sheets: readonly BufferGeometry[]): Cast {
     group.add(lying);
     return { lying, slip, fill, ownToo };
   };
-  /** A piece of the desk, or of paper that lies flat: from so far across the book to so far, and as long as the picture is. */
+  /**
+   * A piece of the desk, or of paper that lies flat: from so far across the book to so far, and as
+   * long as the picture is.
+   */
   const flat = (from: number, to: number) => {
     const shape = new BufferGeometry();
     shape.setAttribute(
@@ -302,8 +326,8 @@ export function cast(group: Object3D, sheets: readonly BufferGeometry[]): Cast {
     shape.setIndex([0, 2, 1, 1, 2, 3]);
     return shape;
   };
-  // A second skin for each leaf; the paper under them all, where it shows; and the desk beside the book, which
-  // is darkened from clear of whatever is kept there.
+  // A second skin for each leaf; the paper under them all, where it shows; and the desk beside the
+  // book, which is darkened from clear of whatever is kept there.
   const skins = sheets.map((shape) => lay(shape, SKIN, 0));
   const paper = lay(flat(0.0002, W - 0.0006), 0, 0);
   const beside = lay(flat(W + 0.0012, REGION.right), 0, BESIDE);
@@ -323,22 +347,25 @@ export function cast(group: Object3D, sheets: readonly BufferGeometry[]): Cast {
         mesh.material = i === ground ? own : theirs;
       });
       slant.value.y = level;
-      // The lights are reckoned as how much falls on a thing; this is told as how much the paper gives back, which is that over pi.
+      // The lights are reckoned as how much falls on a thing; this is told as how much the paper
+      // gives back, which is that over pi.
       const given = fill * Math.PI;
       skins.forEach(({ lying, fill: gives, ownToo }, i) => {
         lying.visible = any && (i === ground || i === under);
         gives.value = given;
         ownToo.value = i === under ? 1 : 0;
       });
-      // The paper under all the leaves shows when there is no leaf on it, or none but the one the shadows fall on.
+      // The paper under all the leaves shows when there is no leaf on it, or none but the one the
+      // shadows fall on.
       paper.lying.visible = any && (ground < 0 || under < 0);
       paper.lying.position.y = floor + SKIN;
       paper.lying.updateMatrix();
       paper.fill.value = given;
       paper.ownToo.value = ground < 0 ? 0 : 1;
-      // What falls on the desk has come further than what falls on the paper, by as much as the paper is higher.
-      // This piece is always there, and darkens nothing while there is nothing in the air: so that what draws
-      // it is made ready with the rest of the room, and not when a leaf is first turned.
+      // What falls on the desk has come further than what falls on the paper, by as much as the
+      // paper is higher. This piece is always there, and darkens nothing while there is nothing in
+      // the air: so that what draws it is made ready with the rest of the room, and not when a leaf
+      // is first turned.
       beside.slip.set((-SLANT[0] * level) / across, (SLANT[1] * level) / down);
       stale = true;
     },
@@ -375,8 +402,8 @@ export function cast(group: Object3D, sheets: readonly BufferGeometry[]): Cast {
       renderer.getClearColor(was);
       renderer.setRenderTarget(mask);
       renderer.setClearColor(0x000000, 0);
-      // The first time, something is drawn whether or not there is anything to draw, and then wiped out: what
-      // draws it is then ready, and the first leaf to be turned does not wait for it.
+      // The first time, something is drawn whether or not there is anything to draw, and then wiped
+      // out: what draws it is then ready, and the first leaf to be turned does not wait for it.
       if (!drawn) {
         const first = casters[0]!;
         const seen = first.visible;

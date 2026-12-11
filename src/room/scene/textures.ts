@@ -45,7 +45,10 @@ export function blank(r: number, g: number, b: number): Texture {
   return texture;
 }
 
-/** Fetches a picture, unless it has been `sent` for already, and decodes it off the main thread. Null if it cannot be had. */
+/**
+ * Fetches a picture, unless it has been `sent` for already, and decodes it off the main thread.
+ * Null if it cannot be had.
+ */
 export async function picture(
   url: string,
   sent?: Promise<Response | null>,
@@ -104,8 +107,8 @@ const label = (
 };
 
 /**
- * The sky beyond the window, at the blue end of the evening: a pale moon behind thin cloud, and the town under
- * it, with a little pink still low in the sky.
+ * The sky beyond the window, at the blue end of the evening: a pale moon behind thin cloud, and the
+ * town under it, with a little pink still low in the sky.
  */
 export function eveningSky(seed: number) {
   const texture = paint(1024, 1024, (ctx, w, h) => {
@@ -262,10 +265,11 @@ export const posterWeb = () =>
   });
 
 /**
- * A basketball's colour: orange, with the black channels between its eight panels. The picture goes round the
- * ball as a map goes round the world. Two of the channels are great circles: the equator, and one through both
- * poles. The other two are loops, one round each side of the ball, where a cylinder standing off to that side
- * would cut it. Seen from where the circles cross, they are the two arcs that bow in towards the middle.
+ * A basketball's colour: orange, with the black channels between its eight panels. The picture goes
+ * round the ball as a map goes round the world. Two of the channels are great circles: the equator,
+ * and one through both poles. The other two are loops, one round each side of the ball, where a
+ * cylinder standing off to that side would cut it. Seen from where the circles cross, they are the
+ * two arcs that bow in towards the middle.
  */
 export const basketball = () =>
   paint(1024, 512, (ctx, w, h) => {
@@ -283,8 +287,9 @@ export const basketball = () =>
       ctx.fillStyle = patch;
       ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
-    // Each point of the picture is a point on the ball, and is inked by how far it lies from the nearest channel,
-    // measured over the ball: a line of one width on the picture would thin to nothing towards the poles.
+    // Each point of the picture is a point on the ball, and is inked by how far it lies from the
+    // nearest channel, measured over the ball: a line of one width on the picture would thin to
+    // nothing towards the poles.
     const WIDTH = 0.052; // of a channel, as an angle at the middle of the ball
     const AXIS = 1.5;
     const REACH = 1.05; // where each cylinder's axis stands and how far it reaches, in ball radii
@@ -300,12 +305,14 @@ export const basketball = () =>
       const up = Math.sin(latitude);
       const out = Math.cos(latitude);
       for (let i = 0; i < w; i++) {
-        // How far out to its side of the ball this point is. Both sides are alike, so both loops are drawn at once.
+        // How far out to its side of the ball this point is. Both sides are alike, so both loops
+        // are drawn at once.
         const side = out * across[i]!;
         let away = Math.min(Math.abs(latitude), side < 0.2 ? Math.asin(side) : 1);
         const dx = AXIS - side;
         const from = Math.sqrt(dx * dx + up * up);
-        // The cylinder's wall is met at a slant, and the more aslant, the further off over the ball it really is.
+        // The cylinder's wall is met at a slant, and the more aslant, the further off over the ball
+        // it really is.
         const slant = (up * up - dx * side) / from;
         away = Math.min(
           away,
@@ -336,7 +343,10 @@ function sheetOf(ctx: CanvasRenderingContext2D, w: number, paper: string) {
   ctx.fillRect(0, 0, w, w);
 }
 
-/** Lines written too fast to be read: what a note says before anything has been written on it that can be. */
+/**
+ * Lines written too fast to be read: what a note says before anything has been written on it that
+ * can be.
+ */
 function scrawled(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -360,9 +370,10 @@ function scrawled(
 }
 
 /**
- * A sticky note that is written on by hand, and can be written on afresh. Until it has been, it has a scrawl on
- * it. `write` puts lines on it in the hand given, which is a family of type: each where it is said to go, as
- * large as it is said to be, and no wider than the note. Nobody writes quite straight, or quite the same way twice.
+ * A sticky note that is written on by hand, and can be written on afresh. Until it has been, it has
+ * a scrawl on it. `write` puts lines on it in the hand given, which is a family of type: each where
+ * it is said to go, as large as it is said to be, and no wider than the note. Nobody writes quite
+ * straight, or quite the same way twice.
  */
 export function writtenNote(paper: string, ink: string, seed: number) {
   const element = canvas(512, 512, (ctx, w) => {
@@ -455,7 +466,10 @@ export function clockFace() {
   };
   return {
     texture,
-    /** Shows the time. The two dots between the hours and the minutes are lit for the first half of every second. */
+    /**
+     * Shows the time. The two dots between the hours and the minutes are lit for the first half of
+     * every second.
+     */
     show(time: Date) {
       const hours = time.getHours() % 12 || 12;
       const minutes = time.getMinutes();
@@ -477,7 +491,10 @@ export function clockFace() {
   };
 }
 
-/** A printed thing with relief: its colours, and its heights with white standing proud and black sunk. */
+/**
+ * A printed thing with relief: its colours, and its heights with white standing proud and black
+ * sunk.
+ */
 export interface Moulded {
   colour: CanvasTexture;
   heights: CanvasTexture;
@@ -591,16 +608,18 @@ export const casePanel = () =>
 
 /** The front of a radiator cover: painted metal, with two bands of slots for the warm air. */
 /**
- * The shell of a mouse, laid out flat as a cloth draped over it would lie: its top in the middle, seen from above
- * with the buttons at the bottom of the picture, and its sides folded out all round. `inset` is how far in from
- * each edge the top begins, and `round` how round its corners are, as shares of the picture's width.
+ * The shell of a mouse, laid out flat as a cloth draped over it would lie: its top in the middle,
+ * seen from above with the buttons at the bottom of the picture, and its sides folded out all
+ * round. `inset` is how far in from each edge the top begins, and `round` how round its corners
+ * are, as shares of the picture's width.
  */
 export const mouseShell = (inset: number, round: number) =>
   moulded(268, 356, (ctx, relief, w, h) => {
     const rand = random(33);
     const edge = inset * w;
     const corner = round * w;
-    // Its lower half is a separate moulding, a shade darker; the join runs all the way round, most of the way down.
+    // Its lower half is a separate moulding, a shade darker; the join runs all the way round, most
+    // of the way down.
     const join = edge * 0.66;
     const shellPath = () => {
       ctx.beginPath();
@@ -631,7 +650,8 @@ export const mouseShell = (inset: number, round: number) =>
       ctx.fillRect(0, 0, w, h);
     }
     speckle(ctx, w, h, rand, 900, 0.025);
-    // The gaps: round the join, between the buttons and the palm, and between one button and the other.
+    // The gaps: round the join, between the buttons and the palm, and between one button and the
+    // other.
     const hinge = h * 0.56;
     const front = h - (edge - join);
     const gaps = (target: CanvasRenderingContext2D) => {
@@ -690,7 +710,10 @@ export const radiatorFront = () =>
     relief.fillRect(0, h * 0.87 - 1, w, 4);
   });
 
-/** Where each key of the keyboard goes: column, row, and whether it is one of the darker keys round the edge. */
+/**
+ * Where each key of the keyboard goes: column, row, and whether it is one of the darker keys round
+ * the edge.
+ */
 export type Key = [column: number, row: number, dark: number];
 
 /** What is printed on each key, row by row. Columns 15 and 19 are the gaps between the blocks. */
@@ -704,8 +727,9 @@ const LEGENDS = [
 ].map((row) => row.split("|").map((text) => text.trim()));
 
 /**
- * The letters on the keys, as one sheet laid over all of them. `pitch` is the distance between keys in pixels, and
- * `lift` how far the top row stands off from the rest, in keys. The sheet has half a key of margin above.
+ * The letters on the keys, as one sheet laid over all of them. `pitch` is the distance between keys
+ * in pixels, and `lift` how far the top row stands off from the rest, in keys. The sheet has half a
+ * key of margin above.
  */
 export const keyLegends = (
   keys: Key[],
@@ -835,8 +859,8 @@ export const spineLabel = (seed: number) =>
 /** A soft shadow, to lie behind something that hangs a little off the wall. */
 export const softShadow = () =>
   paint(128, 128, (ctx) => {
-    // It is drawn as the shadow of a square that is itself off the picture: not every browser will blur what is
-    // drawn on a canvas, but every one of them will blur a shadow.
+    // It is drawn as the shadow of a square that is itself off the picture: not every browser will
+    // blur what is drawn on a canvas, but every one of them will blur a shadow.
     ctx.shadowColor = "#000";
     ctx.shadowBlur = 18;
     ctx.shadowOffsetX = 256;
@@ -867,10 +891,15 @@ const lettered = (
   ctx.restore();
 };
 
-/** A place on the face of the handheld: across from the middle of it to its right, and up towards its top end, in metres. */
+/**
+ * A place on the face of the handheld: across from the middle of it to its right, and up towards
+ * its top end, in metres.
+ */
 type OnFace = readonly [across: number, up: number];
 
-/** Where things are on the face of the handheld: see `HANDHELD` in plan.ts, whose words these are. */
+/**
+ * Where things are on the face of the handheld: see `HANDHELD` in plan.ts, whose words these are.
+ */
 export interface Faced {
   wide: number;
   long: number;
@@ -889,9 +918,10 @@ export interface Faced {
 }
 
 /**
- * The face of the handheld: grey plastic gone a little yellow, with the hollows its buttons sit in, the slots
- * over its speaker, and what is printed on it. Where its maker's name would be it has the name of the one game it
- * plays, and by each button what that button does in the game. `perMetre` is how many pixels there are to a metre.
+ * The face of the handheld: grey plastic gone a little yellow, with the hollows its buttons sit in,
+ * the slots over its speaker, and what is printed on it. Where its maker's name would be it has the
+ * name of the one game it plays, and by each button what that button does in the game. `perMetre`
+ * is how many pixels there are to a metre.
  */
 export const handheldFace = (face: Faced, perMetre = 10000) =>
   moulded(
@@ -913,7 +943,10 @@ export const handheldFace = (face: Faced, perMetre = 10000) =>
       ctx.fillStyle = aged;
       ctx.fillRect(0, 0, w, h);
       speckle(ctx, w, h, rand, 9000, 0.022);
-      /** A hollow with soft sides: darker for being turned from the light, and sunk. `trace` draws its outline. */
+      /**
+       * A hollow with soft sides: darker for being turned from the light, and sunk. `trace` draws
+       * its outline.
+       */
       const hollow = (
         trace: (target: CanvasRenderingContext2D) => void,
         shade: number,
@@ -947,7 +980,8 @@ export const handheldFace = (face: Faced, perMetre = 10000) =>
         target.roundRect(-long / 2, -broad / 2, long, broad, broad / 2);
         target.restore();
       };
-      // The two fine grooves across the top of it, with the switch's two words over one end of them.
+      // The two fine grooves across the top of it, with the switch's two words over one end of
+      // them.
       for (const down of [9.2, 11.4]) {
         ctx.fillStyle = "rgba(70,66,56,0.55)";
         ctx.fillRect(0, down * mm, w, 0.45 * mm);
@@ -1058,8 +1092,9 @@ export const handheldFace = (face: Faced, perMetre = 10000) =>
   );
 
 /**
- * The dark plate over the handheld's screen, with the window in it that the picture is seen through, the two
- * coloured lines across the top of it, and what it says of itself between them: which is what the game says of itself.
+ * The dark plate over the handheld's screen, with the window in it that the picture is seen
+ * through, the two coloured lines across the top of it, and what it says of itself between them:
+ * which is what the game says of itself.
  */
 export const handheldLens = (face: Faced, perMetre = 12000) =>
   paint(
