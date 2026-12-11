@@ -18,8 +18,43 @@ a:visited { color: #551a8b; }
 nav { margin-bottom: 1em; }
 nav a { margin-right: 1em; }
 
-footer { margin-top: 2em; }
-footer a { margin-right: 1em; }
+/* The footer is one line of links with a bar between each two. A bar is drawn
+   in the gap before a link and belongs to none: it is not underlined and
+   cannot be clicked. Where the line wraps, the bar that would begin the new
+   line is clipped away. The footer reaches a little left of its links so that
+   the clip leaves room for a focus ring. */
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .6em 1.5em;
+  margin: 2em 0 0 -.3em;
+  padding-left: .3em;
+  overflow-x: clip;
+}
+footer > * { position: relative; white-space: nowrap; }
+footer > * + *::before {
+  content: "|";
+  position: absolute;
+  left: -1.5em;
+  width: 1.5em;
+  text-align: center;
+  color: #999;
+  pointer-events: none;
+}
+/* The last entry is a button, shown only where the zoom-out room is (see
+   docs/room.md). It reads as one more link: its words are underlined and its
+   arrow is not, since an arrow standing on a line means a download. */
+footer button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #00e;
+  cursor: pointer;
+}
+footer button > span:first-child { text-decoration: underline; }
 
 /* The writing list is a plain bulleted list: title, then date. */
 ul.posts .date { margin-left: .4em; }
@@ -137,7 +172,8 @@ p.byline {
 .cv-entry .cv-highlights { list-style-type: circle; }
 .cv-highlights li { padding-left: .1em; margin: .08em 0; }
 .cv-page a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.cv-route > footer { max-width: 56rem; margin: 1.5rem auto; }
+/* As wide as the page above it, with the same inset for a focus ring as any footer. */
+.cv-route > footer { box-sizing: border-box; max-width: calc(56rem + .6em); margin: 1.5rem auto; padding: 0 .3em; }
 @media (max-width: 40rem) {
   .cv-page { margin-top: 1rem; }
   .cv-document { min-height: 0; padding: 1.4rem 1.1rem; }
@@ -147,6 +183,7 @@ p.byline {
 @media print {
   .cv-route { margin: 0; background: #fff; }
   .cv-route > nav, .cv-route > footer, .cv-actions { display: none; }
+  footer button { display: none; }
   .cv-page { max-width: none; margin: 0; }
   .cv-document { min-height: 0; padding: 0; border: 0; font-size: 10pt; }
   .cv-document h1, .cv-document h2, .cv-document h3, .cv-entry-heading, .cv-entry-subtitle { break-after: avoid; }

@@ -1,21 +1,22 @@
 # anthonykrivonos.com
 
-A static personal site. Markdown in, plain HTML out, zero client-side JavaScript.
+A static personal site. Markdown in, plain HTML out. Every page is complete
+without JavaScript; the only script is the gate for a hidden zoom-out effect.
 
 ## How it works
 
 React is used only as a build-time template engine. `src/build.tsx` compiles the
 markdown in `content/` to React components, renders each route with
-`renderToStaticMarkup`, and writes plain HTML to `dist/`. There is no
-`Bun.build()` call and no browser bundle, so nothing ships to the client. The
-stylesheet is inlined into each page, which means every page is exactly one
-HTTP request.
+`renderToStaticMarkup`, and writes plain HTML to `dist/`. The stylesheet is
+inlined into each page, which means every page is exactly one HTTP request.
+The one browser bundle is the zoom-out room, loaded only where it can run.
 
 ```
 content/home.md            the bio on the home page
 content/projects/post-agi.md homepage Projects -> Post-AGI
 content/projects/pre-agi.md  homepage Projects -> Pre-AGI
 content/cv.md              CV content -> /cv, downloadable PDF and plain text
+content/elo.md             table tennis rating log -> the whiteboard in the room
 content/blog/<slug>.md     one file per post; filename is the URL slug
 data/site.json             name, canonical URL, footer links
 public/                    static assets, copied verbatim into dist/
@@ -23,6 +24,8 @@ src/build.tsx              the generator
 src/mdx-plugin.ts          compiles .md into React components
 src/content.ts             discovery + frontmatter validation
 src/style.css              the whole design
+src/room/                  the zoom-out room, bundled to dist/room/
+api/                       the two functions the room asks things of
 ```
 
 ## Writing a post
@@ -72,6 +75,74 @@ installation, or external PDF service is required.
 See [CV authoring guide](docs/cv.md) for the schema, supported build platforms,
 formatting rules, attribution, source provenance, and the one unconfirmed project year.
 
+## Logging an Elo reading
+
+Add a line to `content/elo.md`: the date, then the rating.
+
+```md
+- 2026-12-11: 812
+```
+
+The whiteboard in the zoom-out room draws its chart from that list at the next
+build: the months along the bottom, the scale up the side, each reading, and
+the goal named at the top of the file as a line across the chart. Nothing about
+the chart is laid out by hand. The lines can be in any order, a month alone
+(`2026-12`) stands for its first day, and anything after the rating is a note.
+A line that is not a real date and a number stops the build and says which line
+it was. See [the room guide](docs/room.md#the-whiteboard) for the other forms a
+line can take and how the chart is made from them.
+
+## The zoom-out room
+
+Zooming out of a page (a trackpad pinch, Cmd/Ctrl + minus, or two fingers drawn
+together on a phone), or scrolling on down from the end of it, reveals it on a
+1990s computer, in a bedroom on a wet evening that can be looked around. The
+page stays live on the monitor, and the computer around it works: it has a
+Start menu, a file manager holding the site's writing, a command prompt and a
+game, and following a link browses the site without leaving it.
+
+There are things in the room to go to as well: a telescope that shows tonight's
+sky, two posters, a radio-cassette player with a tape in it, a handheld that
+plays [Slay the CLI](https://github.com/anthonykrivonos/slay-the-cli), a note on
+the monitor with the date, the week's commits and how many have visited, the
+monitor's own switch, a visitors' book on the desk that anyone may write in
+with a pencil, and on the shelf over the desk a whiteboard that keeps count of
+a table tennis rating.
+
+It runs in any browser that can draw with a graphics card, at a desk or on a
+phone. Its one sign on a page is Scroll Down ↓ at the end of the footer, which
+is served hidden, appears once the room is ready, and begins the zoom-out when
+pressed. Each page also carries a small inline gate that loads the room where
+it can run; the served HTML is otherwise unchanged and contains no `<canvas>`. Set `"room": false` in `data/site.json` to build
+without it.
+
+The two posters on the room's wall are `public/img/poster-finals.jpg` and
+`public/img/poster-interstellar.jpg`, and the print on the bed's blanket is
+`public/img/blanket-hot-wheels.webp`, and the photograph on the bookshelf is
+`public/img/photo-bridge.webp`. What is heard there is in `public/audio/`: the
+music the speakers on the desk play once one of them is clicked, the rain, the
+click of the speakers' switch, the tape, the monitor's picture tube as it
+is switched off and on, and the visitors' book's leaves, pencil and eraser. The telescope's sky is in `public/sky/`, made from
+public data by `bun run sky:catalog`.
+
+The site asks two things of a server, and is complete without either. The
+note's numbers come from `/api/note` (`api/note.ts`). It answers with nothing set up. To count visitors it
+wants a Redis store that is spoken to over HTTP (`KV_REST_API_URL` and
+`KV_REST_API_TOKEN`, or Upstash's own two names for them), and to count commits
+made in private, a `GITHUB_TOKEN`.
+
+What is written in the visitors' book is kept by `/api/book` (`api/book.ts`),
+with the IP address it was written from, which is shown to nobody but the
+book's owner. It wants a private Vercel Blob store connected to the project
+(`BLOB_READ_WRITE_TOKEN`), and a secret of the owner's making in
+`BOOK_ADMIN_KEY`, with which the owner can rub out anybody's writing and see
+where it came from (`bun scripts/book.ts`). Without the store the book still
+opens, and what a visitor writes in it stays in their own browser.
+
+See [the room guide](docs/room.md) for how to change any of these, the
+controls, how it works, what it takes over, what it costs, and whose work it
+borrows.
+
 ## Automated readers
 
 Every page serves its complete content as static HTML, with one main-content
@@ -100,12 +171,15 @@ bun run build      # -> dist/
 bun run typecheck
 bun test           # includes actual PDF text extraction and pagination checks
 bun run check      # typecheck + tests + build
+bun run room:check # the zoom-out room, in a real Chromium-based browser
+bun run sky:fetch  # the public data the telescope's sky is made from, into .cache/sky/
+bun run sky:catalog # public/sky/ from that data (run by hand; its output is committed)
 ```
 
 The local preview automatically refreshes open pages after successful edits to
 `content/`, `src/`, `data/`, or `public/`. Build errors appear in the browser and
 clear after a successful save. The refresh script is injected by the development
-server only; the published `dist/` files still contain no executable JavaScript.
+server only; the published `dist/` pages carry no script but the room gate.
 
 ## Deploying
 

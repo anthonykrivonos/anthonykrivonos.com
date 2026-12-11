@@ -1,0 +1,174 @@
+/* What is laid over the telescope's sky: what it is called, what there is to see, and the means of looking about.
+   It is set plainly: one face, in three weights, and in whites and greys that say what matters most. Nothing is in
+   capitals that is not a name.
+
+   --x, --y and --r are the middle of the round field and its radius, in pixels: the sky's own code sets them. */
+
+.rm-sky {
+  --ink: #f3f6f8; --text: #c9d2d7; --dim: #9aa7ae; --faint: #74828a; --edge: rgba(255, 255, 255, 0.13); --rule: rgba(255, 255, 255, 0.26);
+  --glass: rgba(10, 13, 17, 0.82); --lit: #ffdcaa; --on: #eaf1f5;
+  position: fixed; inset: 0; z-index: 2147483001; overflow: hidden; pointer-events: none;
+  font: 400 13px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--text); letter-spacing: 0; opacity: 0; transition: opacity 0.7s ease 0.25s;
+  -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; text-align: left;
+}
+.rm-sky[data-on="true"] { opacity: 1; }
+.rm-sky[data-on="false"] { transition: opacity 0.25s ease; }
+/* Astronomers read by red light, which leaves the eye its hold on the dark. */
+.rm-sky[data-red="true"] { --ink: #ff7d68; --text: #e0604e; --dim: #b54c3d; --faint: #8a3a2f; --edge: rgba(255, 110, 90, 0.22); --rule: rgba(255, 110, 90, 0.4); --lit: #ff9a80; --on: #ff7d68; }
+.rm-sky *, .rm-sky *::before, .rm-sky *::after { box-sizing: border-box; }
+.rm-sky[hidden] { display: none; }
+
+/* The sky itself: all of the window, to be dragged and pinched and pressed. */
+.rm-sky-field { position: absolute; inset: 0; pointer-events: auto; touch-action: none; cursor: grab; }
+.rm-sky-field[data-over="true"] { cursor: pointer; }
+.rm-sky-field[data-held="true"] { cursor: grabbing; }
+
+/* Names written on the sky. */
+.rm-sky-names { position: absolute; left: 0; top: 0; transition: opacity 0.4s; }
+.rm-sky-names span {
+  position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 12px; line-height: 1; color: rgba(228, 237, 243, 0.86);
+  text-shadow: 0 0 3px #000, 0 0 8px #000; will-change: transform;
+}
+.rm-sky-names .rm-sky-group { font-weight: 300; font-size: 12.5px; letter-spacing: 0.05em; color: rgba(168, 194, 220, 0.72); }
+.rm-sky-names .rm-sky-wanderer { font-weight: 500; font-size: 12.5px; color: var(--lit); }
+.rm-sky-names .rm-sky-piece { font-weight: 300; color: rgba(196, 222, 234, 0.82); }
+.rm-sky-names .rm-sky-wind { font-weight: 500; font-size: 12px; color: rgba(236, 210, 172, 0.9); }
+.rm-sky[data-red="true"] .rm-sky-names span { color: rgba(255, 130, 110, 0.85); }
+
+/* The thing that has been chosen: a ring round it. */
+.rm-sky-mark {
+  position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 1px solid rgba(255, 236, 205, 0.85);
+  box-shadow: 0 0 10px rgba(255, 220, 170, 0.25), inset 0 0 6px rgba(255, 220, 170, 0.12); opacity: 0; transition: opacity 0.3s; will-change: transform;
+}
+.rm-sky-mark[data-on="true"] { opacity: 1; animation: rm-sky-breathe 2.4s ease-in-out infinite; }
+@keyframes rm-sky-breathe { 50% { box-shadow: 0 0 16px rgba(255, 220, 170, 0.45), inset 0 0 8px rgba(255, 220, 170, 0.2); } }
+
+.rm-sky h1, .rm-sky h2, .rm-sky h3, .rm-sky p, .rm-sky ol, .rm-sky dl, .rm-sky dd { margin: 0; padding: 0; font-weight: 400; }
+.rm-sky h1 { font-size: 19px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); line-height: 1.25; }
+.rm-sky h2 { font-size: 13px; font-weight: 500; color: var(--dim); }
+/* What can be pressed starts as nothing but its words: said so that anything said of it after this is heard. */
+.rm-sky :where(button, input, select) {
+  font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; margin: 0; border-radius: 0; pointer-events: auto; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rm-sky button:focus-visible, .rm-sky input:focus-visible, .rm-sky select:focus-visible { outline: 2px solid var(--rule); outline-offset: 2px; }
+.rm-sky-small { font-size: 13px; color: var(--dim); }
+/* Something to press. */
+.rm-sky-key {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--edge); border-radius: 8px; font-size: 13px; font-weight: 500; line-height: 1.2;
+  color: var(--text); background: rgba(10, 13, 17, 0.6); transition: color 0.15s, border-color 0.15s, background 0.15s; white-space: nowrap;
+}
+.rm-sky-key:hover { color: var(--ink); border-color: var(--rule); }
+.rm-sky-key[aria-pressed="true"] { color: var(--ink); border-color: var(--rule); background: rgba(255, 255, 255, 0.1); }
+.rm-sky-key kbd { font: inherit; font-size: 11px; font-weight: 400; color: var(--dim); border: 1px solid var(--edge); border-radius: 4px; padding: 0 5px; }
+/* Something to press that is words among words. */
+.rm-sky-link { color: var(--text); text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.rm-sky-link:hover { color: var(--ink); text-decoration-color: var(--dim); }
+
+/* What it is, where and when. */
+.rm-sky-title { position: absolute; left: 32px; top: 28px; width: max(210px, min(330px, calc(var(--x) - var(--r) - 64px))); pointer-events: none; }
+.rm-sky-where { margin-top: 5px !important; font-size: 14px; color: var(--text); }
+.rm-sky-where button { font-weight: 500; color: var(--ink); }
+.rm-sky-rule { display: block; width: 36px; height: 1px; margin: 15px 0 13px; background: var(--rule); }
+.rm-sky-count { font-size: 14px; font-weight: 300; color: var(--ink); }
+.rm-sky-note { margin-top: 7px !important; font-size: 13px; line-height: 1.55; color: var(--dim); max-width: 32em; }
+
+.rm-sky-back { position: absolute; right: 28px; top: 26px; }
+
+/* What is worth looking at tonight. */
+.rm-sky-tonight { position: absolute; left: 32px; top: 250px; width: max(210px, min(310px, calc(var(--x) - var(--r) - 64px))); max-height: calc(100% - 340px); overflow: hidden; }
+.rm-sky-tonight ol { list-style: none; margin-top: 9px; }
+.rm-sky-tonight li button { display: block; width: 100%; text-align: left; padding: 7px 0 8px 13px; border-left: 1px solid var(--edge); transition: border-color 0.15s; }
+.rm-sky-tonight li button:hover, .rm-sky-tonight li button[aria-current="true"] { border-left-color: var(--lit); }
+.rm-sky-tonight li b { display: block; font-weight: 500; font-size: 14px; color: var(--ink); line-height: 1.35; }
+.rm-sky-tonight li span { display: block; font-size: 13px; line-height: 1.45; color: var(--dim); }
+.rm-sky-tonight li button:hover span { color: var(--text); }
+.rm-sky-tonight > .rm-sky-key { margin-top: 13px; }
+
+/* What has been chosen. */
+.rm-sky-card {
+  position: absolute; right: 28px; top: 82px; width: max(230px, min(330px, calc(100% - var(--x) - var(--r) - 58px))); padding: 18px 20px 17px; border-radius: 12px;
+  background: var(--glass); border: 1px solid var(--edge); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); pointer-events: auto;
+  opacity: 0; transform: translateY(6px); transition: opacity 0.25s, transform 0.25s; visibility: hidden;
+}
+.rm-sky-card[data-on="true"] { opacity: 1; transform: none; visibility: visible; }
+.rm-sky-card h3 { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); line-height: 1.2; padding-right: 22px; }
+.rm-sky-card .rm-sky-small { margin-top: 3px; }
+.rm-sky-card i { display: block; width: 30px; height: 2px; margin: 13px 0 12px; border-radius: 1px; background: var(--tint, var(--rule)); }
+.rm-sky-card dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13px; }
+.rm-sky-card dt { color: var(--dim); white-space: nowrap; }
+.rm-sky-card dd { color: var(--ink); line-height: 1.45; }
+.rm-sky-card p { margin-top: 13px; font-size: 13.5px; line-height: 1.55; color: var(--text); }
+.rm-sky-shut { position: absolute; right: 10px; top: 10px; width: 26px; height: 26px; border-radius: 6px; font-size: 17px; line-height: 1; color: var(--dim); }
+.rm-sky-shut:hover { color: var(--ink); background: rgba(255, 255, 255, 0.08); }
+.rm-sky-card .rm-sky-key { margin-top: 14px; }
+
+/* Under the field: which way it looks, the hours of the night, and at the bottom what is drawn on it. */
+.rm-sky-foot { position: absolute; left: var(--x); bottom: 14px; width: min(640px, calc(100% - 24px)); transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; }
+.rm-sky-looking { font-size: 13px; color: var(--dim); white-space: nowrap; }
+.rm-sky-hours { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; margin-top: 4px; }
+.rm-sky-night { position: relative; height: 30px; pointer-events: auto; cursor: ew-resize; touch-action: none; }
+.rm-sky-night::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 8px; border-radius: 4px; background: var(--hours, #0b1220); border: 1px solid var(--edge); }
+.rm-sky-hand { position: absolute; top: 6px; width: 2px; height: 20px; margin-left: -1px; border-radius: 1px; background: var(--ink); box-shadow: 0 0 6px rgba(255, 255, 255, 0.5); }
+.rm-sky-hand::after { content: attr(data-at); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding-bottom: 1px; font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.rm-sky-ends { display: flex; justify-content: space-between; width: 100%; margin-top: -7px; font-size: 12px; color: var(--faint); }
+.rm-sky-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.rm-sky-day { display: inline-flex; align-items: center; border: 1px solid var(--edge); border-radius: 8px; background: rgba(10, 13, 17, 0.6); }
+.rm-sky-day button { padding: 7px 9px; font-size: 11px; color: var(--dim); }
+.rm-sky-day button:hover { color: var(--ink); }
+.rm-sky-day input { padding: 5px 0; font-size: 13px; color: var(--text); color-scheme: dark; min-width: 0; width: 112px; text-align: center; }
+
+/* What is drawn on the sky, each to be had or not: in a box of their own, at the bottom. */
+.rm-sky-shown {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; margin-top: 6px; padding: 5px 6px; border-radius: 12px;
+  background: var(--glass); border: 1px solid var(--edge); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); pointer-events: auto;
+}
+.rm-sky-shown > span { padding: 0 8px 0 10px; font-size: 13px; color: var(--faint); }
+.rm-sky-switch { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 10px; border-radius: 8px; font-size: 13px; color: var(--dim); transition: color 0.15s, background 0.15s; white-space: nowrap; }
+.rm-sky-switch:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+.rm-sky-switch[aria-checked="true"] { color: var(--ink); font-weight: 500; }
+/* The switch itself: a track, and a knob that goes across it. */
+.rm-sky-switch i { position: relative; flex: none; width: 26px; height: 15px; border-radius: 8px; background: rgba(255, 255, 255, 0.14); transition: background 0.2s; }
+.rm-sky-switch i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--dim); transition: transform 0.2s, background 0.2s; }
+.rm-sky-switch[aria-checked="true"] i { background: rgba(234, 241, 245, 0.42); }
+.rm-sky-switch[aria-checked="true"] i::after { transform: translateX(11px); background: var(--on); }
+.rm-sky[data-red="true"] .rm-sky-switch[aria-checked="true"] i { background: rgba(255, 125, 104, 0.4); }
+.rm-sky-shown hr { width: 1px; height: 18px; margin: 0 5px; border: 0; background: var(--edge); }
+
+/* Where it came from, and where the sky is put. */
+.rm-sky-sheet {
+  position: absolute; left: 50%; top: 50%; width: min(580px, calc(100% - 32px)); max-height: calc(100% - 48px); overflow: auto; transform: translate(-50%, -50%);
+  padding: 24px 28px 22px; border-radius: 14px; background: rgba(9, 12, 16, 0.96); border: 1px solid var(--edge); pointer-events: auto; font-size: 13.5px; line-height: 1.6; color: var(--text);
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+}
+.rm-sky-sheet[hidden] { display: none; }
+.rm-sky-sheet h2 { font-size: 17px; font-weight: 500; color: var(--ink); margin-bottom: 10px; }
+.rm-sky-sheet p + p { margin-top: 10px; }
+.rm-sky-sheet ul { margin: 14px 0 0; padding: 0; list-style: none; }
+.rm-sky-sheet li { padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 13px; line-height: 1.5; color: var(--dim); }
+.rm-sky-sheet li b { font-weight: 500; color: var(--ink); }
+.rm-sky-sheet a { color: var(--text); text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; pointer-events: auto; }
+.rm-sky-sheet a:hover { color: var(--ink); }
+.rm-sky-sheet select { width: 100%; margin-top: 12px; padding: 9px 11px; border: 1px solid var(--edge); border-radius: 8px; background: #0b1014; color: var(--ink); font-size: 14px; color-scheme: dark; }
+.rm-sky-sheet .rm-sky-row { justify-content: flex-start; margin-top: 16px; }
+
+/* A window taller than it is wide: the field at the top, and everything else under it. */
+.rm-sky[data-tall="true"] .rm-sky-title { left: 16px; top: 12px; width: calc(100% - 160px); }
+.rm-sky[data-tall="true"] h1 { font-size: 17px; }
+.rm-sky[data-tall="true"] .rm-sky-where { font-size: 13px; margin-top: 2px !important; }
+.rm-sky[data-tall="true"] .rm-sky-rule, .rm-sky[data-tall="true"] .rm-sky-count, .rm-sky[data-tall="true"] .rm-sky-more { display: none; }
+.rm-sky[data-tall="true"] .rm-sky-note { margin-top: 3px !important; font-size: 12px; line-height: 1.4; }
+.rm-sky[data-tall="true"] .rm-sky-back { right: 12px; top: 12px; padding: 7px 10px; }
+.rm-sky[data-tall="true"] .rm-sky-back kbd { display: none; }
+.rm-sky[data-tall="true"] .rm-sky-tonight { left: 0; right: 0; top: auto; bottom: 196px; width: auto; max-height: none; padding: 0 12px; }
+.rm-sky[data-tall="true"] .rm-sky-tonight h2, .rm-sky[data-tall="true"] .rm-sky-tonight li span { display: none; }
+.rm-sky[data-tall="true"] .rm-sky-tonight ol { display: flex; gap: 6px; overflow-x: auto; margin: 0; padding-bottom: 4px; pointer-events: auto; scrollbar-width: none; }
+.rm-sky[data-tall="true"] .rm-sky-tonight ol::-webkit-scrollbar { display: none; }
+.rm-sky[data-tall="true"] .rm-sky-tonight li button { padding: 7px 11px; border: 1px solid var(--edge); border-radius: 8px; background: rgba(10, 13, 17, 0.6); white-space: nowrap; }
+.rm-sky[data-tall="true"] .rm-sky-tonight li b { font-size: 13px; }
+.rm-sky[data-tall="true"] .rm-sky-tonight > .rm-sky-key { display: none; }
+.rm-sky[data-tall="true"] .rm-sky-card { left: 12px; right: 12px; top: auto; bottom: 196px; width: auto; }
+.rm-sky[data-tall="true"] .rm-sky-foot { bottom: 8px; gap: 5px; }
+.rm-sky[data-tall="true"] .rm-sky-shown > span, .rm-sky[data-tall="true"] .rm-sky-shown hr { display: none; }
+.rm-sky[data-tall="true"] .rm-sky-switch { padding: 6px 8px 6px 6px; gap: 6px; font-size: 12.5px; }

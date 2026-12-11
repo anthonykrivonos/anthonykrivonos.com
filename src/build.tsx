@@ -1,7 +1,8 @@
 /**
  * Static site generator. React is used purely as a build-time template engine:
- * every route is rendered with renderToStaticMarkup and written to disk. There
- * is no Bun.build() call and no browser bundle -- the output ships zero JS.
+ * every route is rendered with renderToStaticMarkup and written to disk, and
+ * each page is complete without JavaScript. The one script a page carries is
+ * the gate for the zoom-out room (src/room), which loads only where it can run.
  */
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -21,6 +22,8 @@ const { NotFound } = await import("./pages/NotFound.tsx");
 const { Cv } = await import("./pages/Cv.tsx");
 const { loadCv, cvText, CV_PDF_PATH, CV_TEXT_PATH } = await import("./cv.ts");
 const { renderCvPdf } = await import("./cv-pdf.ts");
+const { buildRoom, withGate } = await import("./room/build.ts");
+const { loadElo } = await import("./elo.ts");
 
 const DIST = "dist";
 await rm(DIST, { recursive: true, force: true });
@@ -32,6 +35,64 @@ const home = await loadHome();
 const homeSections = await loadHomeSections();
 const cv = await loadCv();
 const cvPdf = await renderCvPdf(cv);
+
+// What is heard in the room: the music its speakers play, the rain, the click of the speakers' switch, the tape
+// in the radio-cassette player on its shelf, and what the monitor's picture tube says for itself as its display
+// is switched on and off. Each is a recording kept in public/audio under its name here, in whichever of these
+// forms it comes. The room is built without any of them: without the music the speakers play a short tune of
+// their own, without the rain there is none to hear, without the click the switch is a silent one, without the
+// tape the player is one that does not play, and without the tube's the monitor's button only clicks. And what
+// the visitors' book on the desk is heard by: a leaf of it going over, a pencil going over its paper, and an
+// eraser. Without those it is a quiet book.
+const ROOM_AUDIO = { music: "music", rain: "rain", switch: "switch", tape: "tape", on: "monitor-on", off: "monitor-off", page: "page", pencil: "pencil", eraser: "eraser" } as const;
+// How the music goes round. It is played from its first sound, and what it plays in its first `lead` seconds is
+// its way in. From there it is `round` seconds to where it goes back to the end of them: the recording runs a
+// little past that, and what it plays there is the same as what it goes back to. Both go with the recording, and
+// have to be found again for another (see docs/room.md). A piece that simply goes from its first sound to its
+// last and back needs neither.
+const ROOM_MUSIC: { lead?: number; round?: number } = { lead: 6, round: 53.8317649 };
+/** Where a recording is, to be asked for under an address that changes when it does: it is served to be kept. */
+async function kept(name: string): Promise<string | null> {
+  for (const kind of ["mp3", "m4a", "ogg", "opus", "wav", "flac", "webm"]) {
+    const path = `/audio/${name}.${kind}`, file = Bun.file(`public${path}`);
+    if (await file.exists()) return `${path}?v=${Bun.hash(await file.arrayBuffer()).toString(36).slice(0, 8)}`;
+  }
+  return null;
+}
+const music = await kept(ROOM_AUDIO.music);
+const roomAudio = { music: music === null ? null : { url: music, ...ROOM_MUSIC }, rain: await kept(ROOM_AUDIO.rain), switch: await kept(ROOM_AUDIO.switch), tape: await kept(ROOM_AUDIO.tape), tube: { on: await kept(ROOM_AUDIO.on), off: await kept(ROOM_AUDIO.off) }, paper: { page: await kept(ROOM_AUDIO.page), pencil: await kept(ROOM_AUDIO.pencil), eraser: await kept(ROOM_AUDIO.eraser) } };
+
+// The hand the sticky note on the room's monitor is written in: a font, kept in public/fonts, and asked for under
+// an address that changes when it does. Without it the note is written in whatever hand the visitor's machine has.
+async function hand(): Promise<string | null> {
+  const path = "/fonts/note.woff2", file = Bun.file(`public${path}`);
+  return (await file.exists()) ? `${path}?v=${Bun.hash(await file.arrayBuffer()).toString(36).slice(0, 8)}` : null;
+}
+
+// What the room's telescope shows is made beforehand from public data (`bun run sky:catalog`), and described in
+// public/sky/sky.json. The room is told what there is and where each file of it is, under an address that
+// changes when the file does. Built without it, the telescope is a telescope and nothing more.
+async function roomSky(): Promise<object | null> {
+  const described = Bun.file("public/sky/sky.json");
+  if (!(await described.exists())) return null;
+  const sky = await described.json() as { files: Record<string, [name: string, bytes: number, version: string]> };
+  return { ...sky, files: Object.fromEntries(Object.entries(sky.files).map(([key, [name, , version]]) => [key, `/sky/${name}?v=${version}`])), home: siteData.sky?.home ?? "America/New_York" };
+}
+
+// What the whiteboard on the room's shelf keeps count of is a log that is kept by hand, in content/elo.md: what
+// the chart of it is called, what it is making for, and each reading of it with its date (see docs/room.md).
+const elo = await loadElo();
+
+// The computer in the room keeps the site's writing, links and CV in its folders, so it is built from them.
+const room = siteData.room === false ? null : await buildRoom(DIST, {
+  name: siteData.name,
+  posts: posts.map((post) => ({ title: post.title, path: `/blog/${post.slug}`, date: isoDate(post.date) })),
+  pages: [{ title: "Blog", path: "/blog" }, { title: "CV", path: "/cv" }],
+  cv: { pdf: CV_PDF_PATH, text: CV_TEXT_PATH },
+  links: siteData.links,
+  news: siteData.news.map(({ title, outlet, url }) => ({ title, outlet, url })),
+  projects: [...homeSections.postAgi.projects, ...homeSections.preAgi.projects].flatMap(({ title, url }) => (url ? [{ title, url }] : [])),
+}, roomAudio, await roomSky(), { font: await hand() }, elo?.readings.length ? elo : null);
 
 const written: string[] = [];
 const textPages: TextPage[] = [];
@@ -68,7 +129,8 @@ async function writePage(
   const file = path === "/404" ? `${DIST}/404.html`
     : path === "/" ? `${DIST}/index.html`
     : `${DIST}${path}/index.html`;
-  await Bun.write(file, `<!doctype html>\n${html}\n`);
+  // Text exports below read the page as rendered, before the gate is added.
+  await Bun.write(file, `<!doctype html>\n${room ? withGate(html, room.gate) : html}\n`);
   written.push(file);
   if (!opts.noindex) {
     if (!opts.lastmod) throw new Error(`${path}: indexable page needs a lastmod`);
@@ -141,5 +203,16 @@ await Bun.write(`${DIST}/feed.xml`,
 for (const f of written) {
   console.log(`  ${f}  ${((await Bun.file(f).size) / 1024).toFixed(1)} KB`);
 }
+for (const f of room?.files ?? []) {
+  console.log(`  ${f.path}  ${(f.size / 1024).toFixed(1)} KB`);
+}
+if (room && !roomAudio.music) console.log(`  (no public/audio/${ROOM_AUDIO.music}.*: the room's speakers will play a tune of their own)`);
+if (room && !roomAudio.rain) console.log(`  (no public/audio/${ROOM_AUDIO.rain}.*: there will be no rain to hear in the room)`);
+if (room && !roomAudio.switch) console.log(`  (no public/audio/${ROOM_AUDIO.switch}.*: the switch on the room's speakers will make no sound)`);
+if (room && !roomAudio.tape) console.log(`  (no public/audio/${ROOM_AUDIO.tape}.*: the radio-cassette player on the room's shelf will not play)`);
+for (const which of ["on", "off"] as const) {
+  if (room && !roomAudio.tube[which]) console.log(`  (no public/audio/${ROOM_AUDIO[which]}.*: the room's monitor will be switched ${which} with a click and nothing more)`);
+}
+if (room && !elo?.readings.length) console.log("  (no readings in content/elo.md: there will be no whiteboard on the room's shelf)");
 const n = posts.length;
 console.log(`\n${written.length} pages, ${n} post${n === 1 ? "" : "s"}, latest ${isoDate(posts[0]!.date)}`);

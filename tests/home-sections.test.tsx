@@ -156,6 +156,11 @@ describe("homepage Markdown sections", () => {
     ]);
     expect(footer).toContain('<a href="https://paraworks.co" target="_blank" rel="noopener noreferrer">Hire My Firm</a>');
     expect(footer).not.toContain('class="footer-cta"');
+    // The bars between the links are the stylesheet's, and no part of the links or of the markup.
+    expect(footer).not.toContain("|");
+    // After the links comes the one sign of the zoom-out room: a button, hidden until the room shows it.
+    expect(footer.endsWith('<button type="button" data-room-out="" hidden=""><span>Scroll Down</span> <span aria-hidden="true">↓</span></button>')).toBe(true);
+    expect(footer.match(/<button\b/g)).toHaveLength(1);
     for (const profile of siteData.links) {
       expect(footer).toContain(`href="${profile.url}"`);
       expect(footer.indexOf('href="/cv"')).toBeLessThan(footer.indexOf(`href="${profile.url}"`));

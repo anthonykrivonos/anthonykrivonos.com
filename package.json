@@ -11,6 +11,9 @@
     "test": "bun test --timeout 120000",
     "cv:setup": "bun scripts/tectonic.ts",
     "check": "bun run typecheck && bun run test && bun run build",
+    "room:check": "bun run build && bun scripts/room-check.ts",
+    "sky:fetch": "bun scripts/sky-fetch.ts",
+    "sky:catalog": "bun scripts/sky-catalog.ts",
     "deploy": "bunx vercel@latest deploy --prod --scope anthonykrivonos",
     "deploy:preview": "bunx vercel@latest deploy --scope anthonykrivonos",
     "deploy:link": "bunx vercel@latest link --scope anthonykrivonos --project anthonykrivonos-com"
@@ -21,6 +24,7 @@
     "@types/mdast": "^4.0.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19",
     "react-dom": "^19",
@@ -29,8 +33,13 @@
     "remark-gfm": "^4.0.1",
     "remark-mdx-frontmatter": "^5.2.0",
     "remark-parse": "^11.0.0",
+    "slay-the-cli": "github:anthonykrivonos/slay-the-cli#7194ebde972c91aee882c915f14c27b411cb4a9d",
+    "three": "^0.187.0",
     "typescript": "^5.6.0",
     "unified": "^11.0.5",
     "yaml": "^2.6.0"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
   }
 }

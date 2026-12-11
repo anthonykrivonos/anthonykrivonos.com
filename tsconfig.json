@@ -8,6 +8,7 @@
     "types": ["bun", "react"],
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
     "strict": true,

@@ -1,0 +1,200 @@
+/* The retro desktop drawn around the page while zoomed out. Lengths are in
+   retro pixels: var(--r) is one of them, a whole number of device pixels.
+
+   .rm-desk, .rm-window and .rm-view are ancestors of the page, so they set no
+   inherited properties. Typography lives on .rm-ui, which the page is never in. */
+
+/* On a touch screen the room is turned with one finger and walked through with two, and the page inside it is
+   still scrolled by its own: the browser is left that, and nothing else. */
+.rm-canvas { position: fixed; left: 0; top: 0; z-index: 2147483000; display: block; touch-action: none; }
+.rm-canvas .rm-site { touch-action: pan-x pan-y; }
+/* From across the room the monitor is part of the room: a finger on it turns the view, and scrolls nothing. */
+.rm-canvas.rm-distant .rm-site { touch-action: none; }
+
+/* Where the page cannot be drawn into a canvas it is tilted into place over one that holds only the room: the
+   opening in the monitor's bezel, the glass behind it, and on the glass the desktop. Each is put where the
+   camera sees it, from its top left corner. */
+.rm-tilted { overflow: hidden; background: #000; }
+.rm-tilted > .rm-scene { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+/* Firefox, where it draws its windows without a graphics card, hands a canvas to the screen by a way of its own:
+   and whatever is laid over one then goes missing for as long as it is being moved, which the page is whenever
+   the camera is. A corner too slight to be seen, on the canvas, has it drawn the ordinary way. */
+@supports (-moz-appearance: none) { .rm-tilted > .rm-scene { border-radius: 0.1px; } }
+.rm-tilted > .rm-dusk {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse 74% 80% at center, transparent 35%, rgba(0, 0, 0, 0.42) 95%);
+}
+.rm-opening, .rm-glass { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
+.rm-glass { background: #030304; }
+.rm-glass > .rm-desk { position: absolute; }
+/* What makes glass of the picture: the dark towards its corners and under the bezel's lip, a shine from the
+   window, and the lines it is drawn in. */
+.rm-tube {
+  position: absolute; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 44% at 22.5% 19%, rgba(255, 255, 255, 0.06), transparent 100%),
+    radial-gradient(ellipse 100% 100% at center, transparent 40%, rgba(0, 0, 0, 0.24) 100%),
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, calc(0.13 * var(--lines, 0))) 0, transparent calc(var(--pitch, 4px) / 2), rgba(0, 0, 0, calc(0.13 * var(--lines, 0))) var(--pitch, 4px));
+}
+
+/* What the canvas draws reaches the screen a frame or two after the page's
+   elements leave it. Until then the last frame of the real page stays on top. */
+html.rm-entering::view-transition-old(root) { animation: rm-hold 5s both; mix-blend-mode: normal; z-index: 1; }
+html.rm-entering::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+@keyframes rm-hold { from, to { opacity: 1; } }
+
+/* While the camera is away from the room's own view of things, at the telescope or in front of a poster or on its
+   way, nothing on the computer answers a pointer: it is not what is being looked at. */
+.rm-canvas.rm-away .rm-desk { pointer-events: none; }
+/* Nor while the monitor's display is switched off: there is nothing on it to point at. */
+.rm-canvas.rm-dark .rm-desk { pointer-events: none; }
+.rm-tilted .rm-desk { transform-origin: 50% 50%; }
+
+.rm-canvas.rm-room { cursor: grab; }
+/* In front of a poster, a click anywhere steps back from it. */
+.rm-canvas.rm-near { cursor: zoom-out; }
+/* With the handheld in hand, a pointer on it is a pointer on it, and a click there puts nothing down. */
+.rm-canvas.rm-inhand { cursor: default; }
+/* Over a page of the visitors' book the pointer is the pencil, or the eraser, which is drawn where it is: and over
+   the corner of a leaf it is a hand that can take hold of it. */
+.rm-canvas.rm-writing { cursor: none; }
+.rm-canvas.rm-turning { cursor: grab; }
+/* And over a page that is too small in the picture to write on, or the edge of the one beside the one that is
+   being looked at, it is the means of going nearer. */
+.rm-canvas.rm-nearer { cursor: zoom-in; }
+.rm-canvas.rm-turning.rm-turned { cursor: grabbing; }
+/* Its screen, drawn over the room at the display's own sharpness when the camera is close over it. Nothing in it
+   answers a pointer: what is pressed is the handheld under it. */
+.rm-held { position: fixed; inset: 0; z-index: 2147483001; overflow: hidden; pointer-events: none; }
+.rm-held > canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: block; }
+/* Something in the room that does something when pressed: a speaker. */
+.rm-canvas.rm-pressable { cursor: pointer; }
+.rm-canvas.rm-dragging { cursor: grabbing; }
+/* From across the room, clicking the monitor walks up to it: it is one thing to press, whatever is on it, and
+   dragging from it turns the room as dragging from anywhere else does. */
+.rm-canvas.rm-distant .rm-desk, .rm-canvas.rm-distant .rm-desk * { cursor: pointer !important; user-select: none !important; -webkit-user-select: none !important; }
+.rm-canvas.rm-dragging .rm-desk, .rm-canvas.rm-dragging .rm-desk * { cursor: grabbing !important; }
+
+/* cursor is inherited, so the desktop puts back what the page would have had. */
+.rm-desk { position: relative; overflow: hidden; background: #008080; cursor: auto; }
+
+.rm-ui {
+  font: calc(var(--r) * 11) / 1.2 Tahoma, "MS Sans Serif", "Segoe UI", Geneva, Verdana, sans-serif;
+  color: #000;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  white-space: nowrap;
+  text-align: left;
+}
+.rm-ui u { text-decoration-thickness: var(--r); text-underline-offset: var(--r); }
+.rm-icon { display: block; width: calc(var(--r) * 16); height: calc(var(--r) * 16); flex: none; }
+
+.rm-raised {
+  background: #c0c0c0;
+  box-shadow:
+    inset calc(var(--r) * -1) calc(var(--r) * -1) #0a0a0a, inset var(--r) var(--r) #dfdfdf,
+    inset calc(var(--r) * -2) calc(var(--r) * -2) #808080, inset calc(var(--r) * 2) calc(var(--r) * 2) #fff;
+}
+.rm-sunken {
+  box-shadow:
+    inset calc(var(--r) * -1) calc(var(--r) * -1) #fff, inset var(--r) var(--r) #808080,
+    inset calc(var(--r) * -2) calc(var(--r) * -2) #dfdfdf, inset calc(var(--r) * 2) calc(var(--r) * 2) #0a0a0a;
+}
+.rm-groove { box-shadow: inset calc(var(--r) * -1) calc(var(--r) * -1) #fff, inset var(--r) var(--r) #808080; }
+
+/* Scrollbars of the period, for anything on the screen that scrolls. */
+.rm-bars::-webkit-scrollbar { width: calc(var(--r) * 16); height: calc(var(--r) * 16); }
+.rm-bars::-webkit-scrollbar-track { background: repeating-conic-gradient(#c0c0c0 0% 25%, #fff 0% 50%) 0 0 / calc(var(--r) * 2) calc(var(--r) * 2); }
+.rm-bars::-webkit-scrollbar-corner { background: #c0c0c0; }
+.rm-bars::-webkit-scrollbar-thumb, .rm-bars::-webkit-scrollbar-button {
+  background-color: #c0c0c0;
+  box-shadow:
+    inset calc(var(--r) * -1) calc(var(--r) * -1) #0a0a0a, inset var(--r) var(--r) #dfdfdf,
+    inset calc(var(--r) * -2) calc(var(--r) * -2) #808080, inset calc(var(--r) * 2) calc(var(--r) * 2) #fff;
+}
+.rm-bars::-webkit-scrollbar-button:vertical:start:decrement, .rm-bars::-webkit-scrollbar-button:vertical:end:increment,
+.rm-bars::-webkit-scrollbar-button:horizontal:start:decrement, .rm-bars::-webkit-scrollbar-button:horizontal:end:increment {
+  display: block; width: calc(var(--r) * 16); height: calc(var(--r) * 16);
+  background-repeat: no-repeat; background-position: center; background-size: calc(var(--r) * 7) calc(var(--r) * 7);
+}
+.rm-bars::-webkit-scrollbar-button:active { box-shadow: inset 0 0 0 var(--r) #808080; }
+.rm-bars::-webkit-scrollbar-button:vertical:start:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 2h1v1h1v1h1v1h1v1H0V5h1V4h1V3h1z'/%3E%3C/svg%3E"); }
+.rm-bars::-webkit-scrollbar-button:vertical:end:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M0 2h7v1H6v1H5v1H4v1H3V5H2V4H1V3H0z'/%3E%3C/svg%3E"); }
+.rm-bars::-webkit-scrollbar-button:horizontal:start:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M2 3h1V2h1V1h1V0h1v7H5V6H4V5H3V4H2z'/%3E%3C/svg%3E"); }
+.rm-bars::-webkit-scrollbar-button:horizontal:end:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M5 3H4V2H3V1H2V0H1v7h1V6h1V5h1V4h1z'/%3E%3C/svg%3E"); }
+
+/* Desktop shortcuts */
+.rm-shortcuts { position: absolute; left: calc(var(--r) * 6); top: calc(var(--r) * 10); display: grid; gap: calc(var(--r) * 14); }
+.rm-shortcut { width: calc(var(--r) * 72); display: grid; justify-items: center; gap: calc(var(--r) * 4); color: #fff; text-align: center; white-space: normal; }
+.rm-shortcut .rm-icon { width: calc(var(--r) * 32); height: calc(var(--r) * 32); }
+
+/* Browser window */
+.rm-window { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; padding: calc(var(--r) * 4); }
+.rm-title {
+  flex: none; height: calc(var(--r) * 18); box-sizing: border-box;
+  display: flex; align-items: center; gap: calc(var(--r) * 3); padding: 0 calc(var(--r) * 2);
+  background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: bold;
+}
+.rm-title-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rm-title-buttons { display: flex; }
+.rm-title-button { width: calc(var(--r) * 16); height: calc(var(--r) * 14); display: grid; place-items: center; }
+.rm-title-button + .rm-title-button:last-child { margin-left: calc(var(--r) * 2); }
+.rm-title-button svg { width: calc(var(--r) * 8); height: calc(var(--r) * 7); display: block; }
+
+.rm-menu { flex: none; height: calc(var(--r) * 20); box-sizing: border-box; display: flex; align-items: center; padding: 0 calc(var(--r) * 2); }
+.rm-menu span { padding: 0 calc(var(--r) * 6); }
+
+.rm-toolbar { flex: none; height: calc(var(--r) * 38); box-sizing: border-box; display: flex; align-items: center; padding: 0 calc(var(--r) * 4); }
+.rm-tool { width: calc(var(--r) * 46); display: grid; justify-items: center; gap: calc(var(--r) * 2); font-size: calc(var(--r) * 10); }
+.rm-tool-dim { color: #808080; }
+.rm-tool-dim .rm-icon { opacity: .45; filter: grayscale(1); }
+.rm-divider { align-self: stretch; width: calc(var(--r) * 2); margin: calc(var(--r) * 4) calc(var(--r) * 4); }
+.rm-throbber { margin-left: auto; width: calc(var(--r) * 34); height: calc(var(--r) * 30); display: grid; place-items: center; background: #000; }
+.rm-throbber .rm-icon { width: calc(var(--r) * 24); height: calc(var(--r) * 24); }
+
+.rm-address { flex: none; height: calc(var(--r) * 24); box-sizing: border-box; display: flex; align-items: center; gap: calc(var(--r) * 5); padding: 0 calc(var(--r) * 5) calc(var(--r) * 2); }
+.rm-address-box { flex: 1; min-width: 0; height: calc(var(--r) * 20); box-sizing: border-box; display: flex; align-items: center; gap: calc(var(--r) * 4); padding: 0 calc(var(--r) * 4); background: #fff; }
+.rm-address-url {
+  flex: 1; min-width: 0; height: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: 0; border-radius: 0;
+  background: none; font: inherit; color: inherit; cursor: text; text-overflow: ellipsis;
+}
+.rm-address-arrow { width: calc(var(--r) * 16); height: calc(var(--r) * 16); display: grid; place-items: center; margin-right: calc(var(--r) * -2); }
+.rm-address-arrow svg { width: calc(var(--r) * 7); height: calc(var(--r) * 4); display: block; }
+
+.rm-view { flex: none; padding: calc(var(--r) * 2); }
+.rm-site { overflow: auto; overscroll-behavior: contain; outline: none; }
+/* Where the visitor's scrollbars float over the page and take no room, the window shows one of its own, as
+   browsers then always did. It sits beside the page, outside the width the page is laid out in. */
+.rm-site.rm-own-scrollbar { overflow-y: scroll; }
+
+.rm-status { flex: none; height: calc(var(--r) * 20); margin-top: calc(var(--r) * 2); display: flex; gap: calc(var(--r) * 2); }
+.rm-status > div { box-sizing: border-box; display: flex; align-items: center; gap: calc(var(--r) * 4); padding: 0 calc(var(--r) * 4); }
+.rm-status > div:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: calc(var(--r) * 20); }
+.rm-status-zone { width: calc(var(--r) * 150); }
+
+/* Taskbar */
+.rm-taskbar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--r) * 28); box-sizing: border-box;
+  display: flex; align-items: center; gap: calc(var(--r) * 4); padding: calc(var(--r) * 4) calc(var(--r) * 2) calc(var(--r) * 2);
+  background: #c0c0c0; box-shadow: inset 0 var(--r) #dfdfdf, inset 0 calc(var(--r) * 2) #fff;
+}
+.rm-start { height: calc(var(--r) * 22); box-sizing: border-box; display: flex; align-items: center; gap: calc(var(--r) * 3); padding: 0 calc(var(--r) * 6) 0 calc(var(--r) * 4); font-weight: bold; }
+.rm-tasks { flex: 1; min-width: 0; display: flex; gap: calc(var(--r) * 3); }
+.rm-task {
+  flex: 0 1 calc(var(--r) * 160); min-width: 0; height: calc(var(--r) * 22); box-sizing: border-box;
+  display: flex; align-items: center; gap: calc(var(--r) * 4); padding: 0 calc(var(--r) * 5);
+  background: #c0c0c0;
+  box-shadow:
+    inset calc(var(--r) * -1) calc(var(--r) * -1) #0a0a0a, inset var(--r) var(--r) #fff,
+    inset calc(var(--r) * -2) calc(var(--r) * -2) #808080, inset calc(var(--r) * 2) calc(var(--r) * 2) #dfdfdf;
+}
+.rm-task-active {
+  font-weight: bold;
+  background: repeating-conic-gradient(#c0c0c0 0% 25%, #fff 0% 50%) 0 0 / calc(var(--r) * 2) calc(var(--r) * 2);
+  box-shadow:
+    inset calc(var(--r) * -1) calc(var(--r) * -1) #fff, inset var(--r) var(--r) #808080,
+    inset calc(var(--r) * -2) calc(var(--r) * -2) #dfdfdf, inset calc(var(--r) * 2) calc(var(--r) * 2) #0a0a0a;
+}
+.rm-task span { overflow: hidden; text-overflow: ellipsis; }
+.rm-tray { margin-left: auto; height: calc(var(--r) * 22); box-sizing: border-box; display: flex; align-items: center; gap: calc(var(--r) * 6); padding: 0 calc(var(--r) * 8) 0 calc(var(--r) * 5); }

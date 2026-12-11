@@ -1,0 +1,116 @@
+{
+  "files": {
+    "stars": [
+      "stars.bin",
+      160668,
+      "5f035daf"
+    ],
+    "faint": [
+      "faint.bin",
+      423104,
+      "d5cd7bc2"
+    ],
+    "names": [
+      "names.json",
+      115425,
+      "d81fbca3"
+    ],
+    "figures": [
+      "figures.json",
+      12973,
+      "09602db7"
+    ],
+    "orbits": [
+      "orbits.json",
+      94336,
+      "81c78931"
+    ],
+    "places": [
+      "places.json",
+      27689,
+      "d9cd5031"
+    ],
+    "milkyway": [
+      "milkyway.jpg",
+      177831,
+      "b763e6cf"
+    ],
+    "moon": [
+      "moon.jpg",
+      139068,
+      "b246064f"
+    ]
+  },
+  "stars": {
+    "edition": "HYG 4.4",
+    "all": 119613,
+    "bright": 8926,
+    "faint": 52888,
+    "limits": [
+      6.5,
+      8.5
+    ],
+    "named": 3098
+  },
+  "figures": {
+    "constellations": 88,
+    "asterisms": 19,
+    "hops": 11
+  },
+  "planets": {
+    "theory": "VSOP87D",
+    "kept": 2267,
+    "of": 31577,
+    "within": 0.92
+  },
+  "moon": {
+    "theory": "ELP 2000-82B",
+    "kept": 176,
+    "of": 2645
+  },
+  "places": 418,
+  "sources": [
+    {
+      "what": "The stars: where each is, how bright, what colour, how far, and what it is called. HYG 4.4, which is every star of the Hipparcos, Yale Bright Star and Gliese catalogues.",
+      "credit": "David Nash, The Astronomy Nexus (HYG Database 4.4)",
+      "licence": "CC BY-SA 4.0",
+      "home": "https://codeberg.org/astronexus/hyg"
+    },
+    {
+      "what": "The figures of the 88 constellations, as lines from star to star; the better known groups of stars within them; and the lines that lead from one group to the next.",
+      "credit": "The Stellarium team (the modern sky culture)",
+      "licence": "CC BY-SA 4.0",
+      "home": "https://github.com/Stellarium/stellarium/tree/master/skycultures/modern"
+    },
+    {
+      "what": "Where a planet is at any time: the theory VSOP87, in its version D, which gives each planet's place as the sum of some thousands of waves.",
+      "credit": "P. Bretagnon and G. Francou, IMCCE, Observatoire de Paris (VSOP87, Astronomy & Astrophysics 202, 309, 1988)",
+      "licence": "Published for use, with credit",
+      "home": "https://ftp.imcce.fr/pub/ephem/planets/vsop87/"
+    },
+    {
+      "what": "Where the Moon is at any time: the main problem of the lunar theory ELP 2000-82B, as the sum of some hundreds of waves.",
+      "credit": "M. Chapront-Touzé and J. Chapront, IMCCE, Observatoire de Paris (ELP 2000-82B, Astronomy & Astrophysics 124, 50, 1983)",
+      "licence": "Published for use, with credit",
+      "home": "https://ftp.imcce.fr/pub/ephem/moon/elp82b/"
+    },
+    {
+      "what": "The Milky Way: the light of 1.7 billion stars too faint to be drawn one by one, as a map of the whole sky.",
+      "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio (Deep Star Maps 2020). Gaia DR2: ESA/Gaia/DPAC",
+      "licence": "Free to use, with credit",
+      "home": "https://svs.gsfc.nasa.gov/4851"
+    },
+    {
+      "what": "The face of the Moon, from the Lunar Reconnaissance Orbiter's camera.",
+      "credit": "NASA's Scientific Visualization Studio (CGI Moon Kit); Lunar Reconnaissance Orbiter Camera",
+      "licence": "Free to use, with credit",
+      "home": "https://svs.gsfc.nasa.gov/4720"
+    },
+    {
+      "what": "Where in the world each time zone's chief town is: which is how the sky is put over a visitor without asking where they are.",
+      "credit": "The IANA Time Zone Database",
+      "licence": "Public domain",
+      "home": "https://www.iana.org/time-zones"
+    }
+  ]
+}

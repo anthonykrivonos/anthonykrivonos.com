@@ -5,6 +5,8 @@
   "jobTitle": "Co-founder and CTO",
   "worksFor": { "name": "Toma", "url": "https://toma.so" },
   "profiles": ["https://medium.com/@abkrivonos"],
+  "room": true,
+  "sky": { "home": "America/New_York" },
   "links": [
     {
       "title": "GitHub",
@@ -27,6 +29,12 @@
       "outlet": "Finta",
       "url": "https://www.finta.com/founders/toma",
       "date": "2025-08-04"
+    },
+    {
+      "title": "Toma’s AI voice agents have taken off...",
+      "outlet": "TechCrunch",
+      "url": "https://techcrunch.com/2025/06/05/tomas-ai-voice-agents-have-taken-off-at-car-dealerships-and-attracted-funding-from-a16z/",
+      "date": "2025-06-05"
     },
     {
       "title": "Investing in Toma",

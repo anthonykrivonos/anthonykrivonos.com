@@ -149,6 +149,18 @@ Description: Checks for a real person on web forms to limit automated signups.
 - This is the earliest verified code date, not a confirmed launch. Policy
   document dates were not treated as launch evidence.
 
+### Abliterato: 2026-10
+
+Description: Harness for serving local abliterated models and using them as long-running agents.
+
+- Public link: https://www.abliterato.com (HTTP 200 on December 10, 2026; it
+  redirects to https://abliterato.com/).
+- Added December 10, 2026. The date, "10/26", and the description are the
+  user's own. No repository or launch record was checked, so the date is kept
+  at month precision.
+- It is listed after BotRepel (October 30): a date known only to its month is
+  ordered as the start of that month.
+
 ### Lap Tennis: 2026-09-02
 
 Description: Play table tennis on your laptop by swinging your phone like a racket.

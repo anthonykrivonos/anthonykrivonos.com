@@ -37,6 +37,10 @@ export interface Site {
   profiles: string[];
   links: { title: string; url: string }[];
   news: NewsItem[];
+  /** Set to false to build without the zoom-out room. */
+  room?: boolean;
+  /** The time zone over whose chief town the room's telescope puts its sky, for a visitor whose own zone it does not know. */
+  sky?: { home: string };
 }
 
 export const siteData: Site = site;

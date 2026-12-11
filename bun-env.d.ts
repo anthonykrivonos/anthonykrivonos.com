@@ -5,3 +5,8 @@ declare module "*.md" {
   const MDXContent: ComponentType<{ components?: MDXComponents }>;
   export default MDXContent;
 }
+
+declare module "*.css" {
+  const text: string;
+  export default text;
+}

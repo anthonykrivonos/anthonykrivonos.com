@@ -201,6 +201,12 @@ export function Layout({ title, description, path, css, article, noindex, childr
             <Link key={l.url} href={l.url} rel="me noopener noreferrer">{l.title}</Link>
           ))}
           <Link href="https://paraworks.co">Hire My Firm</Link>
+          {/* The one sign of the zoom-out room (src/room). It stays hidden until the room has been built and
+              shows it, so it is never offered where it would do nothing: pressed, it begins what scrolling
+              on down from the end of the page does. */}
+          {siteData.room !== false && (
+            <button type="button" data-room-out="" hidden><span>Scroll Down</span> <span aria-hidden="true">↓</span></button>
+          )}
         </footer>
       </body>
     </html>

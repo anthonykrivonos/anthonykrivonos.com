@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-03
+updated: 2026-12-10
 # Newest first. Date evidence and known precision: docs/project-sources.md.
 projects:
   - date: "2026-12-01"
@@ -14,6 +14,10 @@ projects:
     title: "BotRepel"
     url: "https://botrepel.com/"
     description: "CAPTCHA service that uses SOTA flash liveness detection techniques to ward off AI agents."
+  - date: "2026-10"
+    title: "Abliterato"
+    url: "https://www.abliterato.com"
+    description: "Harness for serving local abliterated models and using them as long-running agents."
   - date: "2026-09-02"
     title: "Lap Tennis"
     url: "https://lap.tennis/"
