@@ -22,6 +22,7 @@ import {
   Vector3,
   type Material,
   type Object3D,
+  type SphereGeometry,
   type Texture,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -85,14 +86,26 @@ export interface Power {
 const TUBE = { phosphor: 0x3d433e, polish: 0.3, glass: 1.5, bow: 0.55 } as const;
 
 /** The sticky note under the screen, which is written on: see `paint.writtenNote`. */
-export type Note = ReturnType<typeof paint.writtenNote>;
+export type Note = paint.Note;
+
+/**
+ * What the room goes on using of the monitor once it is built: the light of its picture, and the
+ * face that light is on; how high up the room its case comes down to; its button; and its note.
+ */
+export interface Monitor {
+  screen: MeshBasicMaterial;
+  standin: Mesh<PlaneGeometry, Material>;
+  bottom: number;
+  power: Power;
+  note: Note;
+}
 
 /**
  * The monitor, built in its own frame: picture centred on the origin, glass
  * facing +z. Its opening has to match MONITOR exactly, because the picture is
  * drawn over the room afterwards and cut to the same shape.
  */
-export function monitor(scene: Object3D) {
+export function monitor(scene: Object3D): Monitor {
   const group = new Group();
   group.position.set(...MONITOR.centre);
   group.rotation.x = -MONITOR.tilt;
@@ -241,12 +254,12 @@ export function monitor(scene: Object3D) {
     rx: Math.PI / 2,
     shadow: false,
   });
-  const lamp = glow(0x54ff7a, 4);
+  const pilot = glow(0x54ff7a, 4);
   cylinder(
     group,
     0.0032,
     0.004,
-    lamp,
+    pilot,
     { x: outerW - 0.068, y: chinY, z: front, rx: Math.PI / 2, shadow: false },
     16,
   );
@@ -257,7 +270,7 @@ export function monitor(scene: Object3D) {
     at: new Vector3(outerW - 0.04, chinY, front + 0.0035)
       .applyEuler(group.rotation)
       .add(group.position),
-    lamp,
+    lamp: pilot,
     sign: beacon(group, { x: outerW - 0.04, y: chinY, z: front + 0.0048 }, 0.85, 0.6),
   };
   for (let i = 0; i < 4; i++) {
@@ -305,8 +318,14 @@ export interface Speaker {
   sign: Beacon;
 }
 
+/** What of the computer goes on changing: the light of its drive, and its speakers. */
+export interface Computer {
+  drive: MeshStandardMaterial;
+  speakers: Speaker[];
+}
+
 /** The computer under the monitor, with its keyboard, mouse and speakers. */
-export function computer(scene: Object3D, monitorBottom: number) {
+export function computer(scene: Object3D, monitorBottom: number): Computer {
   const beige = plastic(PLASTIC, 0.6);
   const dark = plastic(PLASTIC_DARK, 0.5);
   const black = plastic(0x1b1a18, 0.5);
@@ -574,7 +593,7 @@ export function computer(scene: Object3D, monitorBottom: number) {
       plain(0x242320, 0.8, { side: DoubleSide }),
       facing,
     );
-    const cap = sphere(
+    const dome = sphere(
       speaker,
       0.0125,
       plain(0x33312d, 0.3),
@@ -590,9 +609,9 @@ export function computer(scene: Object3D, monitorBottom: number) {
       sound(time, loud) {
         // The cone is pushed out by what it plays, a few millimetres at the most.
         cone.position.z = 0.0552 + loud * 0.0035;
-        cap.position.z = 0.036 + loud * 0.0035;
+        dome.position.z = 0.036 + loud * 0.0035;
         cone.updateMatrix();
-        cap.updateMatrix();
+        dome.updateMatrix();
         air(time, loud);
       },
       sign: beacon(speaker, { y: 0.122, z: 0.064 }, side > 0 ? 0.5 : 0),
@@ -680,8 +699,15 @@ function lamp(scene: Object3D) {
   }
 }
 
+/** What of a lava lamp moves: its blobs, about the height `y`, and the light it gives. */
+export interface Lava {
+  blobs: Mesh<SphereGeometry, Material>[];
+  light: PointLight;
+  y: number;
+}
+
 /** A lava lamp, with the light it gives. Its blobs are moved every frame. */
-function lavaLamp(scene: Object3D, x: number, z: number) {
+function lavaLamp(scene: Object3D, x: number, z: number): Lava {
   const chrome = metal(0xc9ccd4, 0.36);
   const y = DESK_TOP;
   lathe(
@@ -761,7 +787,7 @@ function lavaLamp(scene: Object3D, x: number, z: number) {
 /**
  * A computer desk of its time: black, with a white top and a shelf that pulls out for the keyboard.
  */
-export function desk(scene: Object3D, photograph: Promise<Texture | null>) {
+export function desk(scene: Object3D, photograph: Promise<Texture | null>): { lava: Lava } {
   // What is under the desk is in the desk's own shadow. The light gathered from the whole room
   // knows nothing of that, and would have it shine, so there it is all but left out.
   const black = laminate(0x17171b, 0.6, { envMapIntensity: 0.3 });

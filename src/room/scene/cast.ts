@@ -289,7 +289,9 @@ export function cast(group: Object3D, sheets: readonly BufferGeometry[]): Cast {
       }),
     );
     lying.frustumCulled = false;
-    lying.raycast = () => {};
+    lying.raycast = () => {
+      // A shadow is nothing that can be pointed at.
+    };
     group.add(lying);
     return { lying, slip, fill, ownToo };
   };

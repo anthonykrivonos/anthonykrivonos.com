@@ -210,6 +210,9 @@ export class Hud {
   show(on: boolean): void {
     if (on) {
       this.root.hidden = false;
+      // Asked for, so that it is laid out as it is now before it is told to be otherwise: it is
+      // then seen to change, and not merely found changed.
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- asking is what lays it out
       this.root.offsetWidth;
     }
     this.root.dataset.on = String(on);

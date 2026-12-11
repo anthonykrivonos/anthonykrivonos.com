@@ -388,11 +388,11 @@ export async function answer(
         return refuse(done.status, done.why);
       }
       // A page that nothing was done to, because there was nothing to do, is not put back.
-      const body = JSON.stringify(done.page);
-      if (body === found?.body || (!found && !done.page.entries.length)) {
+      const fresh = JSON.stringify(done.page);
+      if (fresh === found?.body || (!found && !done.page.entries.length)) {
         return json({ ok: true, full: full(done.page) });
       }
-      if (await vault.write(said.page, body, found?.tag ?? null)) {
+      if (await vault.write(said.page, fresh, found?.tag ?? null)) {
         return json({ ok: true, full: full(done.page) });
       }
     }

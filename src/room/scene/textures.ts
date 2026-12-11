@@ -6,6 +6,7 @@
  * fetched.
  */
 import { CanvasTexture, DataTexture, NoColorSpace, SRGBColorSpace, Texture } from "three";
+import type { Jotted } from "./jotted.ts";
 
 /** A repeatable random stream, so the room looks the same on every visit. */
 export function random(seed: number) {
@@ -110,7 +111,7 @@ const label = (
  * The sky beyond the window, at the blue end of the evening: a pale moon behind thin cloud, and the
  * town under it, with a little pink still low in the sky.
  */
-export function eveningSky(seed: number) {
+export function eveningSky(seed: number): CanvasTexture {
   const texture = paint(1024, 1024, (ctx, w, h) => {
     const rand = random(seed);
     const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -228,7 +229,7 @@ export function eveningSky(seed: number) {
 }
 
 /** A wireframe globe: the web, as promised in 1996. */
-export const posterWeb = () =>
+export const posterWeb = (): CanvasTexture =>
   paint(560, 800, (ctx, w, h) => {
     ctx.fillStyle = "#0e3b43";
     ctx.fillRect(0, 0, w, h);
@@ -271,7 +272,7 @@ export const posterWeb = () =>
  * cylinder standing off to that side would cut it. Seen from where the circles cross, they are the
  * two arcs that bow in towards the middle.
  */
-export const basketball = () =>
+export const basketball = (): CanvasTexture =>
   paint(1024, 512, (ctx, w, h) => {
     const rand = random(5);
     ctx.fillStyle = "#c2531b";
@@ -294,8 +295,8 @@ export const basketball = () =>
     const AXIS = 1.5;
     const REACH = 1.05; // where each cylinder's axis stands and how far it reaches, in ball radii
     const INK = [0x12, 0x0e, 0x0c];
-    const picture = ctx.getImageData(0, 0, w, h);
-    const pixels = picture.data;
+    const image = ctx.getImageData(0, 0, w, h);
+    const pixels = image.data;
     const soft = Math.PI / h;
     const across = Array.from({ length: w }, (_, i) =>
       Math.abs(Math.sin(((i + 0.5) / w) * 2 * Math.PI)),
@@ -328,7 +329,7 @@ export const basketball = () =>
         }
       }
     }
-    ctx.putImageData(picture, 0, 0);
+    ctx.putImageData(image, 0, 0);
   });
 
 /** A square of paper, a little darker where it is stuck down and lighter where it lifts. */
@@ -369,13 +370,19 @@ function scrawled(
   }
 }
 
+/** A sticky note, and what writes on it: see `writtenNote`. */
+export interface Note {
+  texture: CanvasTexture;
+  write: (lines: Jotted[], hand: string) => void;
+}
+
 /**
  * A sticky note that is written on by hand, and can be written on afresh. Until it has been, it has
  * a scrawl on it. `write` puts lines on it in the hand given, which is a family of type: each where
  * it is said to go, as large as it is said to be, and no wider than the note. Nobody writes quite
  * straight, or quite the same way twice.
  */
-export function writtenNote(paper: string, ink: string, seed: number) {
+export function writtenNote(paper: string, ink: string, seed: number): Note {
   const element = canvas(512, 512, (ctx, w) => {
     sheetOf(ctx, w, paper);
     scrawled(ctx, w, ink, seed, 3);
@@ -387,7 +394,7 @@ export function writtenNote(paper: string, ink: string, seed: number) {
   texture.anisotropy = 8;
   return {
     texture,
-    write(lines: { text: string; size: number; at: number; under?: boolean }[], hand: string) {
+    write(lines, hand) {
       const rand = random(seed + 7);
       sheetOf(ctx, w, paper);
       ctx.fillStyle = ctx.strokeStyle = ink;
@@ -439,9 +446,17 @@ const BARS = [
   "abcdfg",
 ];
 
+/** The face of a clock radio, and what sets it: see `clockFace`. */
+export interface Clock {
+  texture: CanvasTexture;
+  show: (time: Date) => void;
+}
+
 /** The face of a clock radio. `show` redraws it for a given time. */
-export function clockFace() {
-  const element = canvas(256, 96, () => {});
+export function clockFace(): Clock {
+  const element = canvas(256, 96, () => {
+    // Blank, until it is shown a time.
+  });
   const ctx = element.getContext("2d")!;
   const texture = new CanvasTexture(element);
   texture.colorSpace = SRGBColorSpace;
@@ -737,7 +752,7 @@ export const keyLegends = (
   rows: number,
   lift: number,
   pitch = 64,
-) => {
+): CanvasTexture => {
   const texture = paint(columns * pitch, (rows + 0.5) * pitch, (ctx) => {
     ctx.fillStyle = "#3a352c";
     ctx.textAlign = "left";
@@ -756,7 +771,7 @@ export const keyLegends = (
 };
 
 /** The world, more or less: enough land in enough of the right places to read as a globe. */
-export const globeMap = () =>
+export const globeMap = (): CanvasTexture =>
   paint(1024, 512, (ctx, w, h) => {
     const rand = random(8);
     const sea = ctx.createLinearGradient(0, 0, 0, h);
@@ -815,7 +830,7 @@ export const globeMap = () =>
   });
 
 /** A mouse mat's print: a block of pale marks in one corner, as a logo would be. */
-export const matPrint = () =>
+export const matPrint = (): CanvasTexture =>
   paint(512, 448, (ctx, w, h) => {
     ctx.fillStyle = "#1c4fc0";
     ctx.fillRect(0, 0, w, h);
@@ -830,7 +845,7 @@ export const matPrint = () =>
   });
 
 /** The label on a book's spine: rules, and a title too small to read from across a room. */
-export const spineLabel = (seed: number) =>
+export const spineLabel = (seed: number): CanvasTexture =>
   paint(64, 256, (ctx, w, h) => {
     const rand = random(seed);
     ctx.fillStyle = seed % 2 ? "#efe9da" : "#c9a84e";
@@ -857,7 +872,7 @@ export const spineLabel = (seed: number) =>
   });
 
 /** A soft shadow, to lie behind something that hangs a little off the wall. */
-export const softShadow = () =>
+export const softShadow = (): CanvasTexture =>
   paint(128, 128, (ctx) => {
     // It is drawn as the shadow of a square that is itself off the picture: not every browser will
     // blur what is drawn on a canvas, but every one of them will blur a shadow.
@@ -1096,7 +1111,7 @@ export const handheldFace = (face: Faced, perMetre = 10000): Moulded =>
  * through, the two coloured lines across the top of it, and what it says of itself between them:
  * which is what the game says of itself.
  */
-export const handheldLens = (face: Faced, perMetre = 12000) =>
+export const handheldLens = (face: Faced, perMetre = 12000): CanvasTexture =>
   paint(
     Math.round(face.lens.size[0] * perMetre),
     Math.round(face.lens.size[1] * perMetre),

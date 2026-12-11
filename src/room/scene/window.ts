@@ -178,7 +178,7 @@ export class Rainlight {
   get texture(): Texture {
     return this.target.texture;
   }
-  get program() {
+  get program(): Mesh {
     return this.mesh;
   }
 

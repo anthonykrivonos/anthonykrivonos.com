@@ -19,7 +19,6 @@ import {
   type MeshPhysicalMaterial,
   MeshStandardMaterial,
   Path,
-  type PointLight,
   Scene,
   ShaderChunk,
   Shape,
@@ -33,7 +32,7 @@ import {
 } from "three";
 import { MONITOR } from "../monitor.ts";
 import { PICTURES, type Sent } from "../pictures.ts";
-import { computer, desk, monitor, type Note, type Power, type Speaker } from "./desk.ts";
+import { computer, desk, monitor, type Lava, type Note, type Power, type Speaker } from "./desk.ts";
 import { bed, bookshelf, chair, decor, type Ball, type Deck, type Telescope } from "./furniture.ts";
 import { handheld, type Console } from "./handheld.ts";
 import { notebook, type Notebook } from "./notebook.ts";
@@ -85,7 +84,7 @@ export interface Built extends Subject {
   rain: { time: { value: number }; light: Rainlight };
   /** Things that flicker or drift. */
   drive: MeshStandardMaterial;
-  lava: { blobs: Mesh[]; light: PointLight; y: number };
+  lava: Lava;
   /** The clock radio on the bookshelf, and under it the radio-cassette player, which plays. */
   clock: { show: (time: Date) => void };
   deck: Deck;

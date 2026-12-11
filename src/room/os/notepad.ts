@@ -24,7 +24,7 @@ export function notepad(os: Os, sheet?: Sheet): Win {
       [
         "File",
         () => [
-          { label: "&New", action: () => load({ name: "Untitled", text: "" }) },
+          { label: "&New", action: () => void load({ name: "Untitled", text: "" }) },
           { label: "&Open...", action: () => void pick() },
           { label: "&Save", action: save },
           "-",
@@ -38,6 +38,7 @@ export function notepad(os: Os, sheet?: Sheet): Win {
             label: "&Undo",
             action: () => {
               area.focus();
+              // eslint-disable-next-line @typescript-eslint/no-deprecated -- nothing newer undoes what was typed
               document.execCommand("undo");
             },
           },
@@ -53,6 +54,7 @@ export function notepad(os: Os, sheet?: Sheet): Win {
             label: "Time/&Date",
             action: () => {
               area.focus();
+              // eslint-disable-next-line @typescript-eslint/no-deprecated -- nothing newer types so that it can be undone
               document.execCommand(
                 "insertText",
                 false,
@@ -151,12 +153,9 @@ export function notepad(os: Os, sheet?: Sheet): Win {
     if (!folder?.children) {
       return;
     }
+    const taken = new Set(folder.children.map((each) => each.name.toLowerCase()));
     let name = "Untitled.txt";
-    for (
-      let n = 2;
-      folder.children.some((entry) => entry.name.toLowerCase() === name.toLowerCase());
-      n++
-    ) {
+    for (let n = 2; taken.has(name.toLowerCase()); n++) {
       name = `Untitled (${n}).txt`;
     }
     const entry: Entry = {

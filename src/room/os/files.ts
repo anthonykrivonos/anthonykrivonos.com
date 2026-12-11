@@ -127,13 +127,13 @@ export function pageText(html: string): string {
     new DOMParser().parseFromString(html, "text/html").querySelector("main") ??
     document.createElement("main");
   const blocks: string[] = [];
-  const walk = (node: Element) => {
+  const gather = (node: Element) => {
     for (const child of Array.from(node.children)) {
       if (
         /^(P|H[1-6]|LI|BLOCKQUOTE|PRE|FIGCAPTION|DT|DD|TIME)$/.test(child.tagName) &&
         !child.querySelector("p, li, blockquote")
       ) {
-        const line = (child.textContent ?? "").replace(/\s+/g, " ").trim();
+        const line = child.textContent.replace(/\s+/g, " ").trim();
         if (line) {
           blocks.push(
             /^H[1-6]$/.test(child.tagName)
@@ -144,11 +144,11 @@ export function pageText(html: string): string {
           );
         }
       } else {
-        walk(child);
+        gather(child);
       }
     }
   };
-  walk(main);
+  gather(main);
   return blocks.join("\n\n");
 }
 

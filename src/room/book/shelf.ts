@@ -64,9 +64,10 @@ const random = (bytes: number) =>
   Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
-const stored = <T>(key: string): T | null => {
+/** What is kept under a name in the browser: whatever it is, which whoever asks has to say. */
+const stored = (key: string): unknown => {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? "null") as T | null;
+    return JSON.parse(localStorage.getItem(key) ?? "null");
   } catch {
     return null;
   }
@@ -115,7 +116,7 @@ export interface Shelf {
 export function createShelf(
   arrived: (page: number, others: Entry[], own: Stroke[]) => void,
 ): Shelf {
-  let me = stored<{ id: string; key: string }>(ME);
+  let me = stored(ME) as { id: string; key: string } | null;
   if (!me || typeof me.id !== "string" || typeof me.key !== "string") {
     store(ME, (me = { id: random(8), key: random(16) }));
   }
@@ -145,10 +146,14 @@ export function createShelf(
   })();
 
   const unsent: Unsent[] = Array.from({ length: PAGES }, () => ({ add: [], drop: [] }));
-  const saved = stored<{ wrote?: number; pages?: Record<string, Unsent> }>(MINE) ?? {};
+  const saved =
+    (stored(MINE) as {
+      wrote?: number;
+      pages?: Record<string, Partial<Unsent> | null>;
+    } | null) ?? {};
   for (const [page, kept] of Object.entries(saved.pages ?? {})) {
-    if (unsent[+page] && Array.isArray(kept?.add) && Array.isArray(kept?.drop)) {
-      unsent[+page] = { add: kept.add, drop: kept.drop };
+    if (unsent[Number(page)] && Array.isArray(kept?.add) && Array.isArray(kept.drop)) {
+      unsent[Number(page)] = { add: kept.add, drop: kept.drop };
     }
   }
   let wrote = Number(saved.wrote) || 0;
@@ -159,7 +164,7 @@ export function createShelf(
   const kept: (Entry[] | null)[] = Array.from({ length: PAGES }, () => null);
   const asked: number[] = Array.from({ length: PAGES }, () => -Infinity);
   const filled: boolean[] = Array.from({ length: PAGES }, () => false);
-  const amended: Map<string, Stroke[]>[] = Array.from({ length: PAGES }, () => new Map());
+  const amended = Array.from({ length: PAGES }, () => new Map<string, Stroke[]>());
   const asking = new Set<number>();
   const sending = new Set<number>();
   let timer = 0;

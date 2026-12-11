@@ -85,7 +85,8 @@ export function draw(
         continue;
       }
       if (run.bold !== bold) {
-        ctx.font = `${(bold = run.bold) ? 700 : 400} ${type.size}px ${FAMILY}`;
+        bold = run.bold;
+        ctx.font = `${bold ? 700 : 400} ${type.size}px ${FAMILY}`;
       }
       ctx.globalAlpha = run.dim ? FAINT : 1;
       ctx.fillStyle = run.inverse ? PAPER : ink;

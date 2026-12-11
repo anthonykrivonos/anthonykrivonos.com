@@ -110,7 +110,9 @@ export function createShell(host: Host): Software {
   async function retry(title: string, text: string) {
     while (
       (await message(os, { title, icon: "stop", text, buttons: ["Retry", "Cancel"] })) === "Retry"
-    ) {}
+    ) {
+      // It is asked again, and has the same to say.
+    }
   }
 
   const browser = voyager(os);

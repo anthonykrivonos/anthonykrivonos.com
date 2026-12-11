@@ -23,6 +23,7 @@ export interface Run {
   inverse: boolean;
 }
 
+// eslint-disable-next-line no-control-regex -- the escape that begins each of them is what is looked for
 const MARK = /\x1b\[([0-9;?]*)([A-Za-z])/g;
 
 /**

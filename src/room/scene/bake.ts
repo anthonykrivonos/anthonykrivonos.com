@@ -202,7 +202,7 @@ export class Baker {
    */
   async bake<Name extends string>(
     recipes: Record<Name, Recipe>,
-    pause: () => Promise<void> = async () => {},
+    pause: () => Promise<void> = () => Promise.resolve(),
   ): Promise<Record<Name, Surface>> {
     const { renderer } = this;
     const names = Object.keys(recipes) as Name[];

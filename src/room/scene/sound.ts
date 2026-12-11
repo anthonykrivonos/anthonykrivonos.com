@@ -145,7 +145,9 @@ const pressed = () =>
  * waiting. The answer is not wanted.
  */
 export function rouse(): void {
-  void (navigator.mediaDevices as MediaDevices | undefined)?.enumerateDevices().catch(() => {});
+  void (navigator.mediaDevices as MediaDevices | undefined)?.enumerateDevices().catch(() => {
+    // Nor is a refusal to answer minded.
+  });
 }
 
 export class Sound {
@@ -441,21 +443,21 @@ export class Sound {
       source.stop(now + 0.2);
       source.addEventListener("ended", () => level.disconnect());
     }
-    const round = what && this.rubs[what];
-    if (!what || !round) {
+    const loop = what && this.rubs[what];
+    if (!what || !loop) {
       return;
     }
     if (!this.rubbing) {
       // It is come in on at any point of itself, so that no two lines begin with the same scratch.
       const source = context.createBufferSource();
       const level = context.createGain();
-      source.buffer = round.buffer;
+      source.buffer = loop.buffer;
       source.loop = true;
-      source.loopStart = round.from;
-      source.loopEnd = round.to;
+      source.loopStart = loop.from;
+      source.loopEnd = loop.to;
       level.gain.value = 0;
       source.connect(level).connect(this.master);
-      source.start(now, round.from + Math.random() * (round.to - round.from));
+      source.start(now, loop.from + Math.random() * (loop.to - loop.from));
       this.rubbing = { what, source, level };
     }
     const part = Math.min(1, Math.max(0, fast) / FLEET);
@@ -946,7 +948,8 @@ class Tape {
     clearTimeout(this.halt);
     if (!this.player) {
       // It is sent for now, and not before: few who come to the room will play it.
-      const player = (this.player = new Audio(this.url));
+      const player = new Audio(this.url);
+      this.player = player;
       player.preload = "auto";
       this.context.createMediaElementSource(player).connect(this.into);
       player.addEventListener("ended", () => this.over());
@@ -959,7 +962,7 @@ class Tape {
     // A browser that will not play it says so; one that is stopped again before it has begun says
     // that too, and is not minded.
     this.player.play().catch((refused: unknown) => {
-      if ((refused as { name?: string })?.name !== "AbortError") {
+      if ((refused as { name?: string } | null | undefined)?.name !== "AbortError") {
         this.over();
       }
     });
@@ -1205,18 +1208,19 @@ class Loop {
     }
     this.wanted = true;
     this.due = this.context.currentTime + after;
-    const coming = (this.coming ??= recording(this.context, this.url).then(
+    this.coming ??= recording(this.context, this.url).then(
       (buffer) => buffer && this.shape(buffer),
-    ));
-    void coming.then((round) => {
+    );
+    const coming = this.coming;
+    void coming.then((loop) => {
       // Unless it has been let go of in the meantime, or stopped, or is playing already.
       if (this.coming !== coming) {
         return;
       }
-      if (!round) {
+      if (!loop) {
         this.manner.lost?.();
       } else if (this.wanted && !this.playing) {
-        this.begin(round);
+        this.begin(loop);
       }
     });
   }
@@ -1248,18 +1252,16 @@ class Loop {
     this.coming = null;
   }
 
-  private begin(round: Round) {
+  private begin(loop: Round) {
     const { context, manner } = this;
     const source = context.createBufferSource();
     const when = Math.max(this.due, context.currentTime);
-    source.buffer = round.buffer;
+    source.buffer = loop.buffer;
     source.loop = true;
-    source.loopStart = round.from;
-    source.loopEnd = round.to;
+    source.loopStart = loop.from;
+    source.loopEnd = loop.to;
     source.connect(this.level);
-    this.at ??= manner.anywhere
-      ? round.from + Math.random() * (round.to - round.from)
-      : round.begin;
+    this.at ??= manner.anywhere ? loop.from + Math.random() * (loop.to - loop.from) : loop.begin;
     source.start(when, this.at);
     if (manner.swell) {
       this.level.gain.cancelScheduledValues(0);
@@ -1267,7 +1269,7 @@ class Loop {
       this.level.gain.setTargetAtTime(manner.level ?? 1, when, manner.swell);
     }
     this.since = when;
-    this.span = [round.from, round.to];
+    this.span = [loop.from, loop.to];
     this.playing = source;
   }
 }

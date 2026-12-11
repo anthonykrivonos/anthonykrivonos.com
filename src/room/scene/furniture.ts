@@ -756,7 +756,10 @@ export interface Deck {
   play: (time: number, on: number, loud: number) => void;
 }
 
-export function bookshelf(scene: Object3D, photograph: Promise<Texture | null>) {
+export function bookshelf(
+  scene: Object3D,
+  photograph: Promise<Texture | null>,
+): { clock: paint.Clock; deck: Deck } {
   // It stands in its own shadow, which a mirror of the whole room knows nothing about.
   const walnut = wood(0x6e4628, { envMapIntensity: 0.45 });
   const x = 1.3;
@@ -1078,7 +1081,7 @@ function paddle(scene: Object3D, at: [number, number, number], turn: number, rea
   // of rubber glued to each face.
   const grip = { length: 0.1, width: 0.034, thick: 0.023 };
   const ply = 0.0055;
-  const rubber = 0.003;
+  const facing = 0.003;
   const middle = grip.thick / 2;
   const head = { half: 0.083, neck: 0.0135, from: grip.length - 0.004, rise: 0.096, crown: 0.078 };
   const widest = head.from + head.rise;
@@ -1126,8 +1129,8 @@ function paddle(scene: Object3D, at: [number, number, number], turn: number, rea
   const [ax, az] = side[first - 1]!;
   const [bx, bz] = side[first]!;
   const sheet = both([[ax + ((bx - ax) * (edge - az)) / (bz - az), edge], ...side.slice(first)]);
-  layer(sheet, rubber, middle + ply / 2 + rubber, plain(0xc4211c, 0.5));
-  layer(sheet, rubber, middle - ply / 2, plain(0x161616, 0.55));
+  layer(sheet, facing, middle + ply / 2 + facing, plain(0xc4211c, 0.5));
+  layer(sheet, facing, middle - ply / 2, plain(0x161616, 0.55));
   // The handle: two scales of a darker wood, flared towards its end, with the maker's badge let
   // into it.
   const scales = reshape(
@@ -1152,7 +1155,7 @@ function paddle(scene: Object3D, at: [number, number, number], turn: number, rea
   // ball has then to be so far along it for its blade to touch the ball and no more. The further it
   // is tipped, the nearer the ball.
   const round = 0.02;
-  const under = middle - ply / 2 - rubber;
+  const under = middle - ply / 2 - facing;
   const grasped = scales.getAttribute("position");
   const lowest = (tip: number) => {
     let low = Infinity;
@@ -1309,7 +1312,7 @@ export interface Telescope {
  * can be looked through.
  */
 function telescope(scene: Object3D): Telescope {
-  const { along, back, front, lens, cup } = TELESCOPE;
+  const { along, back, front, lens: objective, cup } = TELESCOPE;
   const hub = new Vector3(...TELESCOPE.hub);
   const sight = new Vector3(...TELESCOPE.sight);
   const leg = wood(0xb08a5a);
@@ -1344,14 +1347,14 @@ function telescope(scene: Object3D): Telescope {
   rod(scene, along(back - 0.004), along(back), 0.0345, blackened, 32);
   rod(scene, along(back - 0.034), along(back - 0.004), 0.021, chrome, 28);
   rod(scene, along(back - 0.04), along(back - 0.034), 0.0235, blackened, 28);
-  rod(scene, along(lens - 0.004), along(back - 0.04), 0.0165, blackened, 24);
+  rod(scene, along(objective - 0.004), along(back - 0.04), 0.0165, blackened, 24);
   // The cup is a cone of soft rubber, open at the eye's end, with the eyepiece's bright rim inside
   // it at the bottom, and in that the glass. The glass is coated, as a lens is, and shows the room
   // in the colours of its coating.
   rod(
     scene,
     along(cup),
-    along(lens - 0.004),
+    along(objective - 0.004),
     [0.0165, 0.0225],
     plastic(0x19191d, 0.8, { side: DoubleSide }),
     36,
@@ -1359,8 +1362,8 @@ function telescope(scene: Object3D): Telescope {
   );
   rod(
     scene,
-    along(lens - 0.004),
-    along(lens - 0.0005),
+    along(objective - 0.004),
+    along(objective - 0.0005),
     [0.0128, 0.0165],
     chrome,
     36,
@@ -1368,8 +1371,8 @@ function telescope(scene: Object3D): Telescope {
   ).material = metal(0xb9bcc4, 0.25, { side: DoubleSide });
   rod(
     scene,
-    along(lens - 0.0012),
-    along(lens),
+    along(objective - 0.0012),
+    along(objective),
     0.013,
     metal(0x372a66, 0.07, { envMapIntensity: 1.4 }),
     36,

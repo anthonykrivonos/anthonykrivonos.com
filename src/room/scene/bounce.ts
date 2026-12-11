@@ -172,12 +172,12 @@ export class Bounce {
     }
     // A pause in the asking, as when the page is hidden, is not made up for.
     this.owed = Math.min(this.owed + seconds, 0.1);
-    while (this.owed >= STEP && this.moving) {
+    while (this.owed >= STEP) {
       this.owed -= STEP;
-      this.advance(STEP);
-    }
-    if (!this.moving) {
-      this.owed = 0;
+      if (!this.advance(STEP)) {
+        this.owed = 0;
+        return;
+      }
     }
   }
 
@@ -206,7 +206,8 @@ export class Bounce {
     return pull;
   }
 
-  private advance(dt: number) {
+  /** Moves it on by a step. False once it has come to lie still. */
+  private advance(dt: number): boolean {
     const { radius } = this.ball;
     const touching = this.y < radius || this.y + radius > this.ceiling;
     if (touching && this.met === null) {
@@ -215,7 +216,7 @@ export class Bounce {
       const floor = this.y < radius;
       if (floor && speed < SETTLED) {
         this.settle();
-        return;
+        return false;
       }
       this.met = Math.max(speed, SETTLED);
       // Which is heard, unless it is only being pushed off from where it lay.
@@ -234,7 +235,7 @@ export class Bounce {
     this.pressed = this.y < radius ? this.pressed + dt : 0;
     if (this.pressed > 0.12 && Math.abs(this.v) < SETTLED) {
       this.settle();
-      return;
+      return false;
     }
 
     // The fourth-order rule of Runge and Kutta: four soundings of the pull over the step, weighed
@@ -261,6 +262,7 @@ export class Bounce {
     this.turned = turned.map((part) => part / size) as Turn;
     const slowed = Math.exp(-dt / 12);
     this.spin = [sx * slowed, sy * slowed, sz * slowed];
+    return true;
   }
 
   private settle() {

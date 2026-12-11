@@ -95,12 +95,11 @@ export class Desktop {
     this.root.className = "rm-desk";
     this.root.setAttribute("drawable", "");
     this.root.innerHTML = MARKUP;
-    const find = <T extends HTMLElement = HTMLElement>(selector: string) =>
-      this.root.querySelector<T>(selector)!;
+    const find = (selector: string) => this.root.querySelector<HTMLElement>(selector)!;
     this.site = find(".rm-site");
     this.body = find(".rm-site-body");
     this.window = find(".rm-window");
-    this.address = find<HTMLInputElement>(".rm-address-url");
+    this.address = this.root.querySelector<HTMLInputElement>(".rm-address-url")!;
     this.clock = find(".rm-clock");
     // Where the visitor's scrollbars do take room, the page keeps the one it has, at the width it
     // has.

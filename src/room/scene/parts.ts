@@ -171,7 +171,7 @@ export function cushion(
  * above, and on down its sides by as much as they drop. A picture printed on the cloth then runs
  * over the edge without a break.
  */
-export function draped(geometry: BufferGeometry) {
+export function draped(geometry: BufferGeometry): BufferGeometry {
   const position = geometry.getAttribute("position");
   const normal = geometry.getAttribute("normal");
   const uv = geometry.getAttribute("uv");
@@ -193,7 +193,7 @@ export function box(
   [w, h, d]: [number, number, number],
   material: Material | Material[],
   at: Place = {},
-) {
+): Mesh<RoundedBoxGeometry> {
   const radius = Math.min(at.radius ?? 0.003, w / 2, h / 2, d / 2);
   const geometry = new RoundedBoxGeometry(
     w,
@@ -215,7 +215,7 @@ export function cylinder(
   at: Place = {},
   segments = 32,
   open = false,
-) {
+): Mesh<CylinderGeometry, Material> {
   const [top, bottom] = typeof radius === "number" ? [radius, radius] : radius;
   const geometry = metric(
     new CylinderGeometry(top, bottom, height, segments, 1, open),
@@ -231,7 +231,7 @@ export function sphere(
   material: Material,
   at: Place = {},
   segments = 32,
-) {
+): Mesh<SphereGeometry, Material> {
   return place(
     parent,
     new Mesh(
@@ -252,7 +252,7 @@ export function panel(
   [w, h]: [number, number],
   material: Material,
   at: Place = {},
-) {
+): Mesh<PlaneGeometry, Material> {
   return place(parent, new Mesh(new PlaneGeometry(w, h), material), at);
 }
 
@@ -262,7 +262,7 @@ export function sheet(
   [w, h]: [number, number],
   material: Material,
   at: Place = {},
-) {
+): Mesh<PlaneGeometry, Material> {
   return place(parent, new Mesh(metric(new PlaneGeometry(w, h), w, h), material), at);
 }
 
@@ -276,7 +276,7 @@ export function lathe(
   material: Material,
   at: Place = {},
   segments = 40,
-) {
+): Mesh<LatheGeometry, Material> {
   const widest = Math.max(...profile.map(([r]) => r));
   const tall = Math.abs(profile[profile.length - 1]![1] - profile[0]![1]) || widest;
   const geometry = metric(
@@ -299,7 +299,7 @@ export function drape(
   folds: number,
   material: Material,
   at: Place = {},
-) {
+): Mesh<PlaneGeometry, Material> {
   const geometry = metric(new PlaneGeometry(w, h, folds * 10, 14), w * 2.2, h);
   const position = geometry.getAttribute("position");
   for (let i = 0; i < position.count; i++) {
@@ -328,7 +328,7 @@ export function rod(
   material: Material,
   segments = 20,
   open = false,
-) {
+): Mesh<CylinderGeometry, Material> {
   const a = new Vector3(...from);
   const b = new Vector3(...to);
   const mesh = cylinder(parent, radius, a.distanceTo(b), material, {}, segments, open);
@@ -352,7 +352,7 @@ export function cable(
   material: Material,
   at: Place = {},
   sides = 8,
-) {
+): Mesh<TubeGeometry, Material> {
   const curve = new CatmullRomCurve3(
     points.map((point) => new Vector3(...point)),
     false,
@@ -403,7 +403,7 @@ export function loft(
   bz: number,
   material: Material,
   at: Place = {},
-) {
+): Mesh<BufferGeometry, Material> {
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];

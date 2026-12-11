@@ -187,10 +187,10 @@ const ALOFT = 1.25;
  * nearer to go to: see `nearer`.
  */
 function spans(aspect: number): { whole: number; page: number } {
-  const { frame, wide, long } = NOTEBOOK;
+  const { frame, wide, long: length } = NOTEBOOK;
   return {
     whole: Math.max((frame.up - frame.down) / READ, (frame.right - frame.left) / (READ * aspect)),
-    page: Math.max((long + 0.01) / PAGE, (wide + BESIDE.outer + BESIDE.inner) / (PAGE * aspect)),
+    page: Math.max((length + 0.01) / PAGE, (wide + BESIDE.outer + BESIDE.inner) / (PAGE * aspect)),
   };
 }
 

@@ -47,9 +47,12 @@ export interface Image {
   data: Uint8Array;
 }
 
-/** Something in the page, as the protocol describes it: its value, if it has a plain one. */
-export interface RemoteObject {
-  value?: unknown;
+/**
+ * Something in the page, as the protocol describes it: its value, if it has a plain one or was asked
+ * for by value, and what the browser would call it.
+ */
+export interface RemoteObject<Value = unknown> {
+  value?: Value;
   description?: string;
 }
 
@@ -64,7 +67,11 @@ export interface Events {
   "Log.entryAdded": { entry: { level: string; text: string } };
   "Page.loadEventFired": object;
   "Page.screencastFrame": { data: string; sessionId: number };
-  "Runtime.consoleAPICalled": { type: string; args: RemoteObject[] };
+  // What is logged is not asked for by value: only what is plain has one.
+  "Runtime.consoleAPICalled": {
+    type: string;
+    args: RemoteObject<string | number | boolean | null>[];
+  };
   "Runtime.exceptionThrown": { exceptionDetails: ExceptionDetails };
 }
 

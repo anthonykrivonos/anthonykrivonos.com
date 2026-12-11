@@ -487,16 +487,16 @@ export function shower(sun: number): { shower: Shower; days: number } | null {
 }
 /** In so many days, or so many days ago, said as people say it. */
 export function within(days: number): string {
-  const whole = Math.round(days);
-  return whole === 0
+  const nights = Math.round(days);
+  return nights === 0
     ? "tonight"
-    : whole === 1
+    : nights === 1
       ? "tomorrow night"
-      : whole === -1
+      : nights === -1
         ? "last night"
-        : whole > 0
-          ? `in ${whole} nights`
-          : `${-whole} nights ago`;
+        : nights > 0
+          ? `in ${nights} nights`
+          : `${-nights} nights ago`;
 }
 
 /**

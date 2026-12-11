@@ -316,7 +316,9 @@ export class Tilted implements Surface {
     });
   }
 
-  reset(): void {}
+  reset(): void {
+    // Nothing is kept here of how the desktop looked.
+  }
 
   show({ layout, pose, viewW, viewH, fx, away, tube = LIT }: Shown, room: () => void): void {
     room();

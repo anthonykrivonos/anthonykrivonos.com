@@ -28,7 +28,9 @@ export interface Reporter {
 export const isPage = (url: URL): boolean => !(url.pathname.split("/").pop() ?? "").includes(".");
 
 const quiet = (result: { finished: Promise<unknown> }) => {
-  result.finished.catch(() => {});
+  result.finished.catch(() => {
+    // Going nowhere is not a failure: something else was asked for in the meantime.
+  });
 };
 
 export class Pages {
@@ -130,7 +132,7 @@ export class Pages {
         this.scroll = 0;
       }
       this.arrived();
-    } catch (error) {
+    } catch {
       if (stop.signal.aborted) {
         // Stopped: the address goes back to the page that is still on show.
         if (navigation.currentEntry?.key !== this.shown) {

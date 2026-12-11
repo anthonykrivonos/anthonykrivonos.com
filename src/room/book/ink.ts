@@ -409,7 +409,7 @@ export function createInk(scale: number, host: InkHost): Ink {
     y: number,
     w: number,
     h: number,
-    mine = false,
+    readers = false,
   ) => {
     const tint = tinted().ctx;
     // Kept to the part that is wanted: some of what is done here would otherwise be done to the
@@ -419,7 +419,7 @@ export function createInk(scale: number, host: InkHost): Ink {
     tint.rect(x, y, w, h);
     tint.clip();
     tint.clearRect(x, y, w, h);
-    tint.fillStyle = mine ? toothed.mine() : toothed.theirs();
+    tint.fillStyle = readers ? toothed.mine() : toothed.theirs();
     tint.fillRect(x, y, w, h);
     tint.globalCompositeOperation = "destination-in";
     tint.drawImage(from, x, y, w, h, x, y, w, h);
@@ -456,10 +456,8 @@ export function createInk(scale: number, host: InkHost): Ink {
   const pictured = (page: number) => {
     let has = drawn.get(page);
     if (!has) {
-      const { canvas, ctx } = (() => {
-        const canvas = canvasOf(wide, tall);
-        return { canvas, ctx: canvas.getContext("2d", { alpha: false })! };
-      })();
+      const canvas = canvasOf(wide, tall);
+      const ctx = canvas.getContext("2d", { alpha: false })!;
       ctx.drawImage(blank(), 0, 0);
       drawn.set(page, (has = { picture: canvas, ctx, used: ++clock }));
       host.page(page, canvas);
@@ -497,19 +495,19 @@ export function createInk(scale: number, host: InkHost): Ink {
    * written by nobody.
    */
   function* draw(page: number): Generator<void, void> {
-    const sheet = together().ctx;
-    sheet.clearRect(0, 0, wide, tall);
+    const shared = together().ctx;
+    shared.clearRect(0, 0, wide, tall);
     // Those who rubbed nothing out can share a sheet: nothing of theirs takes anything of anybody's
     // away.
     const plain = others[page]!.filter((entry) => entry.ops.every((op) => op.t === "p"));
     const rubbed = others[page]!.filter((entry) => !plain.includes(entry));
     for (const entry of plain) {
-      yield* write(sheet, entry.ops);
+      yield* write(shared, entry.ops);
     }
     for (const entry of rubbed) {
       alone().ctx.clearRect(0, 0, wide, tall);
       yield* write(alone().ctx, entry.ops);
-      sheet.drawImage(alone().canvas, 0, 0);
+      shared.drawImage(alone().canvas, 0, 0);
     }
     const mid = live?.page === page ? live : null;
     if (!mid && mine[page]!.length) {

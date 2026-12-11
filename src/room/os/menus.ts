@@ -47,11 +47,7 @@ export class Menus {
       "pointerdown",
       (event) => {
         const target = event.target as Element;
-        if (
-          this.stack.length &&
-          !target.closest(".rm-popup") &&
-          !(this.owner && this.owner.contains(target))
-        ) {
+        if (this.stack.length && !target.closest(".rm-popup") && !this.owner?.contains(target)) {
           this.close();
         }
       },

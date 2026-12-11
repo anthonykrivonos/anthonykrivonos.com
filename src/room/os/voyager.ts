@@ -25,9 +25,8 @@ export interface Voyager {
 export function voyager(os: Os): Voyager {
   const { host, menus, windows } = os;
   const window_ = host.browser;
-  const find = <T extends HTMLElement = HTMLElement>(selector: string) =>
-    window_.querySelector<T>(selector)!;
-  const address = find<HTMLInputElement>(".rm-address-url");
+  const find = (selector: string) => window_.querySelector<HTMLElement>(selector)!;
+  const address = window_.querySelector<HTMLInputElement>(".rm-address-url")!;
   const status = find(".rm-status-text");
   const throbber = find(".rm-throbber");
   const tool = (name: string) => find(`[data-tool="${name}"]`);
@@ -38,7 +37,7 @@ export function voyager(os: Os): Voyager {
     icon: "globe",
     hidden: false,
     get title() {
-      return find(".rm-title-text").textContent ?? "";
+      return find(".rm-title-text").textContent;
     },
     get task() {
       return !closed;
@@ -58,9 +57,10 @@ export function voyager(os: Os): Voyager {
       closed = true;
       windows.minimise(frame);
     },
-    // Its maximise button means something else here: it zooms in until the page fills the viewport.
-    // The stage sees to that.
-    maximise() {},
+    maximise() {
+      // Its maximise button means something else here: it zooms in until the page fills the
+      // viewport. The stage sees to that.
+    },
   };
 
   const pages = new Pages(
@@ -182,8 +182,22 @@ export function voyager(os: Os): Voyager {
     }
   }
 
-  async function source() {
+  function source() {
     notepad(os, { name: "Source", text: async () => (await fetch(location.href)).text() });
+  }
+
+  /** Asks for an address, and opens the page at it. */
+  async function openTyped() {
+    const typed = await ask(os, {
+      title: "Open",
+      icon: "globe",
+      text: "Type the address of a page, and Internet Voyager will open it for you.",
+      label: "Open:",
+      only: "open",
+    });
+    if (typed) {
+      open(typed);
+    }
   }
 
   const link = (title: string, target: string): Item => ({
@@ -244,27 +258,17 @@ export function voyager(os: Os): Voyager {
 
   const menu: Record<string, () => Item[]> = {
     file: () => [
-      {
-        label: "&Open...",
-        action: async () => {
-          const typed = await ask(os, {
-            title: "Open",
-            icon: "globe",
-            text: "Type the address of a page, and Internet Voyager will open it for you.",
-            label: "Open:",
-            only: "open",
-          });
-          if (typed) {
-            open(typed);
-          }
-        },
-      },
+      { label: "&Open...", action: () => void openTyped() },
       { label: "&Print...", action: () => print() },
       "-",
       { label: "&Close", action: () => frame.close() },
     ],
     edit: () => [
-      { label: "&Copy", action: () => document.execCommand("copy") },
+      {
+        label: "&Copy",
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- it copies what is selected as the browser itself would, which nothing newer does
+        action: () => document.execCommand("copy"),
+      },
       { label: "Select &All", action: () => getSelection()?.selectAllChildren(host.site) },
       "-",
       { label: "&Find (on this page)...", action: () => void findOnPage() },
@@ -273,7 +277,7 @@ export function voyager(os: Os): Voyager {
       { label: "&Stop", disabled: !pages.busy, action: () => pages.stop() },
       { label: "&Refresh", action: () => pages.reload() },
       "-",
-      { label: "Sour&ce", action: () => void source() },
+      { label: "Sour&ce", action: source },
       { label: "&Full Screen", action: () => host.toPage() },
     ],
     go: () => [
@@ -337,6 +341,9 @@ export function voyager(os: Os): Voyager {
         }
         break;
       }
+      default:
+        // Not one of the bar's own tools: there is nothing for it to do.
+        break;
     }
   });
 
@@ -354,7 +361,9 @@ export function voyager(os: Os): Voyager {
   // The status bar says where a link leads while the pointer is on it.
   let hovered = "";
   host.site.addEventListener("pointerover", (event) => {
-    const href = (event.target as Element).closest?.<HTMLAnchorElement>("a[href]")?.href ?? "";
+    const over = event.target;
+    const href =
+      (over instanceof Element ? over.closest<HTMLAnchorElement>("a[href]")?.href : null) ?? "";
     if (href === hovered || pages.busy) {
       return;
     }

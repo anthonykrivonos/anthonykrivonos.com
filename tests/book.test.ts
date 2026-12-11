@@ -701,7 +701,7 @@ describe("the keeper of the visitors' book", () => {
       "1.2.3.4",
       NOW,
     );
-    expect(more).toEqual({ status: 413, why: expect.any(String) });
+    expect(more).toEqual({ status: 413, why: expect.any(String) as string });
   });
 
   test("not more than a few hands on a page from one place", async () => {
@@ -958,7 +958,9 @@ describe("the keeper of the visitors' book", () => {
       write: async () => false,
     };
     const error = console.error;
-    console.error = () => {};
+    console.error = () => {
+      // What would be logged is the failure that is asked for here.
+    };
     try {
       expect((await answer(asked("page=0"), broken, {}, "1.1.1.1", NOW)).status).toBe(500);
     } finally {

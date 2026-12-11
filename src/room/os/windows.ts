@@ -85,7 +85,7 @@ export class Win implements Frame {
   }
 
   get title(): string {
-    return this.caption.textContent ?? "";
+    return this.caption.textContent;
   }
   set title(text: string) {
     this.caption.textContent = text;
@@ -104,7 +104,7 @@ export class Win implements Frame {
     this.el.style.top = retro(this.y);
   }
 
-  corner() {
+  corner(): { x: number; y: number } {
     const unit = this.manager.unit;
     return { x: this.x * unit, y: this.y * unit };
   }
@@ -178,11 +178,12 @@ export class Windows {
   }
 
   open(spec: WindowSpec): Win {
-    const existing =
-      spec.only && this.frames.find((frame) => frame instanceof Win && frame.only === spec.only);
+    const existing = spec.only
+      ? this.frames.find((frame): frame is Win => frame instanceof Win && frame.only === spec.only)
+      : undefined;
     if (existing) {
       this.focus(existing);
-      return existing as Win;
+      return existing;
     }
     const win = new Win(this, spec);
     this.host.desk.append(win.el);

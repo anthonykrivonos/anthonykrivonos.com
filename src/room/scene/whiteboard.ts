@@ -355,7 +355,7 @@ function drawn(ctx: Pen, chart: Charted, title: string, under: string | null, ha
     if (hand && (sought === null || marked || Math.abs(y - sought) > small * 0.85)) {
       word(
         ink,
-        `${+(mark * chart.step).toFixed(2)}`,
+        `${Number((mark * chart.step).toFixed(2))}`,
         [corner[0] - 30 * k, y + small * 0.3],
         small,
         INK.black,
@@ -422,7 +422,7 @@ function drawn(ctx: Pen, chart: Charted, title: string, under: string | null, ha
       );
     }
     const flag: Point[] = [
-      [pole + 1 * k, sought - 96 * k],
+      [pole + k, sought - 96 * k],
       [pole + 62 * k, sought - 74 * k],
       [pole + 2 * k, sought - 50 * k],
     ];
@@ -438,7 +438,7 @@ function drawn(ctx: Pen, chart: Charted, title: string, under: string | null, ha
       ink,
       [
         [pole + 3 * k, sought + 12 * k],
-        [pole - 1 * k, sought - 100 * k],
+        [pole - k, sought - 100 * k],
       ],
       INK.black,
       tip * 0.85,

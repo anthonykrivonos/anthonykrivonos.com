@@ -393,7 +393,7 @@ class Pass<U extends Record<string, IUniform>> {
   }
 }
 
-const value = <T>(initial: T): IUniform<T> => ({ value: initial });
+const uniform = <T>(initial: T): IUniform<T> => ({ value: initial });
 const bright = () => new WebGLRenderTarget(8, 8, { type: HalfFloatType, depthBuffer: false });
 
 /**
@@ -425,7 +425,7 @@ export function sampling(gl: WebGL2RenderingContext, light = false): number {
  * the graphics card prepares each shader afresh for each kind of picture it is asked to draw into,
  * and makes the page wait while it does.
  */
-export const canvasFor = (size: number, extra: object = {}) =>
+export const canvasFor = (size: number, extra: object = {}): WebGLRenderTarget =>
   new WebGLRenderTarget(size, size, {
     type: HalfFloatType,
     samples,
@@ -473,84 +473,84 @@ export class Pipeline {
   private readonly glow = Array.from({ length: GLOW_LEVELS }, () => bright());
 
   private readonly occlusion = new Pass(OCCLUSION, {
-    tDepth: value<Texture | null>(null),
-    uClip: value(new Vector2()),
-    uSize: value(new Vector2()),
-    uTan: value(new Vector2()),
-    uRadius: value(SHADE_RADIUS),
+    tDepth: uniform<Texture | null>(null),
+    uClip: uniform(new Vector2()),
+    uSize: uniform(new Vector2()),
+    uTan: uniform(new Vector2()),
+    uRadius: uniform(SHADE_RADIUS),
   });
   private readonly smooth = new Pass(SMOOTH, {
-    tDepth: value<Texture | null>(null),
-    uClip: value(new Vector2()),
-    tSource: value<Texture | null>(null),
-    uStep: value(new Vector2()),
+    tDepth: uniform<Texture | null>(null),
+    uClip: uniform(new Vector2()),
+    tSource: uniform<Texture | null>(null),
+    uStep: uniform(new Vector2()),
   });
   private readonly shafts = new Pass(SHAFTS, {
-    tDepth: value<Texture | null>(null),
-    uClip: value(new Vector2()),
-    uEye: value(new Vector3()),
-    uAhead: value(new Vector3()),
-    uRight: value(new Vector3()),
-    uUp: value(new Vector3()),
-    uTime: value(0),
-    uWall: value(0),
-    tMoon: value<Texture | null>(null),
-    tSky: value<Texture | null>(null),
-    tLamp: value<Texture | null>(null),
-    tCookie: value<Texture | null>(null),
-    uMoonMatrix: value(new Matrix4()),
-    uSkyMatrix: value(new Matrix4()),
-    uLampMatrix: value(new Matrix4()),
-    uMoonAt: value(new Vector3()),
-    uMoonAim: value(new Vector3()),
-    uMoonColour: value(new Vector3()),
-    uMoonCone: value(new Vector2()),
-    uSkyAt: value(new Vector3()),
-    uSkyAim: value(new Vector3()),
-    uSkyColour: value(new Vector3()),
-    uSkyCone: value(new Vector2()),
-    uSkyFall: value(new Vector2()),
-    uLampAt: value(new Vector3()),
-    uLampAim: value(new Vector3()),
-    uLampColour: value(new Vector3()),
-    uLampCone: value(new Vector2()),
+    tDepth: uniform<Texture | null>(null),
+    uClip: uniform(new Vector2()),
+    uEye: uniform(new Vector3()),
+    uAhead: uniform(new Vector3()),
+    uRight: uniform(new Vector3()),
+    uUp: uniform(new Vector3()),
+    uTime: uniform(0),
+    uWall: uniform(0),
+    tMoon: uniform<Texture | null>(null),
+    tSky: uniform<Texture | null>(null),
+    tLamp: uniform<Texture | null>(null),
+    tCookie: uniform<Texture | null>(null),
+    uMoonMatrix: uniform(new Matrix4()),
+    uSkyMatrix: uniform(new Matrix4()),
+    uLampMatrix: uniform(new Matrix4()),
+    uMoonAt: uniform(new Vector3()),
+    uMoonAim: uniform(new Vector3()),
+    uMoonColour: uniform(new Vector3()),
+    uMoonCone: uniform(new Vector2()),
+    uSkyAt: uniform(new Vector3()),
+    uSkyAim: uniform(new Vector3()),
+    uSkyColour: uniform(new Vector3()),
+    uSkyCone: uniform(new Vector2()),
+    uSkyFall: uniform(new Vector2()),
+    uLampAt: uniform(new Vector3()),
+    uLampAim: uniform(new Vector3()),
+    uLampColour: uniform(new Vector3()),
+    uLampCone: uniform(new Vector2()),
   });
   private readonly compose = new Pass(COMPOSE, {
-    tScene: value<Texture | null>(null),
-    tShade: value<Texture | null>(null),
-    tShafts: value<Texture | null>(null),
-    uShade: value(0.75),
-    uAir: value(1),
+    tScene: uniform<Texture | null>(null),
+    tShade: uniform<Texture | null>(null),
+    tShafts: uniform<Texture | null>(null),
+    uShade: uniform(0.75),
+    uAir: uniform(1),
   });
   private readonly lens = new Pass(FOCUS, {
-    tDepth: value<Texture | null>(null),
-    uClip: value(new Vector2()),
-    tColour: value<Texture | null>(null),
-    uTexel: value(new Vector2()),
-    uFocus: value(1),
-    uReach: value(4),
+    tDepth: uniform<Texture | null>(null),
+    uClip: uniform(new Vector2()),
+    tColour: uniform<Texture | null>(null),
+    uTexel: uniform(new Vector2()),
+    uFocus: uniform(1),
+    uReach: uniform(4),
   });
   private readonly shrink = new Pass(SHRINK, {
-    tSource: value<Texture | null>(null),
-    uTexel: value(new Vector2()),
-    uOver: value(0),
+    tSource: uniform<Texture | null>(null),
+    uTexel: uniform(new Vector2()),
+    uOver: uniform(0),
   });
   private readonly grow = new Pass(
     GROW,
-    { tSource: value<Texture | null>(null), uTexel: value(new Vector2()) },
+    { tSource: uniform<Texture | null>(null), uTexel: uniform(new Vector2()) },
     true,
   );
   private readonly develop = new Pass(DEVELOP, {
-    tColour: value<Texture | null>(null),
-    tGlow: value<Texture | null>(null),
-    uTexel: value(new Vector2()),
-    uGlow: value(0.05),
-    uSharpen: value(0),
-    uTime: value(0),
-    toneMappingExposure: value(1.5),
-    uAspect: value(1),
-    uVeil: value(new Vector4()),
-    uBalance: value(new Vector3(1, 1, 1)),
+    tColour: uniform<Texture | null>(null),
+    tGlow: uniform<Texture | null>(null),
+    uTexel: uniform(new Vector2()),
+    uGlow: uniform(0.05),
+    uSharpen: uniform(0),
+    uTime: uniform(0),
+    toneMappingExposure: uniform(1.5),
+    uAspect: uniform(1),
+    uVeil: uniform(new Vector4()),
+    uBalance: uniform(new Vector3(1, 1, 1)),
   });
 
   /** How far away the lens is focused, in metres along its own axis. */

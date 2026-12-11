@@ -33,7 +33,8 @@ export function prompt(os: Os): Win {
   print(`\n${command.banner}`);
   lead.textContent = command.prompt;
 
-  input.addEventListener("keydown", async (event) => {
+  /** What a key does at the prompt: the arrows recall what was typed before, and Enter has it done. */
+  const keyed = async (event: KeyboardEvent) => {
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
       recalled = Math.min(typed.length, Math.max(0, recalled + (event.key === "ArrowUp" ? -1 : 1)));
@@ -62,7 +63,8 @@ export function prompt(os: Os): Win {
       input.focus({ preventScroll: true });
     }
     screen.scrollTop = screen.scrollHeight;
-  });
+  };
+  input.addEventListener("keydown", (event) => void keyed(event));
   // A click anywhere puts the keyboard back on the line, unless it was the end of a selection.
   screen.addEventListener("click", () => {
     if (getSelection()?.isCollapsed !== false) {

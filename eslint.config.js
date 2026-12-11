@@ -22,7 +22,8 @@ export default defineConfig(
       "no-else-return": "error",
       "no-implicit-coercion": ["error", { boolean: false }],
       "no-lonely-if": "error",
-      "no-multi-assign": "error",
+      // One value given to several things at once is allowed: a declaration that does it is not.
+      "no-multi-assign": ["error", { ignoreNonDeclaration: true }],
       "no-param-reassign": "error",
       "no-return-assign": "error",
       "no-sequences": "error",
@@ -44,7 +45,8 @@ export default defineConfig(
       "@typescript-eslint/method-signature-style": ["error", "property"],
       "@typescript-eslint/no-import-type-side-effects": "error",
       "@typescript-eslint/no-loop-func": "error",
-      "@typescript-eslint/no-shadow": "error",
+      // A lone underscore stands for what is not used, and so for nothing that can be mistaken.
+      "@typescript-eslint/no-shadow": ["error", { allow: ["_"] }],
       "@typescript-eslint/prefer-readonly": "error",
       "@typescript-eslint/require-array-sort-compare": "error",
       "@typescript-eslint/switch-exhaustiveness-check": [
@@ -56,6 +58,14 @@ export default defineConfig(
       "@typescript-eslint/no-unused-vars": [
         "error",
         { argsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
+      // A function that awaits nothing and is async all the same is one that answers to something
+      // asynchronous, and that fails by rejecting whatever it fails at: both are meant.
+      "@typescript-eslint/require-await": "off",
+      // "||" after a string is meant to pass over an empty one as it does over none.
+      "@typescript-eslint/prefer-nullish-coalescing": [
+        "error",
+        { ignorePrimitives: { string: true } },
       ],
       // A returned call in an arrow's shorthand is how callbacks are written throughout.
       "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],

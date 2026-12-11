@@ -16,6 +16,7 @@ import {
   type Intersection,
   type Material,
   type Mesh,
+  type Object3D,
 } from "three";
 import type { Pose } from "../camera.ts";
 import type { Button } from "../handheld/host.ts";
@@ -201,6 +202,9 @@ const SCREEN = new Vector3(...MONITOR.centre);
 /** Which way is up in the camera's picture, unless it is told otherwise. */
 const UPRIGHT: [number, number, number] = [0, 1, 0];
 
+/** Whether a thing in the scene is one that is drawn, as a group or a light is not. */
+const isMesh = (node: Object3D): node is Mesh => "isMesh" in node;
+
 /**
  * Builds the room, to be drawn into `canvas` through `context`. That takes a while and is done a
  * piece at a time: `spare` is waited for between one piece and the next, and should come back when
@@ -288,13 +292,12 @@ async function build(
   pipeline.resize(64, 40, 64, STEPS[0]!);
   const made = new Map<Material, Mesh[]>();
   built.scene.traverse((node) => {
-    const mesh = node as Mesh;
-    if (!mesh.isMesh) {
+    if (!isMesh(node)) {
       return;
     }
-    const material = mesh.material as Material;
-    made.set(material, [...(made.get(material) ?? []), mesh]);
-    mesh.layers.set(1);
+    const material = node.material as Material;
+    made.set(material, [...(made.get(material) ?? []), node]);
+    node.layers.set(1);
   });
   let since = performance.now();
   for (const meshes of made.values()) {
@@ -427,14 +430,14 @@ async function build(
   // Whether anything stands in the line of sight nearer than so many metres: anything that light
   // does not pass, which glass is not, nor a shadow, nor the signs, nor the rings that sound is
   // drawn as.
-  const solid = ({ object }: Intersection) => {
-    const material = (object as Mesh).material as Material;
+  const solid = ({ object }: Intersection<Mesh>) => {
+    const material = object.material as Material;
     return material.depthWrite && !(material.transparent && material.opacity < 0.5);
   };
   const hidden = (nearer: number) => {
     caster.set(sight.origin, sight.direction);
     caster.far = nearer;
-    return caster.intersectObject(built.scene, true).some(solid);
+    return caster.intersectObject<Mesh>(built.scene, true).some(solid);
   };
   // The player on the shelf is pressed anywhere on it that can be seen: the shelves and the books
   // stand round it.
@@ -506,7 +509,7 @@ async function build(
     number
   >;
   const handheldAt = (x: number, y: number): "handheld" | "screen" | Button | null => {
-    const { body, bounds, screen, buttons } = built.console;
+    const { body, bounds, screen: display, buttons } = built.console;
     if (
       !within
         .copy(through(x, y))
@@ -532,7 +535,7 @@ async function build(
         nearest = button;
       }
     }
-    return nearest ?? (within.intersectsBox(screen) ? "screen" : "handheld");
+    return nearest ?? (within.intersectsBox(display) ? "screen" : "handheld");
   };
   // The visitors' book is pressed anywhere on its cover that can be seen. Once it is open under the
   // camera there is nothing in the room to press: what a pointer does there is for whoever has it
@@ -658,7 +661,9 @@ async function build(
             counted = tally;
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          // Then the note says what it can without them.
+        });
     }
   };
   const jot = (now: Date) => {
@@ -793,8 +798,8 @@ async function build(
       }
       return what;
     },
-    look(through) {
-      looking = through;
+    look(now) {
+      looking = now;
     },
     regard(poster) {
       regarded = poster;
@@ -808,8 +813,8 @@ async function build(
     shutter(opening) {
       sound.shutter(opening);
     },
-    hold(held) {
-      holding = held;
+    hold(now) {
+      holding = now;
     },
     play(picture) {
       if (picture === playing) {
@@ -845,8 +850,8 @@ async function build(
         sound.scrawl(what === "still" ? null : what, fast);
       }
     },
-    thumb(button, held) {
-      thumbed[button] = held === undefined ? clock + 0.11 : held ? Infinity : 0;
+    thumb(button, down) {
+      thumbed[button] = down === undefined ? clock + 0.11 : down ? Infinity : 0;
     },
 
     light([r, g, b], thrown = 1) {
@@ -950,12 +955,12 @@ async function build(
       // cones move to its tape.
       const down = sound.taping ? 1 : 0;
       const spooled = sound.spool();
-      const playing = sound.taping && spooled > 0 ? Math.max(0.25, spooled) : spooled;
-      if (keyed !== down || playing > 0 || spooling) {
+      const reeling = sound.taping && spooled > 0 ? Math.max(0.25, spooled) : spooled;
+      if (keyed !== down || reeling > 0 || spooling) {
         keyed += Math.sign(down - keyed) * Math.min(Math.abs(down - keyed), 0.25);
-        built.deck.play(time, keyed, playing);
+        built.deck.play(time, keyed, reeling);
       }
-      spooling = playing > 0;
+      spooling = reeling > 0;
 
       // The handheld: its screen coming on or going out, and its buttons going down and coming up
       // again.

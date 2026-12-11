@@ -138,11 +138,11 @@ const STEADY = 8;
  * Moves an element without disturbing it, where the browser can: its focus, its scrolling and what
  * is playing in it stay as they were.
  */
-const move = (parent: Element, node: Node, before: Node | null) => {
+const move = (parent: Element, node: Node, sibling: Node | null) => {
   if ("moveBefore" in parent) {
-    (parent as unknown as Movable).moveBefore(node, before);
+    (parent as unknown as Movable).moveBefore(node, sibling);
   } else {
-    parent.insertBefore(node, before);
+    parent.insertBefore(node, sibling);
   }
 };
 /**
@@ -158,11 +158,11 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
  * have slid away.
  */
 const ended = (node: Element) => {
-  const seen =
+  const visible =
     node === document.documentElement && visualViewport
       ? Math.max(node.clientHeight, visualViewport.height * visualViewport.scale)
       : node.clientHeight;
-  return node.scrollHeight - node.scrollTop - seen < 1.5;
+  return node.scrollHeight - node.scrollTop - visible < 1.5;
 };
 /** True if an element can still be scrolled the way the wheel is turning. */
 function scrolls(node: Element, down: boolean): boolean {
@@ -217,6 +217,19 @@ interface Courtesies {
   scheduling?: { isInputPending?: (options: { includeContinuous: boolean }) => boolean };
 }
 
+/** The waits that building the room is paced by: see `unhurried`. */
+interface Unhurried {
+  /** Comes back when the next piece of work would be felt by nobody. */
+  spare: () => Promise<void>;
+  /**
+   * Waits until the graphics card has nothing left to do, so that what has been built can be drawn
+   * the moment it is wanted.
+   */
+  settled: () => Promise<void>;
+  /** Stops the listening. */
+  done: () => void;
+}
+
 /**
  * A wait for a moment when nothing would be disturbed. Building the room is a few hundred pieces of
  * work, most of them short, and a few long enough to be felt as a hitch if one landed in the middle
@@ -227,7 +240,7 @@ interface Courtesies {
  * than that: a room built in a tenth of the time is one that is there when it is asked for. `done`
  * stops the listening.
  */
-function unhurried(gl: WebGL2RenderingContext, urgent: () => boolean) {
+function unhurried(gl: WebGL2RenderingContext, urgent: () => boolean): Unhurried {
   // Scrolling, pressing and typing are what a hitch is felt in. Until one of them is seen, nobody
   // is taken to be doing any.
   let touched = -Infinity;
@@ -245,7 +258,12 @@ function unhurried(gl: WebGL2RenderingContext, urgent: () => boolean) {
   // A turn for the page: whatever it is waiting to do is done before this comes back.
   const yielded = async () => {
     await (scheduler?.postTask
-      ? scheduler.postTask(() => {}, { priority: "background" })
+      ? scheduler.postTask(
+          () => {
+            // Nothing: it is the turn that is wanted.
+          },
+          { priority: "background" },
+        )
       : later(0));
     turn = performance.now();
   };
@@ -295,10 +313,6 @@ function unhurried(gl: WebGL2RenderingContext, urgent: () => boolean) {
         turn = performance.now();
       }
     },
-    /**
-     * Waits until the graphics card has nothing left to do, so that what has been built can be
-     * drawn the moment it is wanted.
-     */
     settled: () => drained(3000),
     done() {
       for (const sign of signs) {
@@ -471,7 +485,9 @@ class Stage {
     const { root, canvas } = this.surface;
     this.desktop.onMaximise(() => this.reset());
     const sized = new ResizeObserver(([entry]) => {
-      const size = entry?.devicePixelContentBoxSize?.[0];
+      // Not every browser's entries have this: see below.
+      const size = (entry as Partial<ResizeObserverEntry> | undefined)
+        ?.devicePixelContentBoxSize?.[0];
       if (
         this.active &&
         size &&
@@ -678,7 +694,7 @@ class Stage {
           if (!this.scribing) {
             return;
           }
-          const passed = event.getCoalescedEvents?.() ?? [];
+          const passed = (event as Partial<PointerEvent>).getCoalescedEvents?.() ?? [];
           this.book.move(
             (passed.length ? passed : [event]).map((each) => [
               ...project(onBook, each.clientX, each.clientY),
@@ -733,20 +749,20 @@ class Stage {
         );
         this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.003, -ORBIT.down, ORBIT.up);
       }
-      const over =
+      const hovered =
         bare && !this.dragging
           ? this.room?.pressable(event.clientX / this.viewW, event.clientY / this.viewH)
           : null;
-      root.classList.toggle("rm-pressable", !!over);
+      root.classList.toggle("rm-pressable", !!hovered);
       // A pointer on the telescope may be about to press it: what it shows is sent for now, to be
       // there by then.
-      if (over === "telescope") {
+      if (hovered === "telescope") {
         void this.prepareSky();
       }
-      if (over === "handheld") {
+      if (hovered === "handheld") {
         void this.prepareHandheld();
       }
-      if (over === "notebook") {
+      if (hovered === "notebook") {
         void this.prepareBook();
       }
       if (this.roomInView) {
@@ -821,7 +837,7 @@ class Stage {
         (this.viewH * this.dpr) / across,
       );
       this.wake();
-    })().catch((error) => {
+    })().catch((error: unknown) => {
       console.warn("The visitors' book could not be opened:", error);
     }));
   }
@@ -834,13 +850,13 @@ class Stage {
    */
   private pointed(on: Over, held: boolean) {
     const classes = this.surface.root.classList;
-    const reading = this.visit?.to === "notebook" && this.visit.leg === "there";
-    classes.toggle("rm-writing", reading && on === "page");
-    classes.toggle("rm-turning", reading && on === "corner");
-    classes.toggle("rm-turned", reading && held);
-    classes.toggle("rm-pressable", reading && (on === "pencil" || on === "eraser"));
-    classes.toggle("rm-inhand", reading && on === "book");
-    classes.toggle("rm-nearer", reading && on === "nearer");
+    const atBook = this.visit?.to === "notebook" && this.visit.leg === "there";
+    classes.toggle("rm-writing", atBook && on === "page");
+    classes.toggle("rm-turning", atBook && on === "corner");
+    classes.toggle("rm-turned", atBook && held);
+    classes.toggle("rm-pressable", atBook && (on === "pencil" || on === "eraser"));
+    classes.toggle("rm-inhand", atBook && on === "book");
+    classes.toggle("rm-nearer", atBook && on === "nearer");
   }
 
   /**
@@ -904,7 +920,7 @@ class Stage {
         this.play(true);
       }
       this.wake();
-    })().catch((error) => {
+    })().catch((error: unknown) => {
       console.warn("The handheld's game could not be had:", error);
     }));
   }
@@ -1051,7 +1067,7 @@ class Stage {
         heard: (what) => this.room?.shutter(what === "open"),
       });
       this.wake();
-    })().catch((error) => {
+    })().catch((error: unknown) => {
       console.warn("The telescope's sky could not be had:", error);
     }));
   }
@@ -1556,7 +1572,7 @@ class Stage {
     // Either of two things a graphics card may say lets it be drawn so: the one that most have, or
     // the lesser, which is enough.
     const bright =
-      gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float");
+      gl.getExtension("EXT_color_buffer_float") ?? gl.getExtension("EXT_color_buffer_half_float");
     if (
       !bright ||
       drawnInSoftware(info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : named)
@@ -1640,16 +1656,19 @@ class Stage {
 
   /** What the software is given to work with. */
   private get host(): Host {
-    const stage = this;
+    // What it is asked for anew each time it is asked: a getter of its own could not say "this" of
+    // the stage.
+    const active = () => this.active;
+    const layout = () => this.layout;
     return {
       desk: this.desktop.root,
       browser: this.desktop.window,
       site: this.desktop.site,
       get active() {
-        return stage.active;
+        return active();
       },
       get layout() {
-        return stage.layout;
+        return layout();
       },
       locator: () => this.locator(),
       moveBrowser: (x, y) => this.moveBrowser(x, y),
@@ -1811,7 +1830,7 @@ class Stage {
     // is still being bridged.
     this.plan();
     const root = document.documentElement;
-    if (!document.startViewTransition || !this.surface.late) {
+    if (!("startViewTransition" in document) || !this.surface.late) {
       this.swap();
       return;
     }
@@ -1823,7 +1842,8 @@ class Stage {
     });
     const frames = (count: number) =>
       new Promise<void>((resolve) => {
-        const next = () => (count-- > 0 ? requestAnimationFrame(next) : resolve());
+        let left = count;
+        const next = () => (left-- > 0 ? requestAnimationFrame(next) : resolve());
         next();
       });
     // Counted in frames, not time, so a slow machine waits as long as it needs to.
@@ -1831,7 +1851,9 @@ class Stage {
       .then(() => frames(4))
       .then(
         () => transition.skipTransition(),
-        () => {},
+        () => {
+          // One that never became ready has nothing to be cut short.
+        },
       );
     const done = () => {
       root.classList.remove("rm-entering");
@@ -2195,7 +2217,7 @@ class Stage {
 let stage: Stage | null = null;
 let broken = false;
 
-const device = navigator as Navigator & { deviceMemory?: number };
+const device = navigator as { hardwareConcurrency?: number; deviceMemory?: number };
 /**
  * How much of a room a machine is asked for. The room is large. One with cores and memory to spare
  * is asked for all of it; one with fewer than four cores, or less than four gigabytes, for the same
@@ -2433,7 +2455,8 @@ window.addEventListener(
           Math.abs(event.deltaX) > Math.abs(event.deltaY) * 1.4
         ) {
           if (now - swiped.at > 220) {
-            ((swiped.far = 0), (swiped.done = false));
+            swiped.far = 0;
+            swiped.done = false;
           }
           swiped.at = now;
           swiped.far += event.deltaX;
@@ -2724,15 +2747,15 @@ window.addEventListener(
             return;
           }
           const was = touching.apart || apart(touches);
-          const nearer = was - apart(touches);
+          const pinched = was - apart(touches);
           const middle = between(touches);
           const slid = Math.hypot(middle.x - touching.mid.x, middle.y - touching.mid.y);
           touching.apart = was;
-          if (Math.abs(nearer) < NEARER && slid < SURE) {
+          if (Math.abs(pinched) < NEARER && slid < SURE) {
             return;
           }
           // Going apart, or going the same way together, as two fingers do that are scrolling.
-          if (nearer < NEARER || nearer < slid) {
+          if (pinched < NEARER || pinched < slid) {
             touching.kind = "left";
             return;
           }
@@ -2814,30 +2837,28 @@ window.addEventListener(
   { passive: false, capture: true },
 );
 
+/** A finger has lifted, or been taken from the page by the browser. */
+const lifted = (event: Event): void => {
+  const left = (event as TouchEvent).touches.length;
+  if (stage?.over && left < 2) {
+    stage.undraw();
+  }
+  // The camera is let go of when the fingers that had it lift: both of two, or either.
+  if (
+    touching &&
+    (touching.kind === "pull" || touching.kind === "pinch") &&
+    left < (touching.kind === "pinch" ? 2 : 1)
+  ) {
+    stage?.drop();
+  }
+  if (!left) {
+    touching = null;
+  } else if (touching?.kind === "pinch" && left < 2) {
+    touching.apart = 0;
+  }
+};
 for (const kind of ["touchend", "touchcancel"]) {
-  window.addEventListener(
-    kind,
-    (event) => {
-      const left = (event as TouchEvent).touches.length;
-      if (stage?.over && left < 2) {
-        stage.undraw();
-      }
-      // The camera is let go of when the fingers that had it lift: both of two, or either.
-      if (
-        touching &&
-        (touching.kind === "pull" || touching.kind === "pinch") &&
-        left < (touching.kind === "pinch" ? 2 : 1)
-      ) {
-        stage?.drop();
-      }
-      if (!left) {
-        touching = null;
-      } else if (touching?.kind === "pinch" && left < 2) {
-        touching.apart = 0;
-      }
-    },
-    { passive: true, capture: true },
-  );
+  window.addEventListener(kind, lifted, { passive: true, capture: true });
 }
 // Safari has events of its own for two fingers, and enlarges the page or shrinks it unless they are
 // refused as well.

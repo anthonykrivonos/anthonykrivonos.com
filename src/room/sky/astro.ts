@@ -206,26 +206,26 @@ export const bearing = (local: Vec3): number => {
   return a < 0 ? a + TURN : a;
 };
 /** A direction in a place's sky, from which way it lies and how high. */
-export const aloft = (bearing: number, height: number): Vec3 => [
-  Math.cos(height) * Math.sin(bearing),
-  Math.sin(height),
-  -Math.cos(height) * Math.cos(bearing),
+export const aloft = (way: number, high: number): Vec3 => [
+  Math.cos(high) * Math.sin(way),
+  Math.sin(high),
+  -Math.cos(high) * Math.cos(way),
 ];
 
 /**
  * How much higher the air makes a thing look than it is, for how high it is: half a degree at the
  * horizon, nothing overhead. Sæmundsson's rule.
  */
-export function lifted(height: number): number {
-  const degrees = Math.max(-1.9, height / RAD);
+export function lifted(high: number): number {
+  const degrees = Math.max(-1.9, high / RAD);
   return (1.02 / Math.tan((degrees + 10.3 / (degrees + 5.11)) * RAD) / 60) * RAD;
 }
 /**
  * How much air a thing is seen through, for how high it looks: one at the zenith, about
  * thirty-eight at the horizon. Kasten and Young's rule.
  */
-export function air(height: number): number {
-  const degrees = Math.max(0, height / RAD);
+export function air(high: number): number {
+  const degrees = Math.max(0, high / RAD);
   return 1 / (Math.sin(degrees * RAD) + 0.50572 * (degrees + 6.07995) ** -1.6364);
 }
 

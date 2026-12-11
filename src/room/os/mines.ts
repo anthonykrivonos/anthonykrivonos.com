@@ -44,17 +44,16 @@ function counter(value: number): string {
     value < 0
       ? `-${String(Math.min(99, -value)).padStart(2, "0")}`
       : String(Math.min(999, value)).padStart(3, "0");
-  return [...text]
-    .map(
-      (char) =>
-        `<svg viewBox="0 0 13 23" aria-hidden="true">${Object.entries(BARS)
-          .map(
-            ([bar, path]) =>
-              `<path d="${path}" fill="${LIT[char]!.includes(bar) ? "#ff0000" : "#4a0000"}"/>`,
-          )
-          .join("")}</svg>`,
-    )
-    .join("");
+  return Array.from(
+    text,
+    (char) =>
+      `<svg viewBox="0 0 13 23" aria-hidden="true">${Object.entries(BARS)
+        .map(
+          ([bar, path]) =>
+            `<path d="${path}" fill="${LIT[char]!.includes(bar) ? "#ff0000" : "#4a0000"}"/>`,
+        )
+        .join("")}</svg>`,
+  ).join("");
 }
 
 export function mines(os: Os): Win {

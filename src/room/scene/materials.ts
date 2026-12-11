@@ -242,20 +242,17 @@ export async function prepareSurfaces(
  * The lie of a surface from a drawn picture of its heights, white high and black low. The picture
  * is then done with.
  */
-export const emboss = (heights: Texture, slope: number) => {
+export const emboss = (heights: Texture, slope: number): Texture => {
   const image = heights.image as { width: number; height: number };
   const lie = baker.emboss(heights, image.width, image.height, slope);
   heights.dispose();
   return lie;
 };
 
-/**
- * A material with the surface called `name`. It is the costlier kind only if it asks for a lacquer
- * or a nap.
- */
-function over(name: Name, options: Options): MeshStandardMaterial {
+/** What a material with the surface called `name` is made with: the surface, and what is asked. */
+function surfaced(name: Name, options: Options): Options {
   const surface = baked[name];
-  const all: Options = {
+  return {
     metalness: 0,
     normalMap: surface.normalMap,
     roughnessMap: surface.finish,
@@ -263,6 +260,14 @@ function over(name: Name, options: Options): MeshStandardMaterial {
     ...(surface.map ? { map: surface.map } : {}),
     ...options,
   };
+}
+
+/**
+ * A material with the surface called `name`. It is the costlier kind only if it asks for a lacquer
+ * or a nap.
+ */
+function over(name: Name, options: Options): MeshStandardMaterial {
+  const all = surfaced(name, options);
   return "clearcoat" in all || "sheen" in all
     ? new MeshPhysicalMaterial(all)
     : new MeshStandardMaterial(all);
@@ -351,11 +356,13 @@ export const printed = (
 
 /** A varnished floor of parquet. Varnish is a second, glassier surface over the wood. */
 export const parquet = (): MeshPhysicalMaterial =>
-  over("parquet", {
-    roughness: 1,
-    clearcoat: 0.8,
-    clearcoatRoughness: 0.2,
-    clearcoatRoughnessMap: baked.parquet.finish,
-    clearcoatNormalMap: baked.parquet.normalMap,
-    clearcoatNormalScale: new Vector2(0.5, 0.5),
-  }) as MeshPhysicalMaterial;
+  new MeshPhysicalMaterial(
+    surfaced("parquet", {
+      roughness: 1,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.2,
+      clearcoatRoughnessMap: baked.parquet.finish,
+      clearcoatNormalMap: baked.parquet.normalMap,
+      clearcoatNormalScale: new Vector2(0.5, 0.5),
+    }),
+  );

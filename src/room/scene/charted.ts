@@ -77,19 +77,17 @@ export function charted(readings: Tracked["readings"], goal?: number | null): Ch
     }
     const [day, value] = reading as [unknown, unknown];
     const said = typeof day === "string" ? /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(day) : null;
-    if (
-      !said ||
-      typeof value !== "number" ||
-      !Number.isFinite(value) ||
-      value < 0 ||
-      +said[2]! < 1 ||
-      +said[2]! > 12
-    ) {
+    if (!said || typeof value !== "number" || !Number.isFinite(value) || value < 0) {
       continue;
     }
-    const month = +said[1]! * 12 + +said[2]! - 1;
+    const year = Number(said[1]);
+    const ofYear = Number(said[2]);
+    if (ofYear < 1 || ofYear > 12) {
+      continue;
+    }
+    const month = year * 12 + ofYear - 1;
     const days = daysIn(month);
-    const of = said[3] === undefined ? 1 : +said[3];
+    const of = said[3] === undefined ? 1 : Number(said[3]);
     if (of < 1 || of > days) {
       continue;
     }

@@ -137,10 +137,10 @@ class Page {
     readonly dpr: number,
   ) {
     browser.on("Runtime.exceptionThrown", (p) =>
-      this.errors.push(p.exceptionDetails?.exception?.description ?? p.exceptionDetails?.text),
+      this.errors.push(p.exceptionDetails.exception?.description ?? p.exceptionDetails.text),
     );
     browser.on("Runtime.consoleAPICalled", (p) => {
-      const said = p.args.map((a: any) => a.value ?? a.description).join(" ");
+      const said = p.args.map((a) => a.value ?? a.description).join(" ");
       if (p.type === "error") {
         this.errors.push(said);
       } else if (p.type === "warning") {
@@ -166,7 +166,7 @@ class Page {
     });
     return page;
   }
-  eval<T = any>(expression: string) {
+  eval<T = unknown>(expression: string): Promise<T> {
     return this.browser.eval<T>(expression);
   }
 
@@ -235,7 +235,7 @@ class Page {
       const state = JSON.stringify(await this.state());
       same = state === previous ? same + 1 : 0;
       if (same >= 5) {
-        return JSON.parse(state);
+        return JSON.parse(state) as State;
       }
       previous = state;
     }
@@ -442,9 +442,9 @@ async function fling(page: Page, speed: number, at: [number, number] = [700, 450
   const started = Date.now();
   const sent: Promise<unknown>[] = [];
   const send = async (after: number, px: number) => {
-    const wait = started + after - Date.now();
-    if (wait > 0) {
-      await new Promise((resolve) => setTimeout(resolve, wait));
+    const left = started + after - Date.now();
+    if (left > 0) {
+      await new Promise((resolve) => setTimeout(resolve, left));
     }
     sent.push(page.browser.wheel(at[0], at[1], px));
   };
@@ -879,7 +879,7 @@ try {
       to[0]! < from[0]! &&
         to[1]! > from[1]! &&
         to.every((value) => Number.isInteger(Math.round(value * 2 * 1e6) / 1e6)),
-      `${from} -> ${to}`,
+      `${from.join()} -> ${to.join()}`,
     );
     await page.press(`.rm-window [data-win="min"]`);
     check(
@@ -1058,7 +1058,7 @@ try {
     console.log("\nIn the room");
     state = await page.out(1);
     const room = state.site!;
-    const seen = exposure(await page.shot("room"));
+    const shown = exposure(await page.shot("room"));
     check(
       "a third step pulls back into the room",
       state.room && state.distant && room[2] < monitor[2] * 0.3,
@@ -1068,12 +1068,12 @@ try {
     // would wash it out.
     check(
       "which is lit as a room is in the evening: mostly dim, nowhere lost, with its lamps bright",
-      seen.mean > 0.05 &&
-        seen.mean < 0.35 &&
-        seen.dark < 0.35 &&
-        seen.bright > 0.004 &&
-        seen.bright < 0.2,
-      `mean ${seen.mean.toFixed(3)}, ${(seen.dark * 100).toFixed(1)}% black, ${(seen.bright * 100).toFixed(1)}% bright`,
+      shown.mean > 0.05 &&
+        shown.mean < 0.35 &&
+        shown.dark < 0.35 &&
+        shown.bright > 0.004 &&
+        shown.bright < 0.2,
+      `mean ${shown.mean.toFixed(3)}, ${(shown.dark * 100).toFixed(1)}% black, ${(shown.bright * 100).toFixed(1)}% bright`,
     );
     // The room asks for its pictures itself, which tells them from the ones the page shows.
     const hung = await page.eval<
@@ -1135,7 +1135,7 @@ try {
         return { width: w, height: h, data };
       };
       const lying = await around();
-      const still = diffImages(lying, await around(), 30).fraction;
+      const atRest = diffImages(lying, await around(), 30).fraction;
       await page.browser.click(ball[0], ball[1]);
       await new Promise((resolve) => setTimeout(resolve, 140));
       const hop = diffImages(lying, await around(), 30).fraction;
@@ -1147,8 +1147,8 @@ try {
       const higher = diffImages(lying, await around(), 30).fraction;
       check(
         "pressing it bounces it, and pressing it again as it lands bounces it higher",
-        still < 0.01 && hop > still + 0.03 && higher > hop,
-        `${(still * 100).toFixed(1)}% of what is seen there changes of itself, ${(hop * 100).toFixed(1)}% after one press, ${(higher * 100).toFixed(1)}% after four`,
+        atRest < 0.01 && hop > atRest + 0.03 && higher > hop,
+        `${(atRest * 100).toFixed(1)}% of what is seen there changes of itself, ${(hop * 100).toFixed(1)}% after one press, ${(higher * 100).toFixed(1)}% after four`,
       );
       await new Promise((resolve) => setTimeout(resolve, 9000));
       const settled = await around();
@@ -1257,7 +1257,7 @@ try {
     check(
       "the browser window's maximise button returns to the page, keeping the scroll position",
       !state.canvas && (await page.eval<number>(`scrollY`)) === scrolled,
-      `scrollY ${await page.eval("scrollY")} vs ${scrolled}`,
+      `scrollY ${await page.eval<number>("scrollY")} vs ${scrolled}`,
     );
 
     console.log("\nLeaving");
@@ -1396,7 +1396,10 @@ try {
     await pause();
     await swipe(page, 40);
     state = await page.settle();
-    const peek = (await painted()).reduce((far, now) => (now[1] < far[1] ? now : far), [0, 1, 0]);
+    const peek = (await painted()).reduce(
+      (least, now) => (now[1] < least[1] ? now : least),
+      [0, 1, 0],
+    );
     check(
       "a page that fits in the window draws back as soon as it is scrolled, and a scroll too slight to mean it is put back",
       !state.canvas &&
@@ -1477,7 +1480,7 @@ try {
         (await page.eval<number>(`scrollY`)) === 0 &&
         (await page.eval<string>(`document.body.innerHTML`)) === unscrolled &&
         diffImages(top, await page.shot()).differing === 0,
-      `${down.join()}, scrollY ${await page.eval("scrollY")}`,
+      `${down.join()}, scrollY ${await page.eval<number>("scrollY")}`,
     );
 
     // A scroll that is thrown goes on arriving for a second or more after the fingers have left it.
@@ -1547,7 +1550,7 @@ try {
     check(
       "and scrolling up from the end of it there returns to the page, pixel for pixel",
       back && diffImages(foot, await page.shot()).differing === 0,
-      `scrollY ${await page.eval("scrollY")} of ${scrolledTo}`,
+      `scrollY ${await page.eval<number>("scrollY")} of ${scrolledTo}`,
     );
 
     console.log("\nResizing");
@@ -1594,7 +1597,7 @@ try {
         const y = Math.min(max, 180);
         await page.eval(`scrollTo(0, ${y})`);
         await page.browser.frames(3);
-        const before = await page.shot();
+        const prior = await page.shot();
         const markup = await page.eval<string>(`document.body.innerHTML`);
         // The larger window goes all the way out to the room; the smaller one stops at the screen.
         const out = await page.out(width === 1440 ? ROOM : SCREEN);
@@ -1605,13 +1608,13 @@ try {
           await page.shot(width === 1440 ? "cv-room" : "cv-screen");
         }
         await page.escape();
-        const back = await page.settle();
-        const diff = diffImages(before, await page.shot());
+        const restored = await page.settle();
+        const diff = diffImages(prior, await page.shot());
         check(
           `${path} at ${width}x${height}`,
           out.canvas &&
             out.room === (width === 1440) &&
-            !back.canvas &&
+            !restored.canvas &&
             carried === y &&
             diff.differing === 0 &&
             (await page.eval<number>(`scrollY`)) === y &&
@@ -1623,7 +1626,7 @@ try {
 
     console.log("\nBehind the visitor's back");
     await page.browser.resize(1440, 900);
-    const built = () => page.eval<boolean>(`performance.getEntriesByName("room:ready").length > 0`);
+    const ready = () => page.eval<boolean>(`performance.getEntriesByName("room:ready").length > 0`);
     const sentFor = () =>
       page.eval<boolean>(
         `performance.getEntriesByType("resource").some((entry) => entry.name.includes("/room/scene-"))`,
@@ -1637,7 +1640,7 @@ try {
       await new Promise((resolve) => setTimeout(resolve, 40));
     }
     const fetched = await sentFor();
-    const hurried = await built();
+    const hurried = await ready();
     const waited = Date.now();
     await page.eval(`new Promise((resolve, reject) => { const started = performance.now(); const timer = setInterval(() => {
       if (performance.getEntriesByName("room:ready").length) { clearInterval(timer); resolve(); }
@@ -1661,7 +1664,7 @@ try {
       }
       await page.browser.wheel(700, 450, i % 20 < 10 ? 30 : -30);
       await new Promise((resolve) => setTimeout(resolve, 40));
-      if (await built()) {
+      if (await ready()) {
         arrived = Date.now() - asked;
       }
     }
@@ -1927,12 +1930,12 @@ try {
         await things.browser.click(board[0], board[1]);
         await wait(3400);
         const up = (await marked(things)).includes("rm-near");
-        const seen = await things.shot("whiteboard");
+        const shot = await things.shot("whiteboard");
         const inks = { white: 0, red: 0, blue: 0 };
-        for (let i = 0; i < seen.data.length; i += 4) {
-          const r = seen.data[i]!;
-          const g = seen.data[i + 1]!;
-          const b = seen.data[i + 2]!;
+        for (let i = 0; i < shot.data.length; i += 4) {
+          const r = shot.data[i]!;
+          const g = shot.data[i + 1]!;
+          const b = shot.data[i + 2]!;
           if (r > 140 && g < 90 && b < 100) {
             inks.red++;
           } else if (b > 120 && r < 90 && g < 120) {
@@ -1941,7 +1944,7 @@ try {
             inks.white++;
           }
         }
-        const share = (count: number) => count / (seen.width * seen.height);
+        const share = (count: number) => count / (shot.width * shot.height);
         check(
           "pressing it goes up to it, and what is kept count of on it is drawn there in marker, red and blue on white",
           up && share(inks.white) > 0.2 && share(inks.red) > 0.003 && share(inks.blue) > 0.0015,
@@ -2012,7 +2015,7 @@ try {
         const sky = document.querySelector(".rm-sky"), count = sky?.querySelector('[data-part="count"]')?.textContent ?? "";
         if (sky && /\\d/.test(count)) { clearInterval(timer); resolve(true); } else if (performance.now() - started > 15000) { clearInterval(timer); resolve(false); } }, 50); })`);
       await wait(3000);
-      const seen = exposure(await things.shot("sky"));
+      const shown = exposure(await things.shot("sky"));
       const said = await things.eval<{
         count: string;
         town: string;
@@ -2026,9 +2029,9 @@ try {
           (await marked(things)).includes("rm-away") &&
           (await sent("/sky/stars.bin")) &&
           (await sent("/room/sky-")) &&
-          seen.mean < 0.2 &&
-          seen.dark > 0.5,
-        `mean ${seen.mean.toFixed(3)}, ${(seen.dark * 100).toFixed(0)}% black`,
+          shown.mean < 0.2 &&
+          shown.dark > 0.5,
+        `mean ${shown.mean.toFixed(3)}, ${(shown.dark * 100).toFixed(0)}% black`,
       );
       check(
         "it says whose sky it is and how many stars are up, and has its switches and a way back",
@@ -2189,7 +2192,7 @@ try {
     console.log("\nThe visitors' book");
     {
       const asked = () => sent("/room/book-");
-      const written = (page: number) => unkept(bookcase.pages.get(page)).entries;
+      const inked = (which: number) => unkept(bookcase.pages.get(which)).entries;
       // Where a place on the open book is in the window, with the camera over it: across it from
       // its spine, and up it.
       const overIt = seen(
@@ -2272,23 +2275,23 @@ try {
       const said = (pencil: number) => `${(pencil * 1000).toFixed(1)}‰`;
       await things.browser.mouse("mouseMoved", 700, 20);
       await wait(400);
-      const unasked = !(await asked());
-      const lying = await seek(things, [911, 558]);
+      const notYet = !(await asked());
+      const resting = await seek(things, [911, 558]);
       await wait(300);
       check(
         "the visitors' book on the desk shows that it can be pressed, and what makes it one to write in is sent for when the pointer comes to it and not before",
-        lying !== null && unasked && (await asked()),
-        JSON.stringify(lying),
+        resting !== null && notYet && (await asked()),
+        JSON.stringify(resting),
       );
-      if (lying) {
-        await things.browser.click(lying[0], lying[1]);
+      if (resting) {
+        await things.browser.click(resting[0], resting[1]);
         await wait(3000);
         const open = await marked(things);
         check(
           "pressing it brings the camera over it, and it is asked what is on the pages that are open and the next",
           open.includes("rm-away") &&
             open.includes("rm-near") &&
-            [0, 1, 2].every((page) => paged.includes(page)) &&
+            [0, 1, 2].every((which) => paged.includes(which)) &&
             !paged.includes(5),
           `${open.join(" ")}; asked for ${paged.join()}`,
         );
@@ -2302,16 +2305,16 @@ try {
           `${said(blank)} pencil before, ${said(dark)} after`,
         );
         await wait(3600);
-        const [hand] = written(0);
+        const [hand] = inked(0);
         check(
           "and is sent to be kept, with where it came from, by a mark that says nothing of who drew it",
-          written(0).length === 1 &&
+          inked(0).length === 1 &&
             hand!.ops.length === 1 &&
             hand!.ops[0]!.t === "p" &&
             hand!.ops[0]!.d.length >= 30 &&
             hand!.ips[0] === "203.0.113.5" &&
             /^[0-9a-f]{16}$/.test(hand!.id),
-          JSON.stringify(written(0).map((entry) => [entry.id, entry.ops.length, entry.ips])),
+          JSON.stringify(inked(0).map((entry) => [entry.id, entry.ops.length, entry.ips])),
         );
         const given = await (await fetch(`${origin}/api/book?page=0`)).text();
         check(
@@ -2365,7 +2368,7 @@ try {
            * order.
            */
           const kinds = () =>
-            written(0)[0]!
+            inked(0)[0]!
               .ops.map((op) => op.t)
               .join("");
           // Once along the line is enough.
@@ -2445,17 +2448,17 @@ try {
           await wait(350);
         }
         await wait(2600);
-        const bare = await pencilled();
+        const unlined = await pencilled();
         await drawn([0.035, 0.03], [0.12, 0.03]);
         const lined = await pencilled("book-last-page");
         await wait(3600);
         check(
           "the page that is come to after the last leaf is written on as the rest are, and is kept as the last of them",
-          lined > bare + 0.002 &&
-            written(lastPage).length === 1 &&
-            written(lastPage)[0]!.ops.length === 1 &&
-            written(lastPage + 1).length === 0,
-          `${said(bare)} pencil before, ${said(lined)} after; ${written(lastPage).length} hand kept on page ${lastPage}`,
+          lined > unlined + 0.002 &&
+            inked(lastPage).length === 1 &&
+            inked(lastPage)[0]!.ops.length === 1 &&
+            inked(lastPage + 1).length === 0,
+          `${said(unlined)} pencil before, ${said(lined)} after; ${inked(lastPage).length} hand kept on page ${lastPage}`,
         );
         await things.escape();
         await wait(3200);
@@ -2604,7 +2607,7 @@ try {
     check(
       "a tap on the handheld picks it up",
       on.marks.includes("rm-away") && on.marks.includes("rm-near"),
-      `tapped at ${lying.map(Math.round)}: ${on.marks.join(" ")}`,
+      `tapped at ${lying.map(Math.round).join()}: ${on.marks.join(" ")}`,
     );
     await tap(...its(HANDHELD.a));
     await wait(1200);
@@ -2674,7 +2677,7 @@ try {
       check(
         "a tap on the visitors' book opens it",
         on.marks.includes("rm-away") && on.marks.includes("rm-near"),
-        `tapped at ${shut.map(Math.round)}: ${on.marks.join(" ")}`,
+        `tapped at ${shut.map(Math.round).join()}: ${on.marks.join(" ")}`,
       );
       // A finger drawn across a page from up here writes nothing: it is a press on the page, and
       // goes nearer.
@@ -2896,7 +2899,7 @@ try {
   }
 } finally {
   clearTimeout(watchdog);
-  server.stop(true);
+  await server.stop(true);
 }
 
 console.log(

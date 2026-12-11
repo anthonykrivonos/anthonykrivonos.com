@@ -234,7 +234,7 @@ class Observatory implements Sky {
 
     let saved: { zone?: string; drawn?: Partial<Record<Drawn, boolean>> } = {};
     try {
-      saved = JSON.parse(localStorage.getItem(KEPT) ?? "{}") ?? {};
+      saved = (JSON.parse(localStorage.getItem(KEPT) ?? "{}") as typeof saved | null) ?? {};
     } catch {
       /* Then nothing was kept. */
     }
@@ -907,7 +907,6 @@ class Observatory implements Sky {
   /** What is worth turning the telescope to, at this hour, from here. */
   private worthSeeing(): Sight[] {
     const sights: Sight[] = [];
-    const { stars } = this.kept;
     const { bodies, limit } = this.now;
     const T = centuries(this.now.d);
     const placed = (thing: Thing) => {
@@ -1104,7 +1103,6 @@ class Observatory implements Sky {
     const names: Name[] = [];
     const taken: [number, number, number, number][] = [];
     const { stars, figures } = this.kept;
-    const { round } = this;
     const write = (text: string, local: Vec3 | null, kind: Name["kind"], edge = 0.94) => {
       const at = local && this.onWindow(local);
       if (!at || at.out > edge || local[1] < (kind === "wind" ? -1 : 0.005)) {
@@ -1244,7 +1242,7 @@ class Observatory implements Sky {
         height: this.spin.height * 0.6 + (by.height / dt) * 0.4,
       };
     });
-    const lifted = (event: PointerEvent) => {
+    const released = (event: PointerEvent) => {
       const held = this.hold;
       if (!this.pointers.delete(event.pointerId)) {
         return;
@@ -1277,8 +1275,8 @@ class Observatory implements Sky {
         this.spin = { bearing: 0, height: 0 };
       }
     };
-    field.addEventListener("pointerup", lifted);
-    field.addEventListener("pointercancel", lifted);
+    field.addEventListener("pointerup", released);
+    field.addEventListener("pointercancel", released);
     field.addEventListener("pointerleave", () => {
       field.dataset.over = "false";
     });
@@ -1363,7 +1361,9 @@ class Observatory implements Sky {
     }
     this.wants.faint = true;
     void fetch(this.described.files.faint)
-      .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject()))
+      .then((response) =>
+        response.ok ? response.arrayBuffer() : Promise.reject(new Error(response.statusText)),
+      )
       .then((file) => this.view.add(readFaint(file, this.described.stars.limits[0])))
       .catch(() => {
         this.wants.faint = false;

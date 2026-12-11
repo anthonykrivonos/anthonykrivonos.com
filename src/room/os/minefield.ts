@@ -78,7 +78,11 @@ export class Minefield {
     }
   }
 
-  private dig(index: number) {
+  /**
+   * Opens a cell, and everything empty around an empty one. False if it was a mine: the game is
+   * then lost.
+   */
+  private dig(index: number): boolean {
     const queue = [index];
     while (queue.length) {
       const at = queue.pop()!;
@@ -90,12 +94,13 @@ export class Minefield {
       if (cell.mine) {
         this.state = "lost";
         this.struck = at;
-        return;
+        return false;
       }
       if (cell.around === 0) {
         queue.push(...this.neighbours(at));
       }
     }
+    return true;
   }
 
   /** Opens a cell. Opening an empty one opens everything empty around it. */
@@ -108,8 +113,7 @@ export class Minefield {
       this.lay(index);
       this.state = "playing";
     }
-    this.dig(index);
-    if (this.state === "playing") {
+    if (this.dig(index)) {
       this.finish();
     }
   }
@@ -133,12 +137,8 @@ export class Minefield {
     if (around.filter((n) => this.cells[n]!.flag).length !== cell.around) {
       return;
     }
-    for (const n of around) {
-      if (this.state === "playing") {
-        this.dig(n);
-      }
-    }
-    if (this.state === "playing") {
+    // Nothing more is opened once a mine has been.
+    if (around.every((n) => this.dig(n))) {
       this.finish();
     }
   }

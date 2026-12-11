@@ -226,7 +226,9 @@ function sheet(parent: Object3D, front: MeshStandardMaterial, back: MeshStandard
     // It is never where it was made, so it is never left out for being out of sight; and nothing is
     // hidden behind it.
     mesh.frustumCulled = false;
-    mesh.raycast = () => {};
+    mesh.raycast = () => {
+      // Nor is it found by pointing: the book says for itself what is pointed at.
+    };
     return mesh;
   });
   return {
@@ -434,7 +436,7 @@ export function notebook(scene: Object3D): Notebook {
   const [red, green, blue] = NOTEBOOK.pencil.lead;
   const cedar = plain(0xcfa772, 0.6);
   const bare = plain(0xe3c79a, 0.8);
-  const lead = plain((red << 16) | (green << 8) | blue, 0.45);
+  const graphite = plain((red << 16) | (green << 8) | blue, 0.45);
   const long = NOTEBOOK.pencil.long;
   const girth = 0.0037;
   const cut = 0.019;
@@ -447,11 +449,11 @@ export function notebook(scene: Object3D): Notebook {
     y: point + (cut - point) / 2,
     shadow: false,
   });
-  place(pencil, new Mesh(new CylinderGeometry(core, 0.0002, point, 16), lead), {
+  place(pencil, new Mesh(new CylinderGeometry(core, 0.0002, point, 16), graphite), {
     y: point / 2,
     shadow: false,
   });
-  place(pencil, new Mesh(new CylinderGeometry(core, core, 0.0003, 12), lead), {
+  place(pencil, new Mesh(new CylinderGeometry(core, core, 0.0003, 12), graphite), {
     y: long + 0.0001,
     shadow: false,
   });
@@ -459,9 +461,9 @@ export function notebook(scene: Object3D): Notebook {
   // The eraser: a white block in a paper sleeve. It is made lying down, its middle at the origin.
   const eraser = new Group();
   group.add(eraser);
-  const [reach, tall, broad] = NOTEBOOK.eraser.size;
-  box(eraser, [broad, tall, reach], plain(0xf1efe9, 0.82), { radius: 0.0016, shadow: false });
-  box(eraser, [broad + 0.0005, tall + 0.0005, reach * 0.56], plain(0x3b4250, 0.86), {
+  const [reach, thick, broad] = NOTEBOOK.eraser.size;
+  box(eraser, [broad, thick, reach], plain(0xf1efe9, 0.82), { radius: 0.0016, shadow: false });
+  box(eraser, [broad + 0.0005, thick + 0.0005, reach * 0.56], plain(0x3b4250, 0.86), {
     z: reach * 0.1,
     radius: 0.0012,
     shadow: false,
@@ -486,7 +488,9 @@ export function notebook(scene: Object3D): Notebook {
       ),
       { rx: -Math.PI / 2, shadow: false },
     );
-    under.raycast = () => {};
+    under.raycast = () => {
+      // A shadow is nothing that can be pointed at.
+    };
     return under;
   };
   const shades = { pencil: shade(0.016, long * 1.04), eraser: shade(broad * 1.7, reach * 1.35) };
@@ -515,7 +519,7 @@ export function notebook(scene: Object3D): Notebook {
         .multiply(new Quaternion().setFromAxisAngle(upright, Math.PI / 6)),
     },
     eraser: {
-      at: new Vector3(NOTEBOOK.eraser.at[0], tall / 2, -NOTEBOOK.eraser.at[1]),
+      at: new Vector3(NOTEBOOK.eraser.at[0], thick / 2, -NOTEBOOK.eraser.at[1]),
       turned: new Quaternion().setFromAxisAngle(upright, NOTEBOOK.eraser.turn),
     },
   };
@@ -586,7 +590,7 @@ export function notebook(scene: Object3D): Notebook {
     ),
     eraser: beacon(
       group,
-      { x: NOTEBOOK.eraser.at[0], y: tall + 0.002, z: -NOTEBOOK.eraser.at[1], rx: -Math.PI / 2 },
+      { x: NOTEBOOK.eraser.at[0], y: thick + 0.002, z: -NOTEBOOK.eraser.at[1], rx: -Math.PI / 2 },
       0.6,
       0.3,
     ),

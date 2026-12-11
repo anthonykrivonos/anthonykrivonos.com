@@ -78,8 +78,12 @@ export function createHandheld(host: HandheldHost): Handheld {
     onResize(heard) {
       resized.push(heard);
     },
-    setup() {},
-    restore() {},
+    setup() {
+      // A terminal is put into its raw mode here. A screen that is painted has no modes.
+    },
+    restore() {
+      // And so none to be put back out of.
+    },
   };
   const send = (struck: Struck): boolean => {
     const bytes = running ? bytesFor(struck) : null;
