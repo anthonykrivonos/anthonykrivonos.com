@@ -28,12 +28,15 @@ watchTouch();
 watchKeys();
 watchButton();
 
-window.addEventListener("resize", () => {
+const resized = (): void => {
   const stage = existing();
   if (stage?.active) {
     stage.measure();
   }
-});
+};
+window.addEventListener("resize", resized);
+window.visualViewport?.addEventListener("resize", resized);
+window.visualViewport?.addEventListener("scroll", resized);
 // A printed or cached page must be the real one, not an empty canvas.
 window.addEventListener("beforeprint", () => existing()?.exit());
 window.addEventListener("pagehide", () => existing()?.exit());

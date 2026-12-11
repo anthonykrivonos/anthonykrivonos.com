@@ -2505,6 +2505,11 @@ try {
     });
     await phone.open("/");
     const html = await phone.eval<string>(`document.body.innerHTML`);
+    const viewportTags = () =>
+      phone.eval<string>(`Array.from(
+      document.querySelectorAll('meta[name="viewport"], meta[name="theme-color"]'),
+      tag => tag.outerHTML).join("")`);
+    const originalViewport = await viewportTags();
     const touch = (type: string, points: { x: number; y: number; id: number }[]) =>
       phone.browser.send("Input.dispatchTouchEvent", { type, touchPoints: points });
     const tap = async (x: number, y: number) => {
@@ -2580,6 +2585,31 @@ try {
       `${JSON.stringify(on.site)}, mean ${lit.mean.toFixed(3)}, ${(lit.dark * 100).toFixed(0)}% black`,
     );
     const across = on.site!;
+
+    // A mobile browser can retract its controls without issuing a window resize. Emulate only
+    // that visual viewport change and check both the CSS box and the WebGL drawing buffer.
+    const fillsViewport = await phone.eval<boolean>(`(() => {
+      const viewport = window.visualViewport;
+      const surface = document.querySelector('.rm-tilted');
+      const scene = surface.querySelector('.rm-scene');
+      const fills = height => surface.getBoundingClientRect().height === height &&
+        scene.height === Math.round(height * devicePixelRatio);
+      const originalHeight = surface.getBoundingClientRect().height;
+      const expanded = innerHeight + 64;
+      try {
+        Object.defineProperty(viewport, 'height', {configurable: true, value: expanded});
+        viewport.dispatchEvent(new Event('resize'));
+        if (!fills(expanded)) return false;
+      } finally {
+        delete viewport.height;
+        viewport.dispatchEvent(new Event('resize'));
+      }
+      const backdrop = getComputedStyle(document.documentElement).backgroundColor;
+      return fills(originalHeight) && backdrop === 'rgb(3, 4, 9)' &&
+        document.querySelector('meta[name="theme-color"]').content === backdrop &&
+        document.querySelector('meta[name="viewport"]').content.includes('viewport-fit=cover');
+    })()`);
+    check("the room fills the space exposed by retracting mobile toolbars", fillsViewport);
 
     // The handheld, which lies where the room's own view of things has it (see `over` in flight.ts,
     // and `lay` in stage/stage.ts).
@@ -2789,7 +2819,8 @@ try {
     check(
       "and fingers spread come back to the page, which is as it was",
       (await stage()).marks.length === 0 &&
-        (await phone.eval<string>(`document.body.innerHTML`)) === html,
+        (await phone.eval<string>(`document.body.innerHTML`)) === html &&
+        (await viewportTags()) === originalViewport,
     );
     check("no errors were logged", phone.errors.length === 0, phone.errors.join(" | "));
   } finally {

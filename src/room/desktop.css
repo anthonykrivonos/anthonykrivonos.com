@@ -4,6 +4,10 @@
    .rm-desk, .rm-window and .rm-view are ancestors of the page, so they set no
    inherited properties. Typography lives on .rm-ui, which the page is never in. */
 
+/* WebKit uses the document background behind its toolbars. Only darken it while the room is
+   mounted; the page displayed on the monitor keeps its own body colour. */
+html:has(> body > .rm-canvas) { background-color: #030409; }
+
 /* On a touch screen the room is turned with one finger and walked through with two, and the page inside it is
    still scrolled by its own: the browser is left that, and nothing else. */
 .rm-canvas { position: fixed; left: 0; top: 0; z-index: 2147483000; display: block; touch-action: none; }

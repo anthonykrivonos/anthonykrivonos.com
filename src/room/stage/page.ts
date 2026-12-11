@@ -4,6 +4,29 @@
  */
 import type { Movable } from "../types.ts";
 
+/** Let the room paint to the safe-area edges; restore this page's viewport when it comes back. */
+export function useRoomViewport(): (() => void) | undefined {
+  if (!matchMedia("(any-pointer: coarse)").matches) {
+    return undefined;
+  }
+  const viewport = document.head.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+  const content = viewport?.content;
+  if (viewport) {
+    viewport.content += ", viewport-fit=cover";
+  }
+  // Some toolbar pixels belong to the browser. Give those the room's backdrop too.
+  const theme = document.createElement("meta");
+  theme.name = "theme-color";
+  theme.content = getComputedStyle(document.documentElement).backgroundColor;
+  document.head.prepend(theme);
+  return () => {
+    theme.remove();
+    if (viewport && content !== undefined) {
+      viewport.content = content;
+    }
+  };
+}
+
 /**
  * Moves an element without disturbing it, where the browser can: its focus, its scrolling and what
  * is playing in it stay as they were.

@@ -43,7 +43,15 @@ import { COMES_ON, GOES_OUT, thrown, tube } from "../tube.ts";
 import { Zoom } from "../zoom.ts";
 import { clamp } from "./number.ts";
 import { unhindered, unhurried } from "./pace.ts";
-import { ended, isContent, move, offer, overlayScrollbars, scrolls } from "./page.ts";
+import {
+  ended,
+  isContent,
+  move,
+  offer,
+  overlayScrollbars,
+  scrolls,
+  useRoomViewport,
+} from "./page.ts";
 import { isMac, means } from "./platform.ts";
 import { send } from "./send.ts";
 
@@ -125,6 +133,7 @@ export class Stage {
   private layout!: DeskLayout;
   private moved: Element[] = [];
   private readonly anchor = document.createComment("room");
+  private restoreViewport?: () => void;
   private viewW = 0;
   private viewH = 0;
   private dpr = 1;
@@ -280,7 +289,7 @@ export class Stage {
         size &&
         (size.inlineSize !== canvas.width || size.blockSize !== canvas.height)
       ) {
-        this.measure();
+        this.measure(true);
       }
     });
     // Not every browser will say how many of the screen's own pixels a thing covers. One that will
@@ -1547,6 +1556,7 @@ export class Stage {
    * the page is.
    */
   private showPage(next: Document) {
+    this.restoreViewport?.();
     // The head says what the page is: its title, its links, its data. Scripts stay, and so do
     // styles that have not changed.
     const incoming = Array.from(next.head.children).filter(
@@ -1581,6 +1591,7 @@ export class Stage {
       document.body.removeAttribute("class");
     }
     if (this.active) {
+      this.restoreViewport = useRoomViewport();
       for (const node of this.moved) {
         node.remove();
       }
@@ -1607,13 +1618,24 @@ export class Stage {
     return this.software?.dismiss() ?? false;
   }
 
-  /**
-   * Works out the desktop for the current viewport, and from it where the camera can come to rest.
-   */
+  /** Read the viewport on whole display pixels. Both resize events can report the same change. */
+  private readViewport(): boolean {
+    const dpr = devicePixelRatio;
+    const viewport = window.visualViewport;
+    // Retracting toolbars can expose more than innerHeight on iOS. Keep the room anchored at the
+    // layout origin for pointer events; let the browser handle native pinch magnification.
+    const bottom = viewport?.scale === 1 ? viewport.offsetTop + viewport.height : 0;
+    const width = Math.round(innerWidth * dpr) / dpr;
+    const height = Math.round(Math.max(innerHeight, bottom) * dpr) / dpr;
+    const changed = width !== this.viewW || height !== this.viewH || dpr !== this.dpr;
+    this.dpr = dpr;
+    this.viewW = width;
+    this.viewH = height;
+    return changed;
+  }
+
+  /** Works out the desktop for the current viewport, and from it where the camera can come to rest. */
   private plan() {
-    this.dpr = devicePixelRatio;
-    this.viewW = Math.round(innerWidth * this.dpr) / this.dpr;
-    this.viewH = Math.round(innerHeight * this.dpr) / this.dpr;
     this.layout = solveLayout(this.viewW, this.viewH, this.dpr, this.ownScrollbar ? SCROLLBAR : 0);
     if (this.windowAt) {
       this.layout = placeWindow(this.layout, this.windowAt.x, this.windowAt.y, this.dpr);
@@ -1629,7 +1651,10 @@ export class Stage {
   }
 
   /** Sizes the canvas and the desktop for the current viewport. */
-  measure(): void {
+  measure(force = false): void {
+    if (!this.readViewport() && !force) {
+      return;
+    }
     this.plan();
     this.surface.resize(this.viewW, this.viewH, this.dpr);
     this.desktop.apply(this.layout);
@@ -1651,6 +1676,7 @@ export class Stage {
     void this.prepareSoftware();
     // The stops are known before the page has moved: a second step out can arrive while the first
     // is still being bridged.
+    this.readViewport();
     this.plan();
     const root = document.documentElement;
     if (!("startViewTransition" in document) || !this.surface.late) {
@@ -1706,7 +1732,8 @@ export class Stage {
     body.insertBefore(this.anchor, nodes[0]!);
     body.append(this.surface.root);
     this.active = true;
-    this.measure();
+    this.restoreViewport = useRoomViewport();
+    this.measure(true);
     for (const node of nodes) {
       move(this.desktop.body, node, null);
     }
@@ -1735,6 +1762,8 @@ export class Stage {
     this.moved = [];
     this.anchor.remove();
     this.surface.root.remove();
+    this.restoreViewport?.();
+    this.restoreViewport = undefined;
     if (this.visit) {
       if (this.visit.to === "handheld") {
         this.room?.hold(false);
