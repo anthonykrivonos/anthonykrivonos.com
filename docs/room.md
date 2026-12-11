@@ -379,7 +379,7 @@ down. It makes no sound.
 Its screen is ten wide to nine tall. Seen from over the whole handheld it is
 part of the room and is drawn by the room. Nearer, the same picture is laid
 over the room at the display's own sharpness, a pixel of it to a pixel of the
-screen, as the page is on the monitor (`lay` in `stage.ts`). How much the game
+screen, as the page is on the monitor (`lay` in `stage/stage.ts`). How much the game
 is given to print in depends on how large that is (`gridFor` in
 `handheld/terminal.ts`): 132 columns by 59 rows in a large window, down to the
 80 by 36 that is the least it will print in. From 120 columns it draws its
@@ -750,12 +750,35 @@ nothing else.
 
 ## How it works
 
+### Where the code is
+
+`src/room/stage.ts` is what the gate loads. It listens for whatever moves the
+camera, and makes the stage the first time one of them asks for it. The rest of
+what it does is in `src/room/stage/`, a file to each part of the work:
+
+| File | What is in it |
+| --- | --- |
+| `stage.ts` | The `Stage` itself: the page on the glass, the camera, and everything the camera can be sent to |
+| `summon.ts` | The one stage a page has, made on first use, and whether a zoom-out may be taken over |
+| `wheel.ts`, `touch.ts`, `keys.ts`, `button.ts` | What moves the camera, by what it is moved with: each listens for its own |
+| `gesture.ts` | What the wheel and fingers on a screen have in common |
+| `pace.ts` | Building the room without the page being kept waiting |
+| `page.ts` | The page as a page: moving what is on it, and how far it is scrolled |
+| `platform.ts` | The machine and the browser, and how much of a room they are asked for |
+| `send.ts` | Sending for the room's code and pictures ahead of time |
+
+Beside it are the modules the stage is made with, each loaded with it
+(`camera.ts`, `flight.ts`, `layout.ts`, `surface.ts`, `zoom.ts` and the like),
+and a folder for each thing that is fetched only when it is wanted: `scene/`
+(the room), `os/` (the computer's software), `sky/` (the telescope),
+`handheld/` (its game) and `book/` (the visitors' book).
+
 ### The page
 
 **At rest the page is ordinary DOM.** The served HTML has no `<canvas>`, and
 nothing is added to the document until a zoom-out starts. What it has for the
 room's sake is the button at its foot (`Layout.tsx`), served with `hidden` on
-it: the room takes that off when it is built (`offer` in `stage.ts`), and off
+it: the room takes that off when it is built (`offer` in `stage/page.ts`), and off
 each page it swaps in after that. Where the room is not sent for, or cannot be
 built, the button stays as it came.
 
@@ -901,7 +924,7 @@ opening. So:
   pictures for a year, under names that change when they do, and what is heard
   for a month. On a second visit none of it is fetched again.
 - The room is then built at once, a piece at a time (`unhurried` in
-  `stage.ts`). A piece waits for two things and no longer. For the visitor: not
+  `stage/pace.ts`). A piece waits for two things and no longer. For the visitor: not
   to have scrolled, pressed or typed for a moment, since those are what a hitch
   would be felt in. And for the graphics card: to have finished the piece
   before, since it draws the page too, and would keep the page waiting if it
@@ -929,7 +952,7 @@ second and a half. Until it arrives nothing is shown in its place.
 
 **How much of it.** A machine with four cores and 4 GB of memory, or one whose
 browser will not say what it has, is asked for the whole room. One with fewer
-of either is asked for the same room drawn less finely (`means` in `stage.ts`):
+of either is asked for the same room drawn less finely (`means` in `stage/platform.ts`):
 two samples to the pixel for four, shadows at half the size, and to begin with
 three steps down from the finest (see below): about two thirds the resolution,
 and neither the light in the air nor the lens. If it keeps up with ease it is

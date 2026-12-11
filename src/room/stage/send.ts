@@ -1,3 +1,7 @@
+/**
+ * What the room is made of, sent for ahead of its being wanted: nothing is waited for that could
+ * have been on its way already.
+ */
 import { PICTURES, type Sent } from "../pictures.ts";
 
 let sending: Sent | null = null;

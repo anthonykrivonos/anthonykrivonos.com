@@ -4,9 +4,11 @@
  */
 import { canEnter, ready } from "./summon.ts";
 
-// Pressed, it does what scrolling on down from the end of the page does, by a stop: the camera
-// draws back from the page. And pressed again on the monitor, where the page still has it, by
-// another.
+/**
+ * Pressed, it does what scrolling on down from the end of the page does, by a stop: the camera
+ * draws back from the page. And pressed again on the monitor, where the page still has it, by
+ * another.
+ */
 function pressed(event: MouseEvent): void {
   const asking =
     event.target instanceof Element ? event.target.closest<HTMLElement>("[data-room-out]") : null;

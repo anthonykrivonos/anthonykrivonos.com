@@ -169,12 +169,26 @@ bun install
 bun run dev        # http://localhost:4173, rebuilds and refreshes on saved changes
 bun run build      # -> dist/
 bun run typecheck
+bun run lint       # ESLint, with typescript-eslint's strict, type-aware rules
+bun run format     # Prettier, over the TypeScript (format:check only looks)
 bun test           # includes actual PDF text extraction and pagination checks
-bun run check      # typecheck + tests + build
+bun run check      # typecheck + lint + format:check + tests + build
 bun run room:check # the zoom-out room, in a real Chromium-based browser
 bun run sky:fetch  # the public data the telescope's sky is made from, into .cache/sky/
 bun run sky:catalog # public/sky/ from that data (run by hand; its output is committed)
 ```
+
+The TypeScript is kept by two tools, and `bun run check` fails where either
+would change anything. Prettier lays it out (`.prettierrc.json`: its defaults,
+at 100 columns). ESLint (`eslint.config.js`) holds it to typescript-eslint's
+strict and stylistic rules, which read the types, and to a few more: braces
+round every block, one declaration to a statement, type-only imports marked as
+such, a return type on whatever a module exports, and no name that hides
+another. The few places a rule is set aside say why, on the line. The compiler
+(`tsconfig.json`) is strict, and checks every index. It is not asked to find
+what is unused, or a function that does not always return: the game the
+handheld plays is compiled from its own TypeScript, which was not written to
+that, so those are ESLint's to find here.
 
 The local preview automatically refreshes open pages after successful edits to
 `content/`, `src/`, `data/`, or `public/`. Build errors appear in the browser and

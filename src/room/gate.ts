@@ -33,7 +33,7 @@ function supported(): boolean {
     return false;
   }
   // Nor on a machine with too little to draw a room with: a single core, or under two gigabytes
-  // (see `means` in stage.ts).
+  // (see `means` in stage/platform.ts).
   if ((told.hardwareConcurrency ?? 8) < 2 || (told.deviceMemory ?? 8) < 2) {
     return false;
   }

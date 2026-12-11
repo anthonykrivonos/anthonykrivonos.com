@@ -3,6 +3,7 @@
  * in, and how much of a room the machine can be asked for.
  */
 
+/** Whether the machine is one of Apple's, where Command is held for what Control is elsewhere. */
 export const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 /**
  * Whether the browser is one built on Chromium: the others say less about how far a page is

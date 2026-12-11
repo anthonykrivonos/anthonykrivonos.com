@@ -2571,7 +2571,7 @@ try {
     const across = on.site!;
 
     // The handheld, which lies where the room's own view of things has it (see `over` in flight.ts,
-    // and `lay` in stage.ts).
+    // and `lay` in stage/stage.ts).
     const layout = solveLayout(w, h, 3, 0);
     const lying = project(
       seen(
