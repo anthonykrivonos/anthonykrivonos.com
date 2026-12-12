@@ -68,19 +68,8 @@ footer button > span:first-child { text-decoration: underline; }
     gap: .35rem;
     margin-top: 1.5rem;
     padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-    color: #48505a;
-    font-size: .875rem;
-    font-weight: 600;
-    line-height: 1.4;
   }
-  .room-scroll-cue > span:first-child { display: flex; align-items: center; gap: .85rem; }
-  .room-scroll-cue > span:first-child::before, .room-scroll-cue > span:first-child::after {
-    content: "";
-    width: clamp(1.25rem, 9vw, 3.5rem);
-    height: 1px;
-    background: #c9cdd2;
-  }
-  .room-scroll-cue > span:last-child { font-size: 1.25rem; font-weight: normal; line-height: 1; }
+  .room-scroll-cue > span:last-child { font-size: 1.25rem; line-height: 1; }
 }
 
 /* The writing list is a plain bulleted list: title, then date. */
