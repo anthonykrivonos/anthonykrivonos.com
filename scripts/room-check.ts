@@ -1956,6 +1956,11 @@ try {
         await wait(3400);
         const up = (await marked(things)).includes("rm-near");
         const shot = await things.shot("whiteboard");
+        check(
+          "visiting the whiteboard records one whiteboard view",
+          await things.eval(`
+          window.vaq.filter(([type, event]) => type === 'event' && event.name === 'scene_object_viewed' && event.data.object === 'whiteboard').length === 1`),
+        );
         const inks = { white: 0, red: 0, blue: 0 };
         for (let i = 0; i < shot.data.length; i += 4) {
           const r = shot.data[i]!;

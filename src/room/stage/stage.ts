@@ -43,7 +43,7 @@ import { drawnInSoftware } from "../guard.ts";
 import type { Button, Handheld } from "../handheld/host.ts";
 import { SCROLLBAR, crtStrength, placeWindow, solveLayout, type DeskLayout } from "../layout.ts";
 import type { Host, Software } from "../os/host.ts";
-import { HANDHELD, NOTEBOOK } from "../scene/plan.ts";
+import { HANDHELD, NOTEBOOK, POSTERS } from "../scene/plan.ts";
 import type { Pressed, Room } from "../scene/scene.ts";
 import type { Sky } from "../sky/host.ts";
 import { Painted, Tilted, paintable, tilt, type Surface } from "../surface.ts";
@@ -1256,11 +1256,11 @@ export class Stage {
       if (visit.leg === "out" && visit.at >= 1) {
         visit.leg = "there";
         visit.pace = 0;
+        // The whiteboard uses the last poster's camera stop.
+        const object = visit.to === POSTERS.length - 1 ? "whiteboard" : visit.to;
         track(
           "scene_object_viewed",
-          typeof visit.to === "number"
-            ? { object: "poster", poster: visit.to + 1 }
-            : { object: visit.to },
+          typeof object === "number" ? { object: "poster", poster: object + 1 } : { object },
         );
         // A key pressed on the way down to the handheld was for its game, and is owed a look at its
         // screen.
