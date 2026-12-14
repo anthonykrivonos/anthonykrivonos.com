@@ -215,7 +215,7 @@ function touchMoved(event: TouchEvent): void {
     // A touch that comes before the room is there hurries it, and is taken up from wherever it
     // has got to when it is.
     if (!current.built) {
-      current.ask();
+      current.ask(was > now2 ? "pinch" : null);
       return;
     }
     const du = clamp(Math.log(was / now2), -0.35, 0.35);
@@ -223,7 +223,7 @@ function touchMoved(event: TouchEvent): void {
       if (du <= 0) {
         return;
       }
-      current.enter();
+      current.enter("pinch");
     }
     current.nudge(du, now, true);
   } else {
@@ -234,14 +234,14 @@ function touchMoved(event: TouchEvent): void {
     const dy = touching.y - y;
     touching.y = y;
     if (!current.built) {
-      current.ask();
+      current.ask("touch");
       return;
     }
     if (!current.active) {
       if (dy <= 0) {
         return;
       }
-      current.enter();
+      current.enter("touch");
     }
     // The first stop is reached in about a third of a screen's height, however far out it is.
     current.pull(dy * Math.max(PULL, current.reach / 320), now, event.timeStamp, true);
@@ -330,14 +330,14 @@ function squeeze(event: Event, begun: boolean): void {
     return;
   }
   if (!current.built) {
-    current.ask();
+    current.ask(du > 0 ? "pinch" : null);
     return;
   }
   if (!current.active) {
     if (du <= 0) {
       return;
     }
-    current.enter();
+    current.enter("pinch");
   }
   current.nudge(du, now, true);
 }

@@ -1,5 +1,6 @@
 /** Notepad: plain text, read and written. */
 import { el } from "./dom.ts";
+import { usedSceneControl } from "../analytics.ts";
 import { documentsUnder, pathName, walk, type Entry } from "./files.ts";
 import { choose, message } from "./dialogs.ts";
 import type { Os } from "./os.ts";
@@ -96,6 +97,7 @@ export function notepad(os: Os, sheet?: Sheet): Win {
     ],
   });
   const area = el("textarea", "rm-text rm-bars");
+  area.addEventListener("input", () => usedSceneControl("notepad_edit"));
   area.spellcheck = false;
   area.setAttribute("aria-label", "Text");
   win.body.append(area);

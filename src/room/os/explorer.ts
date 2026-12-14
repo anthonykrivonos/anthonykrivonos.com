@@ -1,5 +1,6 @@
 /** Explorer: a window onto a folder. Also the little window that shows a picture. */
 import { icon } from "../icons.ts";
+import { usedSceneControl } from "../analytics.ts";
 import { el, escape } from "./dom.ts";
 import { pathName, walk, type Entry } from "./files.ts";
 import { message } from "./dialogs.ts";
@@ -71,6 +72,7 @@ export function explorer(os: Os, path: string[] = [], root: Entry = os.root): Wi
   let picked: Entry | null = null;
 
   const open = (entry: Entry) => {
+    usedSceneControl("desktop_open_file");
     const there = [...at, entry.name];
     // A folder opens in this window; anything else is the system's to open.
     if (entry.children && root === os.root) {

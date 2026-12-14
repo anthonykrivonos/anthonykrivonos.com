@@ -56,6 +56,10 @@ const server = Bun.serve({
   port: 0,
   async fetch(request) {
     const { pathname } = new URL(request.url);
+    if (pathname === "/_vercel/insights/script.js") {
+      // Leave calls in the real SDK's queue so the checks can inspect them locally.
+      return new Response("", { headers: { "Content-Type": "text/javascript" } });
+    }
     if (pathname === "/api/note") {
       if (request.method === "POST") {
         noted.told++;
@@ -551,6 +555,12 @@ try {
 
     console.log("\nAt rest");
     check(
+      "one page view and no scene request or open from preloading",
+      await page.eval(`
+      window.vaq?.filter(([type]) => type === 'pageview').length === 1 &&
+      !window.vaq.some(([type, event]) => type === 'event' && event.name.startsWith('scene_'))`),
+    );
+    check(
       "pages carry exactly one gate script and no canvas",
       await page.eval(
         `document.querySelectorAll("script[data-room]").length === 1 && !document.querySelector("canvas")`,
@@ -656,6 +666,11 @@ try {
     console.log("\nOn the screen");
     let state = await page.out(SCREEN);
     const screen = state.site!;
+    check(
+      "one keyboard scene open at the desktop",
+      await page.eval(`
+      window.vaq.filter(([type, event]) => type === 'event' && event.name === 'scene_opened' && event.data.method === 'keyboard').length === 1`),
+    );
     await page.shot("screen");
     const desk = await page.eval<number[]>(
       `(() => { const r = document.querySelector(".rm-desk").getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()`,
@@ -796,6 +811,11 @@ try {
     await page.eval(`window.__document = true`);
     await page.open2(".rm-win .rm-file span", "Founderata.htm");
     await page.arrive("/blog/founderata");
+    check(
+      "one page view for a completed in-room navigation",
+      await page.eval(`
+      window.vaq.filter(([type, view]) => type === 'pageview' && view.path === '/blog/founderata').length === 1`),
+    );
     state = await page.state();
     check(
       "opening one shows it in the browser, without leaving the computer",
@@ -1285,6 +1305,11 @@ try {
     const once = await page.settle();
     await page.press("footer [data-room-out]");
     const twice = await page.settle();
+    check(
+      "two clicks on the footer button open the scene once",
+      await page.eval(`
+      window.vaq.filter(([type, event]) => type === 'event' && event.name === 'scene_opened' && event.data.method === 'button').length === 1`),
+    );
     check(
       "the button at the page's foot draws back from the page as far as the screen, and pressed again there, as far as the monitor",
       once.canvas &&
@@ -2575,6 +2600,12 @@ try {
     await wait(2400);
     on = await stage();
     const lit = exposure(await phone.shot("phone-room"));
+    check(
+      "pinching through to the room counts one open and one room view",
+      await phone.eval(`
+      ['scene_requested', 'scene_opened', 'scene_room_viewed'].every(name => window.vaq.filter(([type, event]) =>
+        type === 'event' && event.name === name && event.data.method === 'pinch').length === 1)`),
+    );
     check(
       "and on into the room, which is lit as it is on a desk",
       on.marks.includes("rm-room") &&

@@ -11,6 +11,7 @@
  *
  * It is sent for when someone goes to the telescope, and by nobody else.
  */
+import { usedSceneControl } from "../analytics.ts";
 import {
   AU,
   Heavens,
@@ -242,27 +243,43 @@ class Observatory implements Sky {
     this.hud = new Hud(described, places.zones, {
       leave: () => host.leave(),
       sight: (index) => {
+        usedSceneControl("telescope_sight");
         this.tour = null;
         this.turnTo(this.sights[index]);
       },
       tour: () => this.showRound(),
       draw: (what, on) => {
+        usedSceneControl("telescope_overlay");
         this.drawn[what] = on;
         this.hud.drawn(what, on);
         this.keepChoices();
       },
       now: () => {
+        usedSceneControl("telescope_time");
         if (this.clock.live && this.sunHeight(Date.now()) > -6 * RAD) {
           this.tonight();
         } else {
           this.atPresent();
         }
       },
-      lapse: () => this.letGoBy(),
-      day: (by) => this.hourIs(this.hour() + by * DAY),
-      date: (value) => this.dateIs(value),
-      hour: (share) => this.hourIs(this.night.from + share * (this.night.to - this.night.from)),
+      lapse: () => {
+        usedSceneControl("telescope_time");
+        this.letGoBy();
+      },
+      day: (by) => {
+        usedSceneControl("telescope_time");
+        this.hourIs(this.hour() + by * DAY);
+      },
+      date: (value) => {
+        usedSceneControl("telescope_time");
+        this.dateIs(value);
+      },
+      hour: (share) => {
+        usedSceneControl("telescope_time");
+        this.hourIs(this.night.from + share * (this.night.to - this.night.from));
+      },
       place: (zone) => {
+        usedSceneControl("telescope_place");
         this.seenFrom(zone);
         this.keepChoices();
       },
@@ -622,6 +639,7 @@ class Observatory implements Sky {
       return;
     }
     this.tour = { at: 0, next: performance.now() + 7500 };
+    usedSceneControl("telescope_tour");
     this.hud.touring(true);
     this.turnTo(this.sights[0]);
   }
@@ -1323,6 +1341,7 @@ class Observatory implements Sky {
       this.hud.touring(false);
     }
     if (!this.touched) {
+      usedSceneControl("telescope_explore");
       this.touched = true;
       this.said.words = -Infinity;
     }

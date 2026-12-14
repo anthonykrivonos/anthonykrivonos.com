@@ -1,15 +1,23 @@
 # anthonykrivonos.com
 
 A static personal site. Markdown in, plain HTML out. Every page is complete
-without JavaScript; the only script is the gate for a hidden zoom-out effect.
+without JavaScript. A hidden zoom-out effect reveals an interactive room.
 
 ## How it works
 
 React is used only as a build-time template engine. `src/build.tsx` compiles the
 markdown in `content/` to React components, renders each route with
 `renderToStaticMarkup`, and writes plain HTML to `dist/`. The stylesheet is
-inlined into each page, which means every page is exactly one HTTP request.
-The one browser bundle is the zoom-out room, loaded only where it can run.
+inlined into each page. A deferred browser script records Vercel Web Analytics;
+the zoom-out room loads separately, only where it can run.
+
+Enable **Web Analytics** in the Vercel project before deploying. Page views include
+completed navigations inside the room’s browser. In **Analytics → Events** (Pro or
+Enterprise), `scene_requested`, `scene_opened`, and `scene_room_viewed` show how
+many visits progress from the first gesture to seeing the desktop and then the room.
+`scene_object_viewed` records arrival at an object; `scene_interaction` counts use of
+each control once per scene visit. No typed commands, guestbook strokes, or pointer
+coordinates are included in analytics.
 
 ```
 content/home.md            the bio on the home page
@@ -194,7 +202,7 @@ that, so those are ESLint's to find here.
 The local preview automatically refreshes open pages after successful edits to
 `content/`, `src/`, `data/`, or `public/`. Build errors appear in the browser and
 clear after a successful save. The refresh script is injected by the development
-server only; the published `dist/` pages carry no script but the room gate.
+server only.
 
 ## Deploying
 

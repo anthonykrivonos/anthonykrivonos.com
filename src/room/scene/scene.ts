@@ -4,6 +4,8 @@
  *
  * This module is large, so it is loaded on its own, after the page is idle.
  */
+import { track } from "@vercel/analytics";
+import { usedSceneControl } from "../analytics.ts";
 import {
   Color,
   Matrix4,
@@ -791,10 +793,13 @@ async function build(
       const what = pressable(x, y);
       if (what === "speakers") {
         sound.toggle();
+        track("scene_switch", { object: what, on: sound.speakers });
       } else if (what === "tape") {
         sound.cassette();
+        track("scene_switch", { object: what, on: sound.taping });
       } else if (what === "ball") {
         bounce.push();
+        usedSceneControl("bounce_ball");
       }
       return what;
     },

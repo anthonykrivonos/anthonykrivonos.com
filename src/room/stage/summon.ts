@@ -22,7 +22,7 @@ export function ready(): Stage | null {
     return null;
   }
   if (stage && !stage.usable) {
-    stage.exit();
+    stage.exit("unavailable");
     stage = null;
   }
   if (!stage) {

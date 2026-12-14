@@ -1,12 +1,13 @@
 /**
  * Static site generator. React is used purely as a build-time template engine:
  * every route is rendered with renderToStaticMarkup and written to disk, and
- * each page is complete without JavaScript. The one script a page carries is
- * the gate for the zoom-out room (src/room), which loads only where it can run.
+ * each page is complete without JavaScript. Analytics runs on every page;
+ * the zoom-out room (src/room) loads only where it can run.
  */
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { rm, cp, mkdir } from "node:fs/promises";
+import { basename } from "node:path";
 import mdx from "./mdx-plugin.ts";
 import type { ArticleMeta } from "./components/Layout.tsx";
 import { pageText, siteTextIndex, fullSiteText, type TextPage } from "./site-text.ts";
@@ -28,6 +29,20 @@ const { loadElo } = await import("./elo.ts");
 const DIST = "dist";
 await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST, { recursive: true });
+
+const analytics = await Bun.build({
+  entrypoints: ["src/analytics.ts"],
+  outdir: DIST,
+  naming: "[name]-[hash].[ext]",
+  target: "browser",
+  format: "iife",
+  define: { "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV ?? "production") },
+  minify: true,
+});
+if (!analytics.success) {
+  throw new AggregateError(analytics.logs, "The analytics bundle failed to build");
+}
+const analyticsSrc = `/${basename(analytics.outputs[0]!.path)}`;
 
 const css = await Bun.file("src/style.css").text();
 const posts = await loadPosts();
@@ -189,6 +204,7 @@ async function writePage(
       description={description}
       path={path}
       css={css}
+      analyticsSrc={analyticsSrc}
       article={opts.article}
       noindex={opts.noindex}
     >

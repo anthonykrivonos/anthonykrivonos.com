@@ -85,11 +85,11 @@ function scroll(event: WheelEvent, now: number): void {
   // A scroll that comes before the room is there hurries it, and is taken up from wherever it has
   // got to when it is.
   if (!current.built) {
-    current.ask();
+    current.ask("wheel");
     return;
   }
   if (du > 0) {
-    current.enter();
+    current.enter("wheel");
   }
   current.pull(du, now, event.timeStamp);
 }
@@ -204,7 +204,7 @@ function wheeled(event: WheelEvent): void {
   }
   event.preventDefault();
   if (!current.built) {
-    current.ask();
+    current.ask(event.deltaY > 0 ? (pinch ? "pinch" : "wheel") : null);
     return;
   }
   // Chrome reports a pinch as deltaY = -100 * ln(scale), so this tracks the fingers one to one.
@@ -213,7 +213,7 @@ function wheeled(event: WheelEvent): void {
     if (du <= 0) {
       return;
     }
-    current.enter();
+    current.enter(pinch ? "pinch" : "wheel");
   }
   current.nudge(du, now);
 }

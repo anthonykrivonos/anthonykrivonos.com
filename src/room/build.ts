@@ -63,7 +63,7 @@ export interface RoomSources {
 
 /**
  * Bundles the room into `<outdir>/room/` under content-hashed names and returns the gate that
- * points at it. The gate is the only script the pages carry.
+ * points at it. The gate is independent of the site's analytics.
  */
 export async function buildRoom(
   outdir: string,

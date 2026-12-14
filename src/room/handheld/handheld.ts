@@ -10,6 +10,7 @@
  * handheld up: so it is fetched when someone goes to.
  */
 import { runApp } from "slay-the-cli/src/cli/app";
+import { usedSceneControl } from "../analytics.ts";
 import type { TerminalPort } from "slay-the-cli/src/cli/term/terminal";
 import type { Button, Handheld, HandheldHost } from "./host.ts";
 import { draw, typeFor, type Type } from "./paint.ts";
@@ -91,6 +92,7 @@ export function createHandheld(host: HandheldHost): Handheld {
       return false;
     }
     typed(bytes);
+    usedSceneControl("handheld_play");
     return true;
   };
 

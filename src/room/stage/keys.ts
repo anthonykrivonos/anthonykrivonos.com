@@ -132,10 +132,10 @@ function keyed(event: KeyboardEvent): void {
     }
     event.preventDefault();
     if (!current.built) {
-      current.ask(1);
+      current.ask("keyboard", 1);
       return;
     }
-    current.enter();
+    current.enter("keyboard");
     current.step(1);
   } else if (stage && active && (back || home)) {
     event.preventDefault();

@@ -1,5 +1,6 @@
 /** The window manager: which windows are open, which is in front, and how they are moved about. */
 import { GLYPHS, titleButtons } from "../desktop.ts";
+import { track } from "@vercel/analytics";
 import { icon, type IconName } from "../icons.ts";
 import { CHROME } from "../layout.ts";
 import { el, escape, on, retro } from "./dom.ts";
@@ -186,6 +187,9 @@ export class Windows {
       return existing;
     }
     const win = new Win(this, spec);
+    if (!spec.dialog) {
+      track("desktop_app_opened", { app: spec.icon });
+    }
     this.host.desk.append(win.el);
     this.frames.push(win);
     this.wire(win);

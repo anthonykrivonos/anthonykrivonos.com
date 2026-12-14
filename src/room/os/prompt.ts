@@ -1,5 +1,6 @@
 /** The command prompt's window. What the commands do is in `command.ts`. */
 import { Command } from "./command.ts";
+import { usedSceneControl } from "../analytics.ts";
 import { el } from "./dom.ts";
 import type { Os } from "./os.ts";
 import type { Win } from "./windows.ts";
@@ -48,6 +49,7 @@ export function prompt(os: Os): Win {
     input.value = "";
     print(`${command.prompt}${entered}`);
     if (entered.trim()) {
+      usedSceneControl("desktop_command");
       typed.push(entered);
     }
     recalled = typed.length;

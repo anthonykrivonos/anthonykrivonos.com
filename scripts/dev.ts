@@ -59,7 +59,11 @@ async function sourceFingerprint(): Promise<string> {
 }
 
 async function runBuild() {
-  const proc = Bun.spawn([process.execPath, "src/build.tsx"], { stdout: "pipe", stderr: "pipe" });
+  const proc = Bun.spawn([process.execPath, "src/build.tsx"], {
+    stdout: "pipe",
+    stderr: "pipe",
+    env: { ...process.env, NODE_ENV: "development" },
+  });
   const [code, stdout, stderr] = await Promise.all([
     proc.exited,
     new Response(proc.stdout).text(),

@@ -9,6 +9,8 @@
  * `present`, which puts the browser back in front with the page in it.
  */
 import { icon } from "../icons.ts";
+import { track } from "@vercel/analytics";
+import { usedSceneControl } from "../analytics.ts";
 import { boxOf, el, escape, on } from "./dom.ts";
 import { ask, message } from "./dialogs.ts";
 import { explorer, shown, viewer } from "./explorer.ts";
@@ -100,6 +102,14 @@ export function createShell(host: Host): Software {
       ) {
         browser.open(target.href);
       } else {
+        if (
+          target.origin === location.origin &&
+          (target.pathname === SITE.cv?.pdf || target.pathname === SITE.cv?.text)
+        ) {
+          track("cv_download", { format: target.pathname === SITE.cv.pdf ? "pdf" : "text" });
+        } else {
+          usedSceneControl("desktop_external_link");
+        }
         window.open(target.href, "_blank", "noopener");
       }
     },
@@ -137,6 +147,7 @@ export function createShell(host: Host): Software {
 
   const programs: Record<string, (argument?: string) => void> = {
     voyager: (argument) => {
+      track("desktop_app_opened", { app: "voyager" });
       windows.focus(browser.frame);
       if (argument) {
         browser.open(argument);
@@ -301,6 +312,7 @@ export function createShell(host: Host): Software {
       return;
     }
     const bar = boxOf(desk.querySelector<HTMLElement>(".rm-taskbar")!, desk);
+    usedSceneControl("desktop_start_menu");
     menus.show(
       startItems(),
       { x: 2 * host.layout.unit, y: bar.y + 2 * host.layout.unit, up: true, start: true },

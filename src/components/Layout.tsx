@@ -15,6 +15,7 @@ interface Props {
   /** Path for the canonical URL, e.g. "/blog/some-post". */
   path: string;
   css: string;
+  analyticsSrc?: string;
   /** Set on blog posts: drives the article meta tags and BlogPosting JSON-LD. */
   article?: ArticleMeta;
   /** Keeps a page out of search results. Used for 404. */
@@ -29,6 +30,7 @@ export function Layout({
   description,
   path,
   css,
+  analyticsSrc,
   article,
   noindex,
   children,
@@ -218,7 +220,7 @@ export function Layout({
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
           />
         )}
-        {/* Inlined so every page is exactly one request. */}
+        {analyticsSrc && <script defer src={analyticsSrc} />}
         <style dangerouslySetInnerHTML={{ __html: css }} />
       </head>
       <body className={path === "/cv" ? "cv-route" : undefined}>

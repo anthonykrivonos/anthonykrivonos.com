@@ -2,6 +2,7 @@
  * Mines, the game. The rules are in `minefield.ts`; this is the board, the counters and the face.
  */
 import { icon, type IconName } from "../icons.ts";
+import { usedSceneControl } from "../analytics.ts";
 import { el } from "./dom.ts";
 import { message } from "./dialogs.ts";
 import { Minefield } from "./minefield.ts";
@@ -149,6 +150,7 @@ export function mines(os: Os): Win {
     if (over) {
       stop();
     } else if (field.state === "playing" && !timer) {
+      usedSceneControl("mines_play");
       timer = window.setInterval(() => {
         clock.innerHTML = counter(++seconds);
       }, 1000);

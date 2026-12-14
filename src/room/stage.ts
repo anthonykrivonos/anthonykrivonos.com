@@ -38,8 +38,8 @@ window.addEventListener("resize", resized);
 window.visualViewport?.addEventListener("resize", resized);
 window.visualViewport?.addEventListener("scroll", resized);
 // A printed or cached page must be the real one, not an empty canvas.
-window.addEventListener("beforeprint", () => existing()?.exit());
-window.addEventListener("pagehide", () => existing()?.exit());
+window.addEventListener("beforeprint", () => existing()?.exit("print"));
+window.addEventListener("pagehide", () => existing()?.exit("pagehide"));
 
 // The room is built ahead of the first zoom-out, so that it is there when the camera pulls back:
 // started in a moment the page has to spare, which is most likely this one.

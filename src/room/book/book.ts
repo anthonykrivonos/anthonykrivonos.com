@@ -8,6 +8,7 @@
  * how it is at every moment, and what a pointer over it is doing. Few who
  * come to the site will open it, so it is fetched when someone goes to.
  */
+import { usedSceneControl } from "../analytics.ts";
 import type { Held, Posed } from "../scene/notebook.ts";
 import { NOTEBOOK } from "../scene/plan.ts";
 import type { Book, BookHost, Over, Place, View } from "./host.ts";
@@ -341,6 +342,9 @@ export function createBook(host: BookHost, sharp: number): Book {
     if (Math.abs(leaf.turn - to) > 0.12) {
       host.heard("leaf", Math.abs(leaf.turn - to));
     }
+    if (leaf.to !== to) {
+      usedSceneControl("guestbook_turn_page");
+    }
     leaf.to = to;
     side = to ? -1 : 1;
     look();
@@ -367,6 +371,7 @@ export function createBook(host: BookHost, sharp: number): Book {
     if (!line) {
       return;
     }
+    const rubbing = line.rubbing;
     const made = ink.end();
     line = null;
     host.heard("still");
@@ -381,6 +386,9 @@ export function createBook(host: BookHost, sharp: number): Book {
     }
     if (made.op) {
       shelf.add(made.page, made.op);
+    }
+    if (made.op || made.others.length) {
+      usedSceneControl(rubbing ? "guestbook_erase" : "guestbook_write");
     }
     for (const { id, op } of made.others) {
       shelf.amend(made.page, id, op);

@@ -132,6 +132,7 @@ export class Pages {
         this.scroll = 0;
       }
       this.arrived();
+      document.dispatchEvent(new Event("site:page-shown"));
     } catch {
       if (stop.signal.aborted) {
         // Stopped: the address goes back to the page that is still on show.

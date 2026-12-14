@@ -29,10 +29,10 @@ function pressed(event: MouseEvent): void {
   // The room it was shown for may have been lost with the graphics card, and be on its way again:
   // it is asked for as a key asks.
   if (!current.built) {
-    current.ask(1);
+    current.ask("button", 1);
     return;
   }
-  current.enter();
+  current.enter("button");
   current.step(1);
 }
 

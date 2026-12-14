@@ -3,6 +3,14 @@
  * room, and everything in the room the camera can be sent to. What all of this is for is said in
  * `../stage.ts`, which is where it is begun from.
  */
+import { track } from "@vercel/analytics";
+import {
+  sceneClosed,
+  sceneRequested,
+  sceneShown,
+  usedSceneControl,
+  type EntryMethod,
+} from "../analytics.ts";
 import {
   ROOM_SPAN,
   invert,
@@ -158,7 +166,7 @@ export class Stage {
    * be an answer.
    */
   private awaited = false;
-  private owed: { stops: number; by: number } | null = null;
+  private owed: { stops: number; by: number; method: EntryMethod } | null = null;
   /**
    * Where the camera is turned, where the pointer is asking it to turn, and how far it has been
    * dragged.
@@ -453,6 +461,7 @@ export class Stage {
     if (!event.isPrimary || !pressed) {
       return;
     }
+    const dragged = this.dragging;
     this.release();
     this.lifted = performance.now();
     this.push(null);
@@ -465,6 +474,9 @@ export class Stage {
     // A press that did not turn into a drag is a click on whatever is under it: something in the
     // room; or, from across the room, the monitor, which is walked up to.
     if (Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) >= STEADY) {
+      if (dragged) {
+        usedSceneControl("look_around");
+      }
       return;
     }
     // With the handheld in hand, a click on its screen goes nearer; one on the rest of it does
@@ -938,6 +950,7 @@ export class Stage {
       return;
     }
     this.lit = on;
+    track("scene_switch", { object: "monitor", on });
     this.zoom.least = on ? 0 : this.layout.far;
     this.surface.root.classList.toggle("rm-dark", !on);
     // Nor is there anything on it to be tabbed to, or read out.
@@ -1233,6 +1246,7 @@ export class Stage {
       if (visit.leg === "there" && !this.shown && this.sky) {
         this.shown = true;
         this.sky.open();
+        track("scene_object_viewed", { object: "telescope" });
       }
       shot = flight(home, clamp(visit.at, 0, FLIGHT_SECONDS));
     } else {
@@ -1242,6 +1256,12 @@ export class Stage {
       if (visit.leg === "out" && visit.at >= 1) {
         visit.leg = "there";
         visit.pace = 0;
+        track(
+          "scene_object_viewed",
+          typeof visit.to === "number"
+            ? { object: "poster", poster: visit.to + 1 }
+            : { object: visit.to },
+        );
         // A key pressed on the way down to the handheld was for its game, and is owed a look at its
         // screen.
         if (visit.to === "handheld" && this.eager) {
@@ -1303,8 +1323,12 @@ export class Stage {
    * how many stops out a key asked to go: gestures are taken up where they have got to when the
    * room arrives, but a key is pressed and done with, and has to be remembered.
    */
-  ask(stops = 0): void {
+  ask(method: EntryMethod | null, stops = 0): void {
     this.awaited = true;
+    if (!method) {
+      return;
+    }
+    sceneRequested(method);
     if (!stops) {
       return;
     }
@@ -1312,6 +1336,7 @@ export class Stage {
     this.owed = {
       stops: (this.owed && now < this.owed.by ? this.owed.stops : 0) + stops,
       by: now + OWED,
+      method,
     };
   }
 
@@ -1442,7 +1467,7 @@ export class Stage {
     if (!this.room || !owed || performance.now() > owed.by) {
       return;
     }
-    this.enter();
+    this.enter(owed.method);
     for (let i = 0; i < owed.stops; i++) {
       this.step(1);
     }
@@ -1669,10 +1694,11 @@ export class Stage {
    * Moves the page onto the glass, behind a still of itself if it would otherwise be missed for a
    * moment, then lets the camera move.
    */
-  enter(): void {
+  enter(method: EntryMethod): void {
     if (this.active || this.bridging || !this.room) {
       return;
     }
+    sceneRequested(method);
     void this.prepareSoftware();
     // The stops are known before the page has moved: a second step out can arrive while the first
     // is still being bridged.
@@ -1748,7 +1774,8 @@ export class Stage {
   }
 
   /** Puts the page back exactly as it was and removes the canvas. */
-  exit(): void {
+  exit(reason: "return" | "pagehide" | "print" | "unavailable" = "return"): void {
+    sceneClosed(reason);
     if (!this.active) {
       return;
     }
@@ -1885,7 +1912,7 @@ export class Stage {
       console.warn("The room could not be drawn, and has been put away:", error);
       this.failed();
       try {
-        this.exit();
+        this.exit("unavailable");
       } catch {
         /* Then it is as far back as it could be put. */
       }
@@ -1897,7 +1924,7 @@ export class Stage {
       return;
     }
     if (this.surface.lost) {
-      this.exit();
+      this.exit("unavailable");
       return;
     }
     const now = performance.now();
@@ -1980,6 +2007,9 @@ export class Stage {
       },
     );
 
+    if (!this.hold && u >= this.layout.screen * 0.5) {
+      sceneShown(this.roomInView);
+    }
     const home = settled && !this.hold && u === 0;
     this.resting = home ? this.resting + 1 : 0;
     // The room has rain and flicker, so it keeps drawing while it is in view. So it does while its
